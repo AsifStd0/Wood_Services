@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wood_service/Responsive/responsive_extensions.dart';
+import 'package:wood_service/Responsive/screen_utils.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_model.dart';
@@ -12,20 +14,26 @@ class ProductAdsStatisticsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final paddingV = ScreenUtils.space(20);
+    final paddingH = ScreenUtils.space(16);
+    final radius = ScreenUtils.r(20);
+
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+      padding: EdgeInsets.symmetric(vertical: paddingV, horizontal: paddingH),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
-            blurRadius: 8,
+            color: theme.shadowColor.withOpacity(0.06),
+            blurRadius: 10,
             offset: const Offset(0, 4),
           ),
         ],
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(20),
-          bottomRight: Radius.circular(20),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(radius),
+          bottomRight: Radius.circular(radius),
         ),
       ),
       child: Row(
@@ -34,25 +42,25 @@ class ProductAdsStatisticsBar extends StatelessWidget {
           _StatItem(
             label: 'Total',
             value: '${provider.totalAds}',
-            color: AppColors.primary,
+            color: colorScheme.primary,
             icon: Icons.campaign_rounded,
           ),
           _StatItem(
             label: 'Pending',
             value: '${provider.pendingAds}',
-            color: AppColors.warning,
+            color: colorScheme.tertiary,
             icon: Icons.pending_rounded,
           ),
           _StatItem(
             label: 'Live',
             value: '${provider.liveAds}',
-            color: AppColors.success,
+            color: colorScheme.tertiary,
             icon: Icons.check_circle_rounded,
           ),
           _StatItem(
             label: 'Rejected',
             value: '${provider.rejectedAds}',
-            color: AppColors.error,
+            color: colorScheme.error,
             icon: Icons.cancel_rounded,
           ),
         ],
@@ -76,38 +84,39 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(ScreenUtils.space(12)),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [color.withOpacity(0.15), color.withOpacity(0.05)],
             ),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
             border: Border.all(color: color.withOpacity(0.2), width: 1),
           ),
           child: Icon(icon, color: color, size: 22),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: ScreenUtils.space(8)),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 18,
+          style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
+            color: colorScheme.onSurface,
             height: 1.2,
           ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: ScreenUtils.space(2)),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
+          style: theme.textTheme.labelSmall?.copyWith(
             fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
+            color: colorScheme.onSurfaceVariant,
             letterSpacing: 0.5,
           ),
         ),
@@ -124,14 +133,20 @@ class ProductAdsFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       height: 56,
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      padding: EdgeInsets.symmetric(
+        vertical: ScreenUtils.space(8),
+        horizontal: ScreenUtils.space(16),
+      ),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
+            color: theme.shadowColor.withOpacity(0.05),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -149,10 +164,10 @@ class ProductAdsFilterBar extends StatelessWidget {
                 provider.loadAds();
               },
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: ScreenUtils.space(8)),
             ...ProductAdStatus.values.map((status) {
               return Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: EdgeInsets.only(right: ScreenUtils.space(8)),
                 child: _FilterChip(
                   label: status.displayName,
                   isSelected: provider.statusFilter == status,
@@ -189,23 +204,28 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final chipColor = color ?? colorScheme.primary;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onSelected,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 40, maxHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          constraints: BoxConstraints(minHeight: 40, maxHeight: 40),
+          padding: EdgeInsets.symmetric(
+            horizontal: ScreenUtils.space(14),
+            vertical: ScreenUtils.space(8),
+          ),
           decoration: BoxDecoration(
-            color: isSelected
-                ? (color ?? AppColors.primary)
-                : AppColors.extraLightGrey,
-            borderRadius: BorderRadius.circular(12),
+            color: isSelected ? chipColor : colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
             border: Border.all(
               color: isSelected
-                  ? (color ?? AppColors.primary)
-                  : AppColors.border,
+                  ? chipColor
+                  : colorScheme.outline.withOpacity(0.3),
               width: isSelected ? 2 : 1,
             ),
           ),
@@ -216,15 +236,18 @@ class _FilterChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 16,
-                  color: isSelected ? AppColors.white : AppColors.textSecondary,
+                  color: isSelected
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: ScreenUtils.space(6)),
               ],
               Text(
                 label,
-                style: TextStyle(
-                  color: isSelected ? AppColors.white : AppColors.textPrimary,
-                  fontSize: 13,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: isSelected
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurface,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
@@ -244,15 +267,20 @@ class ProductAdCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final radius = ScreenUtils.r(16);
+    final padding = ScreenUtils.space(16);
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: ScreenUtils.space(12)),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.15)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
+            color: theme.shadowColor.withOpacity(0.06),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -261,75 +289,75 @@ class ProductAdCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radius),
           onTap: () => _showAdDetails(context, ad),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(padding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Row
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Product Image
                     Container(
                       width: 80,
                       height: 80,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                        border: Border.all(
+                          color: colorScheme.outline.withOpacity(0.2),
+                        ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
                         child: ad.productImage.isNotEmpty
                             ? Image.network(
                                 ad.productImage,
                                 fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) {
+                                errorBuilder: (_, __, ___) {
                                   return Container(
-                                    color: AppColors.extraLightGrey,
+                                    color: colorScheme.surfaceContainerLow,
                                     child: Icon(
                                       Icons.image_rounded,
-                                      color: AppColors.textSecondary,
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                   );
                                 },
                               )
                             : Container(
-                                color: AppColors.extraLightGrey,
+                                color: colorScheme.surfaceContainerLow,
                                 child: Icon(
                                   Icons.inventory_2_rounded,
-                                  color: AppColors.textSecondary,
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                               ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: ScreenUtils.space(12)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             ad.productTitle,
-                            style: const TextStyle(
-                              fontSize: 16,
+                            style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: colorScheme.onSurface,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 6),
-                          // Status Badge
+                          SizedBox(height: ScreenUtils.space(6)),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: ScreenUtils.space(10),
+                              vertical: ScreenUtils.space(4),
                             ),
                             decoration: BoxDecoration(
                               color: ad.status.color.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                ScreenUtils.r(12),
+                              ),
                               border: Border.all(
                                 color: ad.status.color,
                                 width: 1.5,
@@ -343,12 +371,11 @@ class ProductAdCard extends StatelessWidget {
                                   size: 12,
                                   color: ad.status.color,
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: ScreenUtils.space(4)),
                                 Text(
                                   ad.status.displayName,
-                                  style: TextStyle(
+                                  style: theme.textTheme.labelSmall?.copyWith(
                                     color: ad.status.color,
-                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -360,49 +387,47 @@ class ProductAdCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Divider(color: AppColors.border, height: 1),
-                const SizedBox(height: 12),
-
-                // Date Range
+                SizedBox(height: ScreenUtils.space(12)),
+                Divider(color: colorScheme.outline.withOpacity(0.2), height: 1),
+                SizedBox(height: ScreenUtils.space(12)),
                 Row(
                   children: [
-                    Icon(Icons.calendar_today_rounded,
-                        size: 16, color: AppColors.textSecondary),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${ad.formattedStartDate} - ${ad.formattedEndDate}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
+                    Icon(
+                      Icons.calendar_today_rounded,
+                      size: 16,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    SizedBox(width: ScreenUtils.space(8)),
+                    Expanded(
+                      child: Text(
+                        '${ad.formattedStartDate} - ${ad.formattedEndDate}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     if (ad.isActive && ad.daysRemaining > 0)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ScreenUtils.space(8),
+                          vertical: ScreenUtils.space(4),
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.success.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
+                          color: colorScheme.tertiaryContainer.withOpacity(0.6),
+                          borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
                         ),
                         child: Text(
                           '${ad.daysRemaining} days left',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.success,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.tertiary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 12),
-
-                // Performance Stats
-                if (ad.impressions != null || ad.clicks != null)
+                if (ad.impressions != null || ad.clicks != null) ...[
+                  SizedBox(height: ScreenUtils.space(12)),
                   Row(
                     children: [
                       if (ad.impressions != null) ...[
@@ -410,7 +435,7 @@ class ProductAdCard extends StatelessWidget {
                           icon: Icons.visibility_rounded,
                           text: '${ad.impressions} views',
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: ScreenUtils.space(8)),
                       ],
                       if (ad.clicks != null)
                         _InfoChip(
@@ -419,17 +444,16 @@ class ProductAdCard extends StatelessWidget {
                         ),
                     ],
                   ),
-
-                // Rejection reason if rejected
+                ],
                 if (ad.isRejected && ad.rejectionReason != null) ...[
-                  const SizedBox(height: 12),
+                  SizedBox(height: ScreenUtils.space(12)),
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(ScreenUtils.space(12)),
                     decoration: BoxDecoration(
-                      color: AppColors.error.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      color: colorScheme.errorContainer.withOpacity(0.5),
+                      borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
                       border: Border.all(
-                        color: AppColors.error.withOpacity(0.3),
+                        color: colorScheme.error.withOpacity(0.3),
                       ),
                     ),
                     child: Row(
@@ -437,15 +461,14 @@ class ProductAdCard extends StatelessWidget {
                         Icon(
                           Icons.info_outline_rounded,
                           size: 16,
-                          color: AppColors.error,
+                          color: AppColors.white,
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: ScreenUtils.space(8)),
                         Expanded(
                           child: Text(
                             'Rejected: ${ad.rejectionReason}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.error,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.white,
                             ),
                           ),
                         ),
@@ -479,22 +502,27 @@ class _InfoChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: EdgeInsets.symmetric(
+        horizontal: ScreenUtils.space(8),
+        vertical: ScreenUtils.space(4),
+      ),
       decoration: BoxDecoration(
-        color: AppColors.extraLightGrey,
-        borderRadius: BorderRadius.circular(8),
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.textSecondary),
-          const SizedBox(width: 4),
+          Icon(icon, size: 14, color: colorScheme.onSurfaceVariant),
+          SizedBox(width: ScreenUtils.space(4)),
           Text(
             text,
-            style: TextStyle(
-              fontSize: 11,
-              color: AppColors.textSecondary,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -511,6 +539,11 @@ class ProductAdDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final radius = ScreenUtils.r(24);
+    final padding = ScreenUtils.space(20);
+
     return DraggableScrollableSheet(
       initialChildSize: 0.9,
       minChildSize: 0.5,
@@ -518,26 +551,23 @@ class ProductAdDetailsSheet extends StatelessWidget {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
           ),
           child: Column(
             children: [
-              // Drag Handle
               Container(
-                margin: const EdgeInsets.only(top: 12),
+                margin: EdgeInsets.only(top: ScreenUtils.space(12)),
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: colorScheme.outline.withOpacity(0.4),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-
-              // Header
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(padding),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -547,21 +577,22 @@ class ProductAdDetailsSheet extends StatelessWidget {
                         children: [
                           Text(
                             ad.productTitle,
-                            style: const TextStyle(
-                              fontSize: 20,
+                            style: theme.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              color: colorScheme.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: ScreenUtils.space(4)),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: ScreenUtils.space(12),
+                              vertical: ScreenUtils.space(6),
                             ),
                             decoration: BoxDecoration(
                               color: ad.status.color.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                ScreenUtils.r(12),
+                              ),
                               border: Border.all(color: ad.status.color),
                             ),
                             child: Row(
@@ -572,13 +603,12 @@ class ProductAdDetailsSheet extends StatelessWidget {
                                   size: 14,
                                   color: ad.status.color,
                                 ),
-                                const SizedBox(width: 6),
+                                SizedBox(width: ScreenUtils.space(6)),
                                 Text(
                                   ad.status.displayName,
-                                  style: TextStyle(
+                                  style: theme.textTheme.labelMedium?.copyWith(
                                     color: ad.status.color,
                                     fontWeight: FontWeight.w600,
-                                    fontSize: 12,
                                   ),
                                 ),
                               ],
@@ -590,44 +620,46 @@ class ProductAdDetailsSheet extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // Content
               Expanded(
                 child: SingleChildScrollView(
                   controller: scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.symmetric(horizontal: padding),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Product Image
                       if (ad.productImage.isNotEmpty)
                         Container(
                           width: double.infinity,
                           height: 200,
-                          margin: const EdgeInsets.only(bottom: 20),
+                          margin: EdgeInsets.only(bottom: padding),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.border),
+                            borderRadius: BorderRadius.circular(
+                              ScreenUtils.r(12),
+                            ),
+                            border: Border.all(
+                              color: colorScheme.outline.withOpacity(0.2),
+                            ),
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(
+                              ScreenUtils.r(12),
+                            ),
                             child: Image.network(
                               ad.productImage,
                               fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
+                              errorBuilder: (_, __, ___) {
                                 return Container(
-                                  color: AppColors.extraLightGrey,
+                                  color: colorScheme.surfaceContainerLow,
                                   child: Icon(
                                     Icons.image_rounded,
                                     size: 48,
-                                    color: AppColors.textSecondary,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 );
                               },
                             ),
                           ),
                         ),
-
                       _SectionTitle('Ad Information'),
                       _DetailRow('Service ID', ad.serviceId),
                       _DetailRow('Created', ad.formattedDate),
@@ -640,27 +672,28 @@ class ProductAdDetailsSheet extends StatelessWidget {
                       _DetailRow('End Date', ad.formattedEndDate),
                       if (ad.isActive && ad.daysRemaining > 0)
                         _DetailRow('Days Remaining', '${ad.daysRemaining}'),
-                      const SizedBox(height: 24),
-
+                      SizedBox(height: ScreenUtils.space(24)),
                       _SectionTitle('Performance'),
                       if (ad.impressions != null)
                         _DetailRow('Impressions', '${ad.impressions}'),
-                      if (ad.clicks != null) _DetailRow('Clicks', '${ad.clicks}'),
+                      if (ad.clicks != null)
+                        _DetailRow('Clicks', '${ad.clicks}'),
                       if (ad.clicks != null && ad.impressions != null)
                         _DetailRow(
                           'CTR',
                           '${((ad.clicks! / ad.impressions!) * 100).toStringAsFixed(2)}%',
                         ),
-                      const SizedBox(height: 24),
-
+                      SizedBox(height: ScreenUtils.space(24)),
                       if (ad.isRejected && ad.rejectionReason != null) ...[
                         Container(
-                          padding: const EdgeInsets.all(12),
+                          padding: EdgeInsets.all(ScreenUtils.space(12)),
                           decoration: BoxDecoration(
-                            color: AppColors.error.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
+                            color: colorScheme.errorContainer.withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(
+                              ScreenUtils.r(8),
+                            ),
                             border: Border.all(
-                              color: AppColors.error.withOpacity(0.3),
+                              color: colorScheme.error.withOpacity(0.3),
                             ),
                           ),
                           child: Row(
@@ -669,28 +702,26 @@ class ProductAdDetailsSheet extends StatelessWidget {
                               Icon(
                                 Icons.info_outline_rounded,
                                 size: 20,
-                                color: AppColors.error,
+                                color: colorScheme.error,
                               ),
-                              const SizedBox(width: 12),
+                              SizedBox(width: ScreenUtils.space(12)),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       'Rejection Reason',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.error,
-                                      ),
+                                      style: theme.textTheme.titleSmall
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: colorScheme.error,
+                                          ),
                                     ),
-                                    const SizedBox(height: 4),
+                                    SizedBox(height: ScreenUtils.space(4)),
                                     Text(
                                       ad.rejectionReason!,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: AppColors.error,
-                                      ),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(color: colorScheme.error),
                                     ),
                                   ],
                                 ),
@@ -698,21 +729,20 @@ class ProductAdDetailsSheet extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        SizedBox(height: ScreenUtils.space(24)),
                       ],
                     ],
                   ),
                 ),
               ),
-
-              // Action Buttons
               Container(
-                padding: const EdgeInsets.all(20),
+                // AppColors.orange
+                padding: EdgeInsets.all(padding),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: colorScheme.surface,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.shadowColor(0.1),
+                      color: theme.shadowColor.withOpacity(0.08),
                       blurRadius: 10,
                       offset: const Offset(0, -2),
                     ),
@@ -721,17 +751,29 @@ class ProductAdDetailsSheet extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: ElevatedButton(
+                      child: FilledButton(
                         onPressed: () => Navigator.pop(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        style: FilledButton.styleFrom(
+                          padding: EdgeInsets.symmetric(
+                            vertical: ScreenUtils.space(14),
+                          ),
+                          // backgroundColor: AppColors.brightOrange,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            // side: BorderSide(color: AppColors.brightOrange),
+                            borderRadius: BorderRadius.circular(
+                              ScreenUtils.r(12),
+                            ),
                           ),
                         ),
-                        child: const Text('Close'),
+                        child: Text(
+                          'Close',
+                          style: TextStyle(
+                            // color be like white
+                            color: theme.colorScheme.onPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16.0.sp,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -752,14 +794,16 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: ScreenUtils.space(12)),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 16,
+        style: theme.textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
+          color: colorScheme.onSurface,
         ),
       ),
     );
@@ -774,25 +818,26 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: EdgeInsets.symmetric(vertical: ScreenUtils.space(6)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 14,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -816,52 +861,57 @@ class ProductAdsEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final padding = ScreenUtils.space(32);
+
     return Center(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: EdgeInsets.all(padding),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(ScreenUtils.space(24)),
                 decoration: BoxDecoration(
-                  color: AppColors.extraLightGrey,
+                  color: colorScheme.surfaceContainerLow,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.campaign_rounded,
                   size: 64,
-                  color: AppColors.textSecondary,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: ScreenUtils.space(24)),
               Text(
                 statusFilter == null
                     ? 'No ads found'
                     : 'No ${statusFilter!.displayName.toLowerCase()} ads',
-                style: const TextStyle(
-                  fontSize: 20,
+                style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: ScreenUtils.space(8)),
               Text(
                 'Create ads for your products to reach more customers',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
               if (onViewAll != null) ...[
-                const SizedBox(height: 24),
+                SizedBox(height: ScreenUtils.space(24)),
                 TextButton(
                   onPressed: onViewAll,
-                  child: const Text('View all ads'),
+                  child: Text(
+                    'View all ads',
+                    style: TextStyle(color: colorScheme.primary),
+                  ),
                 ),
               ],
             ],
@@ -885,45 +935,49 @@ class ProductAdsErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final padding = ScreenUtils.space(32);
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(padding),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline_rounded, size: 64, color: AppColors.error),
-            const SizedBox(height: 16),
-            const Text(
+            Icon(
+              Icons.error_outline_rounded,
+              size: 64,
+              color: colorScheme.error,
+            ),
+            SizedBox(height: ScreenUtils.space(16)),
+            Text(
               'Error',
-              style: TextStyle(
-                fontSize: 20,
+              style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: ScreenUtils.space(8)),
             Text(
               message,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
+            SizedBox(height: ScreenUtils.space(24)),
+            FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
               label: const Text(AppStrings.retry),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
+              style: FilledButton.styleFrom(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ScreenUtils.space(24),
+                  vertical: ScreenUtils.space(12),
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
                 ),
               ),
             ),

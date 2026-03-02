@@ -35,13 +35,15 @@ Widget buildContinueButton(
   SellerProductProvider viewModel,
   Color primaryColor,
 ) {
+  final theme = Theme.of(context);
+  final colorScheme = theme.colorScheme;
   return ElevatedButton(
     onPressed: viewModel.isLoading
         ? null
         : () => handleNextAction(context, viewModel),
     style: ElevatedButton.styleFrom(
       backgroundColor: primaryColor,
-      foregroundColor: Colors.white,
+      foregroundColor: colorScheme.onPrimary,
       padding: const EdgeInsets.symmetric(vertical: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 2,
@@ -53,7 +55,7 @@ Widget buildContinueButton(
             width: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+              valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),
             ),
           )
         : Row(
@@ -61,14 +63,19 @@ Widget buildContinueButton(
             children: [
               Text(
                 viewModel.currentTabIndex == 4 ? 'Publish Product' : 'Continue',
-                style: const TextStyle(
+                style: TextStyle(
+                  color: colorScheme.onPrimary,
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
                 ),
               ),
               if (viewModel.currentTabIndex < 4) const SizedBox(width: 8),
               if (viewModel.currentTabIndex < 4)
-                const Icon(Icons.arrow_forward_rounded, size: 18),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 18,
+                  color: colorScheme.onPrimary,
+                ),
             ],
           ),
   );

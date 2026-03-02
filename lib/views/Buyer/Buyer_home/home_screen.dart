@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/filter_widget.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
@@ -95,7 +96,6 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
             },
           ),
         ],
-      
       ),
       body: GestureDetector(
         onTap: () {
@@ -103,32 +103,44 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
         },
         behavior: HitTestBehavior.translucent,
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 10, right: 10),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Categories Section
-                  _buildCategoriesSection(),
-
-                  // NEW Section
-                  buildNewSection(),
-                  const SizedBox(height: 3),
-
-                  _buildFilterSection(),
-                  const SizedBox(height: 3),
-
-                  // Filter Widget (Dropdown)
-                  const ProductFilterWidget(),
-
-                  const SizedBox(height: 3),
-
-                  // Products Grid
-                  _buildProductsGrid(),
-                ],
+          child: Column(
+            children: [
+              // Gradient accent bar (primaryGradient)
+              Container(
+                height: 4,
+                width: double.infinity,
+                decoration: BoxDecoration(gradient: AppColors.primaryGradient),
               ),
-            ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 10, right: 10),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Categories Section
+                        _buildCategoriesSection(),
+
+                        // NEW Section
+                        buildNewSection(),
+                        const SizedBox(height: 3),
+
+                        _buildFilterSection(),
+                        const SizedBox(height: 3),
+
+                        // Filter Widget (Dropdown)
+                        const ProductFilterWidget(),
+
+                        const SizedBox(height: 3),
+
+                        // Products Grid
+                        _buildProductsGrid(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

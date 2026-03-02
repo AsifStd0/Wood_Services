@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_extensions.dart';
+import 'package:wood_service/Responsive/screen_utils.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/models/order_model.dart';
 import 'package:wood_service/views/Seller/data/views/order_data/order_provider.dart';
 
@@ -11,11 +12,13 @@ class OrdersList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Consumer<OrdersViewModel>(
       builder: (context, viewModel, child) {
         if (viewModel.isLoading && viewModel.orders.isEmpty) {
           return Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
+            child: CircularProgressIndicator(color: colorScheme.primary),
           );
         }
 
@@ -55,15 +58,17 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: ScreenUtils.space(12).h),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
+            color: theme.shadowColor.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -72,10 +77,10 @@ class OrderCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
           onTap: () => _showOrderDetails(context, order),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: ScreenUtils.paddingAll(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -90,44 +95,51 @@ class OrderCard extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8.w,
+                                  vertical: 4.h,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
+                                  color: colorScheme.onSurface.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(
+                                    ScreenUtils.r(8),
+                                  ),
                                 ),
                                 child: Text(
                                   '#${order.orderId}',
                                   style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: ScreenUtils.sp(14),
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.primary,
+                                    // color: colorScheme.primary,
+                                    color: colorScheme.onSurface.withOpacity(
+                                      0.8,
+                                    ),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: ScreenUtils.space(4).h),
                           Row(
                             children: [
                               Icon(
                                 Icons.person_rounded,
-                                size: 16,
-                                color: AppColors.textSecondary,
+                                size: ScreenUtils.sp(16),
+                                color: colorScheme.onSurface.withOpacity(0.8),
                               ),
-                              const SizedBox(width: 6),
+                              SizedBox(width: ScreenUtils.space(6).w),
                               Expanded(
                                 child: Text(
                                   order.buyerName,
-                                  style: const TextStyle(
-                                    fontSize: 15,
+                                  style: TextStyle(
+                                    fontSize: ScreenUtils.sp(14),
                                     fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
+                                    color: colorScheme.onSurface.withOpacity(
+                                      0.8,
+                                    ),
                                   ),
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  overflow: TextOverflow.fade,
                                 ),
                               ),
                             ],
@@ -135,18 +147,18 @@ class OrderCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: ScreenUtils.space(12).w),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 6.w,
                       ),
                       decoration: BoxDecoration(
-                        color: order.status.color.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        color: colorScheme.onSurface.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
                         border: Border.all(
-                          color: order.status.color,
-                          width: 1.5,
+                          color: colorScheme.onSurface.withOpacity(0.8),
+                          width: 1.5.w,
                         ),
                       ),
                       child: Row(
@@ -154,16 +166,16 @@ class OrderCard extends StatelessWidget {
                         children: [
                           Icon(
                             _getStatusIcon(order.status),
-                            size: 12,
-                            color: order.status.color,
+                            size: ScreenUtils.sp(12),
+                            color: colorScheme.onSurface.withOpacity(0.8),
                           ),
-                          const SizedBox(width: 4),
+                          SizedBox(width: ScreenUtils.space(4).w),
                           Text(
                             order.status.displayName,
                             style: TextStyle(
-                              color: order.status.color,
+                              color: colorScheme.onSurface.withOpacity(0.8),
                               fontWeight: FontWeight.w700,
-                              fontSize: 11,
+                              fontSize: ScreenUtils.sp(10),
                             ),
                           ),
                         ],
@@ -172,9 +184,12 @@ class OrderCard extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 16),
-                Divider(color: AppColors.border, height: 1),
-                const SizedBox(height: 12),
+                SizedBox(height: ScreenUtils.space(16).h),
+                Divider(
+                  color: colorScheme.outline.withOpacity(0.3),
+                  height: 1.h,
+                ),
+                SizedBox(height: ScreenUtils.space(12).h),
 
                 // Order Details
                 Row(
@@ -187,7 +202,7 @@ class OrderCard extends StatelessWidget {
                           icon: Icons.shopping_bag_rounded,
                           text: 'Items: ${order.itemCountText}',
                         ),
-                        const SizedBox(height: 6),
+                        SizedBox(height: ScreenUtils.space(6).h),
                         _InfoRow(
                           icon: Icons.calendar_today_rounded,
                           text: order.formattedDate,
@@ -195,15 +210,15 @@ class OrderCard extends StatelessWidget {
                       ],
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 8.w,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.success.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
+                        color: colorScheme.primary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
                         border: Border.all(
-                          color: AppColors.success.withOpacity(0.3),
+                          color: colorScheme.primary.withOpacity(0.3),
                         ),
                       ),
                       child: Text(
@@ -211,14 +226,14 @@ class OrderCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.success,
+                          color: colorScheme.onSurface.withOpacity(0.8),
                         ),
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 16),
+                SizedBox(height: ScreenUtils.space(16).h),
 
                 // Action Buttons
                 if (_shouldShowActions(order.status))
@@ -238,6 +253,8 @@ class OrderCard extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context, OrderModelSeller order) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       children: [
         Row(
@@ -247,12 +264,9 @@ class OrderCard extends StatelessWidget {
                 child: _ActionButton(
                   text: 'Accept',
                   icon: Icons.check_circle_rounded,
-                  color: AppColors.success,
-                  onPressed: () => _updateOrderStatus(
-                    context,
-                    order,
-                    OrderStatus.accepted,
-                  ),
+                  color: colorScheme.onSurface.withOpacity(0.8),
+                  onPressed: () =>
+                      _updateOrderStatus(context, order, OrderStatus.accepted),
                 ),
               ),
               const SizedBox(width: 8),
@@ -260,12 +274,9 @@ class OrderCard extends StatelessWidget {
                 child: _ActionButton(
                   text: 'Reject',
                   icon: Icons.cancel_rounded,
-                  color: AppColors.error,
-                  onPressed: () => _updateOrderStatus(
-                    context,
-                    order,
-                    OrderStatus.rejected,
-                  ),
+                  color: colorScheme.error.withOpacity(0.8),
+                  onPressed: () =>
+                      _updateOrderStatus(context, order, OrderStatus.rejected),
                 ),
               ),
             ] else if (order.status == OrderStatus.accepted) ...[
@@ -273,7 +284,7 @@ class OrderCard extends StatelessWidget {
                 child: _ActionButton(
                   text: 'Start Work',
                   icon: Icons.play_circle_rounded,
-                  color: AppColors.info,
+                  color: colorScheme.onSurface.withOpacity(0.8),
                   onPressed: () => _updateOrderStatus(
                     context,
                     order,
@@ -286,21 +297,18 @@ class OrderCard extends StatelessWidget {
                 child: _ActionButton(
                   text: 'Complete',
                   icon: Icons.check_circle_outline_rounded,
-                  color: AppColors.success,
-                  onPressed: () => _updateOrderStatus(
-                    context,
-                    order,
-                    OrderStatus.completed,
-                  ),
+                  color: colorScheme.onSurface.withOpacity(0.8),
+                  onPressed: () =>
+                      _updateOrderStatus(context, order, OrderStatus.completed),
                 ),
               ),
             ],
-            const SizedBox(width: 8),
+            SizedBox(width: ScreenUtils.space(8).w),
             Expanded(
               child: _ActionButton(
                 text: 'Details',
                 icon: Icons.visibility_rounded,
-                color: AppColors.textSecondary,
+                color: colorScheme.onSurface.withOpacity(0.8),
                 onPressed: () => _showOrderDetails(context, order),
               ),
             ),
@@ -332,35 +340,33 @@ class OrderCard extends StatelessWidget {
     OrderModelSeller order,
     OrderStatus newStatus,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
             Icon(
               _getStatusIcon(newStatus),
-              color: newStatus.color,
+              color: colorScheme.primary,
               size: 24,
             ),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text('Update to ${newStatus.displayName}?'),
-            ),
+            Expanded(child: Text('Update to ${newStatus.displayName}?')),
           ],
         ),
         content: Text(
           'Update order #${order.orderId} to ${newStatus.displayName}?',
-          style: TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: colorScheme.onSurface),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppStrings.cancel,
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: colorScheme.onSurface),
             ),
           ),
           ElevatedButton(
@@ -392,7 +398,7 @@ class OrderCard extends StatelessWidget {
                 ScaffoldMessenger.of(localContext).showSnackBar(
                   SnackBar(
                     content: Text('Failed to update: $e'),
-                    backgroundColor: AppColors.error,
+                    backgroundColor: colorScheme.error,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -403,12 +409,15 @@ class OrderCard extends StatelessWidget {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: newStatus.color,
-              foregroundColor: AppColors.white,
+              foregroundColor: colorScheme.onSurface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text('Confirm'),
+            child: Text(
+              'Confirm',
+              style: TextStyle(color: colorScheme.onPrimary),
+            ),
           ),
         ],
       ),
@@ -440,17 +449,17 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return ElevatedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon, size: 18),
       label: Text(text),
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
-        foregroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        foregroundColor: colorScheme.onPrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: EdgeInsets.symmetric(vertical: 12),
         elevation: 0,
       ),
     );
@@ -465,16 +474,15 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Row(
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
+        Icon(icon, size: 14, color: colorScheme.onSurface),
         const SizedBox(width: 6),
         Text(
           text,
-          style: TextStyle(
-            fontSize: 13,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 13, color: colorScheme.onSurface),
         ),
       ],
     );
@@ -489,6 +497,8 @@ class OrderDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
       minChildSize: 0.5,
@@ -496,8 +506,8 @@ class OrderDetailsSheet extends StatelessWidget {
       expand: false,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: AppColors.white,
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
@@ -508,7 +518,7 @@ class OrderDetailsSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: colorScheme.outline.withOpacity(0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -524,10 +534,10 @@ class OrderDetailsSheet extends StatelessWidget {
                       children: [
                         Text(
                           'Order #${order.orderId}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -535,7 +545,7 @@ class OrderDetailsSheet extends StatelessWidget {
                           order.formattedDate,
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textSecondary,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -546,14 +556,14 @@ class OrderDetailsSheet extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: order.status.color.withOpacity(0.1),
+                        color: colorScheme.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: order.status.color),
+                        border: Border.all(color: colorScheme.primary),
                       ),
                       child: Text(
                         order.status.displayName,
                         style: TextStyle(
-                          color: order.status.color,
+                          color: colorScheme.primary,
                           fontWeight: FontWeight.w600,
                           fontSize: 12,
                         ),
@@ -574,10 +584,7 @@ class OrderDetailsSheet extends StatelessWidget {
                       _SectionTitle('Customer Information'),
                       _DetailRow('Name', order.buyerName),
                       _DetailRow('Email', order.buyerEmail),
-                      _DetailRow(
-                        'Phone',
-                        order.buyerPhone ?? 'Not provided',
-                      ),
+                      _DetailRow('Phone', order.buyerPhone ?? 'Not provided'),
                       if (order.buyerAddress != null)
                         _DetailRow('Address', order.buyerAddress!),
 
@@ -628,7 +635,10 @@ class OrderDetailsSheet extends StatelessWidget {
                         'Tax',
                         '${order.currency ?? 'USD'} ${order.taxAmount.toStringAsFixed(2)}',
                       ),
-                      Divider(color: AppColors.border, height: 24),
+                      Divider(
+                        color: colorScheme.outline.withOpacity(0.3),
+                        height: 24,
+                      ),
                       _DetailRow(
                         'Total',
                         '${order.currency ?? 'USD'} ${order.totalAmount.toStringAsFixed(2)}',
@@ -638,10 +648,7 @@ class OrderDetailsSheet extends StatelessWidget {
                       const SizedBox(height: 24),
 
                       _SectionTitle('Payment Information'),
-                      _DetailRow(
-                        'Method',
-                        order.paymentMethod.toUpperCase(),
-                      ),
+                      _DetailRow('Method', order.paymentMethod.toUpperCase()),
                       _DetailRow('Status', order.paymentStatus),
 
                       const SizedBox(height: 24),
@@ -664,10 +671,10 @@ class OrderDetailsSheet extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.white,
+                  color: colorScheme.surface,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.shadowColor(0.1),
+                      color: theme.shadowColor.withOpacity(0.1),
                       blurRadius: 10,
                       offset: const Offset(0, -2),
                     ),
@@ -678,19 +685,20 @@ class OrderDetailsSheet extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.white,
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onSurface,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                       elevation: 0,
                     ),
-                    child: const Text(
+                    child: Text(
                       'Close',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
+                        color: colorScheme.onPrimary,
                       ),
                     ),
                   ),
@@ -720,14 +728,16 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
+          color: colorScheme.onSurface,
         ),
       ),
     );
@@ -743,6 +753,8 @@ class _DetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -751,7 +763,7 @@ class _DetailRow extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: colorScheme.onSurface,
               fontSize: isTotal ? 15 : 14,
               fontWeight: isTotal ? FontWeight.w600 : FontWeight.normal,
             ),
@@ -759,7 +771,7 @@ class _DetailRow extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: AppColors.textPrimary,
+              color: colorScheme.onSurface,
               fontSize: isTotal ? 16 : 14,
               fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
             ),
@@ -774,20 +786,19 @@ class _OrderItemCard extends StatelessWidget {
   final OrderItem item;
   final String? currency;
 
-  const _OrderItemCard({
-    required this.item,
-    this.currency,
-  });
+  const _OrderItemCard({required this.item, this.currency});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.extraLightGrey,
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
       ),
       child: Row(
         children: [
@@ -808,10 +819,10 @@ class _OrderItemCard extends StatelessWidget {
               width: 60,
               height: 60,
               decoration: BoxDecoration(
-                color: AppColors.border,
+                color: colorScheme.outline.withOpacity(0.3),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(Icons.image_rounded, color: AppColors.textSecondary),
+              child: Icon(Icons.image_rounded, color: colorScheme.onSurface),
             ),
           const SizedBox(width: 12),
           Expanded(
@@ -820,31 +831,28 @@ class _OrderItemCard extends StatelessWidget {
               children: [
                 Text(
                   item.productName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
-                    color: AppColors.textPrimary,
+                    color: colorScheme.onSurface,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   'Qty: ${item.quantity} × ${currency ?? 'USD'} ${item.unitPrice.toStringAsFixed(2)}',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: colorScheme.onSurface, fontSize: 12),
                 ),
               ],
             ),
           ),
           Text(
             '${currency ?? 'USD'} ${item.subtotal.toStringAsFixed(2)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 14,
-              color: AppColors.success,
+              color: colorScheme.onSurface,
             ),
           ),
         ],
@@ -858,46 +866,49 @@ class _ErrorStateWidget extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _ErrorStateWidget({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorStateWidget({required this.message, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline_rounded, size: 64, color: AppColors.error),
+            Icon(
+              Icons.error_outline_rounded,
+              size: 64,
+              color: colorScheme.onSurface,
+            ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Error',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               message,
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
-              label: const Text(AppStrings.retry),
+              icon: Icon(Icons.refresh_rounded, color: colorScheme.onSurface),
+              label: Text(
+                AppStrings.retry,
+                style: TextStyle(color: colorScheme.onSurface),
+              ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onSurface,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
@@ -919,13 +930,12 @@ class _EmptyStateWidget extends StatelessWidget {
   final OrderStatus? selectedStatus;
   final VoidCallback? onViewAll;
 
-  const _EmptyStateWidget({
-    required this.selectedStatus,
-    this.onViewAll,
-  });
+  const _EmptyStateWidget({required this.selectedStatus, this.onViewAll});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Center(
       child: SingleChildScrollView(
         child: Padding(
@@ -937,13 +947,13 @@ class _EmptyStateWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: AppColors.extraLightGrey,
+                  color: colorScheme.surfaceContainerHighest,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.inbox_rounded,
                   size: 64,
-                  color: AppColors.textSecondary,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 24),
@@ -951,27 +961,27 @@ class _EmptyStateWidget extends StatelessWidget {
                 selectedStatus == null
                     ? 'No orders yet'
                     : 'No ${selectedStatus!.displayName.toLowerCase()} orders',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 'Orders will appear here when customers place them',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
                 textAlign: TextAlign.center,
               ),
               if (onViewAll != null) ...[
                 const SizedBox(height: 24),
                 TextButton(
                   onPressed: onViewAll,
-                  child: const Text('View all orders'),
+                  child: Text(
+                    'View all orders',
+                    style: TextStyle(color: colorScheme.onSurface),
+                  ),
                 ),
               ],
             ],
@@ -988,6 +998,8 @@ class StatusFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Consumer<OrdersViewModel>(
       builder: (context, viewModel, child) {
         final selectedStatus = viewModel.selectedStatus;
@@ -996,11 +1008,12 @@ class StatusFilterBar extends StatelessWidget {
           height: 56,
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: colorScheme.surface,
             boxShadow: [
               BoxShadow(
-                color: AppColors.shadowColor(0.05),
-                blurRadius: 4,
+                color: theme.shadowColor.withOpacity(0.05),
+
+                blurRadius: 4.h,
                 offset: const Offset(0, 2),
               ),
             ],
@@ -1050,35 +1063,36 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onSelected,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
         child: Container(
-          constraints: const BoxConstraints(
-            minHeight: 40,
-            maxHeight: 40,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          constraints: BoxConstraints(minHeight: 40.h.h, maxHeight: 40.h.h),
+          padding: ScreenUtils.paddingSym(h: 14, v: 8),
           decoration: BoxDecoration(
             color: isSelected
-                ? (color ?? AppColors.primary)
-                : AppColors.extraLightGrey,
-            borderRadius: BorderRadius.circular(12),
+                ? (color ?? colorScheme.primary)
+                : colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
             border: Border.all(
               color: isSelected
-                  ? (color ?? AppColors.primary)
-                  : AppColors.border,
-              width: isSelected ? 2 : 1,
+                  ? (color ?? colorScheme.primary)
+                  : colorScheme.outline.withOpacity(0.3),
+              width: isSelected ? 2.w : 1.w,
             ),
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected ? AppColors.white : AppColors.textPrimary,
-                fontSize: 13,
+                color: isSelected
+                    ? colorScheme.onSurface
+                    : colorScheme.onSurface,
+                fontSize: ScreenUtils.sp(12),
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),

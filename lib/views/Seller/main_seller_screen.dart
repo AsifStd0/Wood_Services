@@ -1,5 +1,7 @@
 // lib/views/Seller/Main/main_seller_screen.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:wood_service/app/app_theme_provider.dart';
 import 'package:wood_service/chats/Buyer/buyer_outer_messages_screen.dart';
 // Import from correct file
 import 'package:wood_service/views/Seller/data/views/order_data/order_screen_seller.dart';
@@ -16,6 +18,16 @@ class MainSellerScreen extends StatefulWidget {
 
 class _MainSellerScreenState extends State<MainSellerScreen> {
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<AppThemeProvider>().setCurrentRole('seller');
+      }
+    });
+  }
 
   final List<Widget> _screens = [
     const SellerHomeScreen(),

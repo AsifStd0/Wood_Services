@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/screen_utils.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/status/seller_stats_provider.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
@@ -33,6 +34,8 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return ChangeNotifierProvider.value(
       value: _statsProvider,
       child: Consumer<SellerStatsProvider>(
@@ -45,7 +48,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           }
 
           return Scaffold(
-            backgroundColor: const Color(0xFFF8FAFC),
+            backgroundColor: colorScheme.surface,
             appBar: CustomAppBar(
               title: 'Seller Dashboard',
               showBackButton: true,
@@ -323,100 +326,103 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        // Progress bar for order completion
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Colors.white, Colors.grey.shade50],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200, width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Order Completion',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade800,
-                    ),
-                  ),
-                  Text(
-                    statsProvider.totalOrders > 0
-                        ? '${((statsProvider.completedOrders / statsProvider.totalOrders) * 100).toStringAsFixed(1)}%'
-                        : '0%',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.green,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: statsProvider.totalOrders > 0
-                      ? statsProvider.completedOrders /
-                            statsProvider.totalOrders
-                      : 0,
-                  backgroundColor: Colors.grey.shade200,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Colors.green.shade600,
-                  ),
-                  minHeight: 12,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    '${statsProvider.completedOrders} completed',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  Text(
-                    '${statsProvider.totalOrders - statsProvider.completedOrders} remaining',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+
+        // const SizedBox(height: 16),
+        // // Progress bar for order completion
+        // Container(
+        //   padding: const EdgeInsets.all(20),
+        //   decoration: BoxDecoration(
+        //     gradient: LinearGradient(
+        //       begin: Alignment.topLeft,
+        //       end: Alignment.bottomRight,
+        //       colors: [Colors.white, Colors.grey.shade50],
+        //     ),
+        //     borderRadius: BorderRadius.circular(16),
+        //     border: Border.all(color: Colors.grey.shade200, width: 1.5),
+        //     boxShadow: [
+        //       BoxShadow(
+        //         color: Colors.grey.withOpacity(0.1),
+        //         blurRadius: 10,
+        //         offset: const Offset(0, 4),
+        //       ),
+        //     ],
+        //   ),
+        //   child: Column(
+        //     children: [
+        //       // Row(
+        //       //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //       //   children: [
+        //       //     Text(
+        //       //       'Order Completion',
+        //       //       style: TextStyle(
+        //       //         fontSize: 14,
+        //       //         fontWeight: FontWeight.w600,
+        //       //         color: Colors.grey.shade800,
+        //       //       ),
+        //       //     ),
+        //       //     Text(
+        //       //       statsProvider.totalOrders > 0
+        //       //           ? '${((statsProvider.completedOrders / statsProvider.totalOrders) * 100).toStringAsFixed(1)}%'
+        //       //           : '0%',
+        //       //       style: const TextStyle(
+        //       //         fontSize: 14,
+        //       //         fontWeight: FontWeight.w700,
+        //       //         color: Colors.green,
+        //       //       ),
+        //       //     ),
+        //       //   ],
+        //       // ),
+        //       //       const SizedBox(height: 12),
+        //       //       ClipRRect(
+        //       //         borderRadius: BorderRadius.circular(8),
+        //       //         child: LinearProgressIndicator(
+        //       //           value: statsProvider.totalOrders > 0
+        //       //               ? statsProvider.completedOrders /
+        //       //                     statsProvider.totalOrders
+        //       //               : 0,
+        //       //           backgroundColor: Colors.grey.shade200,
+        //       //           valueColor: AlwaysStoppedAnimation<Color>(
+        //       //             Colors.green.shade600,
+        //       //           ),
+        //       //           minHeight: 12,
+        //       //         ),
+        //       //       ),
+        //       //       const SizedBox(height: 8),
+        //       //       Row(
+        //       //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //       //         children: [
+        //       //           Text(
+        //       //             '${statsProvider.completedOrders} completed',
+        //       //             style: TextStyle(
+        //       //               fontSize: 12,
+        //       //               color: Colors.grey.shade600,
+        //       //               fontWeight: FontWeight.w500,
+        //       //             ),
+        //       //           ),
+        //       //           Text(
+        //       //             '${statsProvider.totalOrders - statsProvider.completedOrders} remaining',
+        //       //             style: TextStyle(
+        //       //               fontSize: 12,
+        //       //               color: Colors.grey.shade600,
+        //       //               fontWeight: FontWeight.w500,
+        //       //             ),
+        //       //           ),
+        //       //         ],
+        //       //       ),
+        //     ],
+        //   ),
+        // ),
       ],
     );
   }
 
   Widget _buildRevenueRatingSection(SellerStatsProvider statsProvider) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return ConstrainedBox(
       // ✅ ADD CONSTRAINT
-      constraints: const BoxConstraints(
-        minHeight: 200,
+      constraints: BoxConstraints(
+        minHeight: ScreenUtils.r(200),
         maxWidth: double.infinity,
       ),
       child: IntrinsicHeight(
@@ -434,20 +440,28 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
   }
 
   Widget _buildRevenueCard(SellerStatsProvider statsProvider) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: ScreenUtils.paddingAll(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.green.shade50, Colors.white],
+          colors: [
+            theme.colorScheme.surface,
+            Colors.green.shade50.withOpacity(0.5),
+          ],
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.green.shade200, width: 1.1),
+        borderRadius: ScreenUtils.borderRadius(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withOpacity(0.5),
+          width: 1.1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.green.withOpacity(0.15),
-            blurRadius: 12,
+            color: theme.colorScheme.primary.withOpacity(0.15),
+            blurRadius: ScreenUtils.r(12),
             offset: const Offset(0, 4),
           ),
         ],
@@ -459,7 +473,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             children: [
               Icon(
                 Icons.attach_money_rounded,
-                color: Colors.green.shade700,
+                color: theme.colorScheme.primary,
                 size: 20,
               ),
               Text(
@@ -467,7 +481,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade800,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -475,16 +489,16 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           const SizedBox(height: 12),
           Text(
             '\$${statsProvider.totalRevenue.toStringAsFixed(2)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w700,
-              color: Colors.green,
+              color: theme.colorScheme.primary,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'All time revenue from completed orders',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -492,19 +506,27 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
   }
 
   Widget _buildRatingCard(SellerStatsProvider statsProvider) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: ScreenUtils.paddingAll(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.amber.shade50, Colors.white],
+          colors: [
+            theme.colorScheme.surface,
+            Colors.amber.shade50.withOpacity(0.5),
+          ],
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.amber.shade200, width: 1.5),
+        borderRadius: ScreenUtils.borderRadius(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withOpacity(0.5),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.amber.withOpacity(0.15),
+            color: theme.colorScheme.primary.withOpacity(0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -515,13 +537,17 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.star_rounded, color: Colors.amber.shade700, size: 15),
+              Icon(
+                Icons.star_rounded,
+                color: theme.colorScheme.primary,
+                size: ScreenUtils.r(15),
+              ),
               Text(
                 'Average Rating',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade800,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -529,42 +555,46 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           const SizedBox(height: 12),
           Text(
             statsProvider.averageRating.toStringAsFixed(1),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w700,
-              color: Colors.amber,
+              color: theme.colorScheme.primary,
             ),
           ),
           Row(
             children: [
               const SizedBox(width: 8),
-              Icon(Icons.star_rounded, color: Colors.amber.shade600, size: 20),
+              Icon(
+                Icons.star_rounded,
+                color: theme.colorScheme.primary,
+                size: ScreenUtils.r(20),
+              ),
               Icon(
                 Icons.star_rounded,
                 color: statsProvider.averageRating >= 2
-                    ? Colors.amber.shade600
-                    : Colors.grey.shade300,
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
                 size: 20,
               ),
               Icon(
                 Icons.star_rounded,
                 color: statsProvider.averageRating >= 3
-                    ? Colors.amber.shade600
-                    : Colors.grey.shade300,
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
                 size: 20,
               ),
               Icon(
                 Icons.star_rounded,
                 color: statsProvider.averageRating >= 4
-                    ? Colors.amber.shade600
-                    : Colors.grey.shade300,
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
                 size: 20,
               ),
               Icon(
                 Icons.star_rounded,
                 color: statsProvider.averageRating >= 5
-                    ? Colors.amber.shade600
-                    : Colors.grey.shade300,
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
                 size: 20,
               ),
             ],
@@ -572,7 +602,10 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           const SizedBox(height: 8),
           Text(
             'Based on customer reviews',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            style: TextStyle(
+              fontSize: ScreenUtils.r(12),
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -580,19 +613,27 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
   }
 
   Widget _buildStatsSummary(SellerStatsProvider statsProvider) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: ScreenUtils.paddingAll(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.white, Colors.blue.shade50],
+          colors: [
+            colorScheme.surface,
+            colorScheme.surfaceContainerHighest.withOpacity(0.1),
+          ],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.blue.shade200, width: 1.5),
+        border: Border.all(
+          color: colorScheme.primary.withOpacity(0.1),
+          width: ScreenUtils.r(1.5),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.blue.withOpacity(0.1),
+            color: colorScheme.primary.withOpacity(0.1),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -604,24 +645,24 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: ScreenUtils.paddingAll(8),
                 decoration: BoxDecoration(
-                  color: Colors.blue.shade100,
+                  color: colorScheme.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   Icons.insights_rounded,
-                  color: Colors.blue.shade700,
+                  color: colorScheme.primary,
                   size: 20,
                 ),
               ),
               const SizedBox(width: 12),
-              const Text(
+              Text(
                 'Performance Summary',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: ScreenUtils.r(18),
                   fontWeight: FontWeight.w700,
-                  color: Colors.grey,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -632,14 +673,14 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             statsProvider.totalOrders > 0
                 ? '${((statsProvider.completedOrders / statsProvider.totalOrders) * 100).toStringAsFixed(1)}%'
                 : '0%',
-            Colors.green,
+            colorScheme.primary,
           ),
           _buildSummaryItem(
             'Service Activation Rate',
             statsProvider.totalServices > 0
                 ? '${((statsProvider.activeServices / statsProvider.totalServices) * 100).toStringAsFixed(1)}%'
                 : '0%',
-            Colors.blue,
+            colorScheme.primary,
           ),
           _buildSummaryItem(
             'Average Order Value',
@@ -692,94 +733,98 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     IconData icon,
     Color color,
   ) {
+    final theme = Theme.of(context);
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: ScreenUtils.paddingAll(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
-            borderRadius: BorderRadius.circular(10),
+            color: theme.colorScheme.onSurfaceVariant.withOpacity(0.2),
+            borderRadius: ScreenUtils.borderRadius(10),
           ),
-          child: Icon(icon, color: color, size: 20),
+          child: Icon(icon, color: color, size: ScreenUtils.r(20)),
         ),
         const SizedBox(height: 8),
         Text(
           value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
+          style: TextStyle(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontSize: ScreenUtils.r(16),
             fontWeight: FontWeight.w700,
           ),
         ),
         Text(
           title,
-          style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12),
+          style: TextStyle(
+            color: theme.colorScheme.onSurfaceVariant.withOpacity(0.8),
+            fontSize: ScreenUtils.r(12),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildStatCard(
-    String title,
-    String value,
-    IconData icon,
-    Color iconColor,
-    Color backgroundColor,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [backgroundColor, backgroundColor.withOpacity(0.7)],
-        ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: iconColor.withOpacity(0.3), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: iconColor.withOpacity(0.15),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: iconColor, size: 28),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w800,
-              color: Colors.grey.shade800,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade700,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
+  // Widget _buildStatCard(
+  //   String title,
+  //   String value,
+  //   IconData icon,
+  //   Color iconColor,
+  //   Color backgroundColor,
+  // ) {
+  //   return Container(
+  //     padding: const EdgeInsets.all(20),
+  //     decoration: BoxDecoration(
+  //       gradient: LinearGradient(
+  //         begin: Alignment.topLeft,
+  //         end: Alignment.bottomRight,
+  //         colors: [backgroundColor, backgroundColor.withOpacity(0.7)],
+  //       ),
+  //       borderRadius: BorderRadius.circular(16),
+  //       border: Border.all(color: iconColor.withOpacity(0.3), width: 1.5),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: iconColor.withOpacity(0.15),
+  //           blurRadius: 10,
+  //           offset: const Offset(0, 4),
+  //         ),
+  //       ],
+  //     ),
+  //     child: Column(
+  //       mainAxisSize: MainAxisSize.min,
+  //       children: [
+  //         Container(
+  //           padding: const EdgeInsets.all(12),
+  //           decoration: BoxDecoration(
+  //             color: iconColor.withOpacity(0.2),
+  //             borderRadius: BorderRadius.circular(12),
+  //           ),
+  //           child: Icon(icon, color: iconColor, size: 28),
+  //         ),
+  //         const SizedBox(height: 12),
+  //         Text(
+  //           value,
+  //           style: TextStyle(
+  //             fontSize: 28,
+  //             fontWeight: FontWeight.w800,
+  //             color: Colors.grey.shade800,
+  //           ),
+  //         ),
+  //         const SizedBox(height: 6),
+  //         Text(
+  //           title,
+  //           textAlign: TextAlign.center,
+  //           style: TextStyle(
+  //             fontSize: 13,
+  //             fontWeight: FontWeight.w600,
+  //             color: Colors.grey.shade700,
+  //           ),
+  //           maxLines: 2,
+  //           overflow: TextOverflow.ellipsis,
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Widget _buildOrderStatCard(
     String title,
@@ -787,18 +832,23 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     IconData icon,
     Color color,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Flexible(
       // Use Flexible instead of fixed width
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color.withOpacity(0.2), width: 1.5),
+          color: colorScheme.surface,
+          borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+          border: Border.all(
+            color: color.withOpacity(0.2),
+            width: ScreenUtils.r(1.5),
+          ),
           boxShadow: [
             BoxShadow(
               color: color.withOpacity(0.1),
-              blurRadius: 8,
+              blurRadius: ScreenUtils.r(8),
               offset: const Offset(0, 2),
             ),
           ],
@@ -812,9 +862,9 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: color.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
               ),
-              child: Icon(icon, color: color, size: 24),
+              child: Icon(icon, color: color, size: ScreenUtils.r(24)),
             ),
             const SizedBox(height: 12),
             FittedBox(
@@ -822,7 +872,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               child: Text(
                 value,
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: ScreenUtils.r(24),
                   fontWeight: FontWeight.w700,
                   color: color,
                 ),
@@ -833,9 +883,9 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: ScreenUtils.r(12),
                 fontWeight: FontWeight.w500,
-                color: Colors.grey.shade600,
+                color: colorScheme.onSurfaceVariant,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -847,21 +897,26 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
   }
 
   Widget _buildSummaryItem(String label, String value, Color color) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: ScreenUtils.paddingSym(v: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
+            style: TextStyle(
+              fontSize: ScreenUtils.r(14),
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: ScreenUtils.r(14),
               fontWeight: FontWeight.w700,
-              color: color,
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
         ],

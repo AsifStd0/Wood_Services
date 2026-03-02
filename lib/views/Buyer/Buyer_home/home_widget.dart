@@ -16,27 +16,26 @@ Widget buildCategoryChip(
   VoidCallback? onTap,
   required BuildContext context,
 }) {
+  final colorScheme = Theme.of(context).colorScheme;
+  final btnColor = AppColors.buttonColor;
+
   return GestureDetector(
     onTap: onTap,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
       decoration: BoxDecoration(
-        color: isSelected ? Color(0xffEDC064) : Colors.transparent,
+        color: isSelected ? btnColor : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isSelected
-              ? Color(0xffEDC064)
-              : Theme.of(context).colorScheme.onSurface,
-          // color: isSelected ? Color(0xffEDC064) : Colors.black,
+          color: isSelected ? btnColor : colorScheme.outline.withOpacity(0.5),
           width: 1,
         ),
       ),
       child: Text(
         text,
         style: TextStyle(
-          // color: Colors.black,
           fontSize: 14,
-          color: Theme.of(context).colorScheme.onSurface,
+          color: isSelected ? AppColors.textLight : colorScheme.onSurface,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -64,10 +63,14 @@ Widget buildNewSection() {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 3),
-            child: CustomText(
-              'NEW',
-              color: Theme.of(context).colorScheme.onSurface,
-              type: CustomTextType.subtitleMedium15bold,
+            child: ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (bounds) => AppColors.primaryGradient.createShader(bounds),
+              child: CustomText(
+                'NEW',
+                color: Colors.white,
+                type: CustomTextType.subtitleMedium15bold,
+              ),
             ),
           ),
           _buildImagesRow(),
@@ -109,17 +112,20 @@ Widget _buildProductCategoryChip(
   VoidCallback? onTap,
   required BuildContext context,
 }) {
+  final colorScheme = Theme.of(context).colorScheme;
+  final btnColor = AppColors.buttonColor;
+
   return GestureDetector(
     onTap: onTap,
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: isSelected
-            ? AppColors.yellowLight
-            : Theme.of(context).colorScheme.surfaceContainerHighest,
+            ? btnColor
+            : colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Theme.of(context).colorScheme.onSurface,
+          color: isSelected ? btnColor : colorScheme.outline.withOpacity(0.3),
           width: 1,
         ),
       ),
@@ -128,8 +134,8 @@ Widget _buildProductCategoryChip(
         textAlign: TextAlign.center,
         style: TextStyle(
           color: isSelected
-              ? Colors.white
-              : Theme.of(context).colorScheme.onSurface,
+              ? AppColors.textLight
+              : colorScheme.onSurface,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
@@ -429,11 +435,11 @@ Widget buildProductCard(BuyerProductModel product, BuildContext context) {
                   ],
                 ),
 
-                // Order Button
+                // Order Button – uses primary palette (buttonColor)
                 SizedBox(
                   width: double.infinity,
                   child: CustomButton(
-                    backgroundColor: AppColors.yellowButton,
+                    backgroundColor: AppColors.buttonColor,
                     height: 32,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     onPressed: () {
@@ -447,9 +453,7 @@ Widget buildProductCard(BuyerProductModel product, BuildContext context) {
                     child: Text(
                       'Order Now',
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface,
-
-                        //                         fontSize: 14,
+                        color: AppColors.textLight,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

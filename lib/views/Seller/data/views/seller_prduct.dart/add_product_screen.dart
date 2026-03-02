@@ -15,14 +15,16 @@ class AddProductScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return ChangeNotifierProvider(
       create: (_) => SellerProductProvider(),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: colorScheme.surface,
         appBar: CustomAppBar(
           title: 'Add New Product',
           showBackButton: false,
-          backgroundColor: Colors.white,
+          backgroundColor: colorScheme.surface,
         ),
         body: _AddProductContent(),
       ),
@@ -55,11 +57,10 @@ class _AddProductContent extends StatelessWidget {
             // Main Content
             Column(
               children: [
-                _buildTabBar(viewModel),
+                _buildTabBar(context, viewModel),
 
                 Expanded(
                   child: IndexedStack(
-                    // ← Use IndexedStack
                     index: viewModel.currentTabIndex,
                     children: _tabs,
                   ),
@@ -80,14 +81,16 @@ class _AddProductContent extends StatelessWidget {
     );
   }
 
-  Widget _buildTabBar(SellerProductProvider viewModel) {
+  Widget _buildTabBar(BuildContext context, SellerProductProvider viewModel) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     const tabs = ['Basic', 'Pricing', 'Inventory', 'Variants', 'Media'];
-    const primaryColor = Color(0xFF667EEA);
-    const completedColor = Color(0xFF6BCF7F);
-
+    final primaryColor = colorScheme.primary;
+    final completedColor = colorScheme.primary;
+    final borderColor = colorScheme.outline.withOpacity(0.1);
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         border: Border(bottom: BorderSide(color: Colors.grey.withOpacity(0.1))),
         boxShadow: [
           BoxShadow(
@@ -103,6 +106,7 @@ class _AddProductContent extends StatelessWidget {
           children: List.generate(
             tabs.length,
             (index) => _buildTabItem(
+              context,
               viewModel,
               tabs[index],
               index,
@@ -116,12 +120,15 @@ class _AddProductContent extends StatelessWidget {
   }
 
   Widget _buildTabItem(
+    BuildContext context,
     SellerProductProvider viewModel,
     String title,
     int index,
     Color primaryColor,
     Color completedColor,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isActive = viewModel.currentTabIndex == index;
     final isCompleted = index < viewModel.currentTabIndex;
 
@@ -132,7 +139,9 @@ class _AddProductContent extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: isActive ? primaryColor : Colors.transparent,
+              color: isActive
+                  ? primaryColor
+                  : colorScheme.outline.withOpacity(0.1),
               width: 3,
             ),
           ),
@@ -140,6 +149,7 @@ class _AddProductContent extends StatelessWidget {
         child: Row(
           children: [
             _buildTabIndicator(
+              context,
               isActive,
               isCompleted,
               index,
@@ -151,8 +161,8 @@ class _AddProductContent extends StatelessWidget {
               title,
               style: TextStyle(
                 color: isActive || isCompleted
-                    ? primaryColor
-                    : Colors.grey[600],
+                    ? colorScheme.primary
+                    : colorScheme.onSurface.withOpacity(0.7),
                 fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
                 fontSize: 14,
               ),
@@ -164,12 +174,15 @@ class _AddProductContent extends StatelessWidget {
   }
 
   Widget _buildTabIndicator(
+    BuildContext context,
     bool isActive,
     bool isCompleted,
     int index,
     Color primaryColor,
     Color completedColor,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     if (isCompleted) {
       return Container(
         width: 20,
@@ -178,7 +191,11 @@ class _AddProductContent extends StatelessWidget {
           color: completedColor,
           shape: BoxShape.circle,
         ),
-        child: const Icon(Icons.check_rounded, size: 14, color: Colors.white),
+        child: Icon(
+          Icons.check_rounded,
+          size: 14,
+          color: colorScheme.onPrimary,
+        ),
       );
     }
 
@@ -186,14 +203,16 @@ class _AddProductContent extends StatelessWidget {
       width: 20,
       height: 20,
       decoration: BoxDecoration(
-        color: isActive ? primaryColor : Colors.grey[300],
+        color: isActive ? primaryColor : colorScheme.outline.withOpacity(0.1),
         shape: BoxShape.circle,
       ),
       child: Center(
         child: Text(
           '${index + 1}',
           style: TextStyle(
-            color: isActive ? Colors.white : Colors.grey[600],
+            color: isActive
+                ? colorScheme.onPrimary
+                : colorScheme.onSurface.withOpacity(0.7),
             fontSize: 10,
             fontWeight: FontWeight.bold,
           ),
@@ -206,12 +225,14 @@ class _AddProductContent extends StatelessWidget {
     BuildContext context,
     SellerProductProvider viewModel,
   ) {
-    const primaryColor = Color(0xFF667EEA);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final primaryColor = colorScheme.primary;
 
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         border: Border(top: BorderSide(color: Colors.grey.withOpacity(0.1))),
         boxShadow: [
           BoxShadow(
