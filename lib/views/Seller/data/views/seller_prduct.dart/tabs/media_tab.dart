@@ -24,6 +24,7 @@ class _MediaTabState extends State<MediaTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(
+                context,
                 'Media Gallery',
                 'Upload product images, videos, and documents',
               ),
@@ -31,9 +32,11 @@ class _MediaTabState extends State<MediaTab> {
 
               // Featured Image
               _buildMediaSection(
+                context,
                 'Featured Image',
                 'Main product image displayed in listings (Required)',
                 _buildFeaturedImageSection(
+                  context,
                   productProvider,
                   productProvider.product.images,
                 ),
@@ -43,9 +46,11 @@ class _MediaTabState extends State<MediaTab> {
               // Existing Images (for edit mode)
               if (productProvider.existingImageUrls.isNotEmpty) ...[
                 _buildMediaSection(
+                  context,
                   'Existing Images',
                   'Current product images (tap to remove)',
                   _buildExistingImagesSection(
+                    context,
                     productProvider,
                     productProvider.existingImageUrls,
                   ),
@@ -55,6 +60,7 @@ class _MediaTabState extends State<MediaTab> {
 
               // Image Gallery
               _buildMediaSection(
+                context,
                 'Image Gallery',
                 'Additional product images (Optional, up to 10 images)',
                 _buildImageGallery(
@@ -129,9 +135,12 @@ class _MediaTabState extends State<MediaTab> {
   }
 
   Widget _buildFeaturedImageSection(
+    BuildContext context,
     SellerProductProvider provider,
     List<File> images,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     // Check if we have existing featured image URL
     final hasExistingFeatured = provider.existingImageUrls.isNotEmpty;
     final existingFeaturedUrl = hasExistingFeatured
@@ -143,13 +152,13 @@ class _MediaTabState extends State<MediaTab> {
       child: Container(
         height: 200,
         decoration: BoxDecoration(
-          color: Colors.grey[50],
+          color: colorScheme.surface.withOpacity(0.5),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color:
                 (provider.featuredImage == null && existingFeaturedUrl == null)
-                ? Colors.red.withOpacity(0.5)
-                : Colors.grey.withOpacity(0.3),
+                ? colorScheme.error.withOpacity(0.5)
+                : colorScheme.outline.withOpacity(0.3),
             width: 2,
             style: BorderStyle.solid,
           ),
@@ -222,13 +231,13 @@ class _MediaTabState extends State<MediaTab> {
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.8),
+                          color: colorScheme.error.withOpacity(0.8),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.close,
                           size: 16,
-                          color: Colors.white,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -241,7 +250,7 @@ class _MediaTabState extends State<MediaTab> {
                   Icon(
                     Icons.add_photo_alternate_rounded,
                     size: 48,
-                    color: Colors.grey[400],
+                    color: colorScheme.onSurface.withOpacity(0.7),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -249,13 +258,16 @@ class _MediaTabState extends State<MediaTab> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey[600],
+                      color: colorScheme.onSurface.withOpacity(0.7),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Recommended: 800x800px, Max 5MB',
-                    style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSurface.withOpacity(0.7),
+                    ),
                   ),
                   if (provider.featuredImage == null &&
                       existingFeaturedUrl == null)
@@ -263,7 +275,10 @@ class _MediaTabState extends State<MediaTab> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         '* Required',
-                        style: TextStyle(fontSize: 12, color: Colors.red),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colorScheme.error,
+                        ),
                       ),
                     ),
                 ],
@@ -314,14 +329,16 @@ class _MediaTabState extends State<MediaTab> {
     SellerProductProvider provider,
     List<File> images,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return GestureDetector(
       onTap: () => provider.pickMultipleImages(),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.grey[50],
+          color: colorScheme.surface.withOpacity(0.5),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: Colors.grey.withOpacity(0.3),
+            color: colorScheme.outline.withOpacity(0.3),
             width: 2,
             style: BorderStyle.solid,
           ),
@@ -329,16 +346,26 @@ class _MediaTabState extends State<MediaTab> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.add_rounded, size: 24, color: Colors.grey[500]),
+            Icon(
+              Icons.add_rounded,
+              size: 24,
+              color: colorScheme.onSurface.withOpacity(0.7),
+            ),
             const SizedBox(height: 4),
             Text(
               'Add Image',
-              style: TextStyle(fontSize: 10, color: Colors.grey[600]),
+              style: TextStyle(
+                fontSize: 10,
+                color: colorScheme.onSurface.withOpacity(0.7),
+              ),
             ),
             const SizedBox(height: 2),
             Text(
               '${provider.selectedImages.length}/10',
-              style: TextStyle(fontSize: 8, color: Colors.grey[500]),
+              style: TextStyle(
+                fontSize: 8,
+                color: colorScheme.onSurface.withOpacity(0.7),
+              ),
             ),
           ],
         ),
@@ -351,6 +378,8 @@ class _MediaTabState extends State<MediaTab> {
     int index,
     List<File> images,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isFeatured =
         provider.featuredImage != null &&
         provider.selectedImages[index].path == provider.featuredImage!.path;
@@ -374,13 +403,13 @@ class _MediaTabState extends State<MediaTab> {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.8),
+                color: colorScheme.error.withOpacity(0.8),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.close_rounded,
                 size: 12,
-                color: Colors.white,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
@@ -392,14 +421,14 @@ class _MediaTabState extends State<MediaTab> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.blue,
+                color: colorScheme.primary,
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: const Text(
+              child: Text(
                 'Featured',
                 style: TextStyle(
                   fontSize: 8,
-                  color: Colors.white,
+                  color: colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -413,14 +442,16 @@ class _MediaTabState extends State<MediaTab> {
     SellerProductProvider provider,
     List<File> images,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Selected Images (${provider.selectedImages.length})',
-          style: _buildLabelStyle(),
+          style: _buildLabelStyle(context: context, fontSize: 16),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -454,13 +485,13 @@ class _MediaTabState extends State<MediaTab> {
                         child: Container(
                           padding: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
-                            color: Colors.black54,
+                            color: colorScheme.surface.withOpacity(0.8),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close_rounded,
                             size: 12,
-                            color: Colors.white,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -475,14 +506,14 @@ class _MediaTabState extends State<MediaTab> {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.blue,
+                            color: colorScheme.primary,
                             borderRadius: BorderRadius.circular(3),
                           ),
-                          child: const Text(
+                          child: Text(
                             'F',
                             style: TextStyle(
                               fontSize: 8,
-                              color: Colors.white,
+                              color: colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -498,28 +529,39 @@ class _MediaTabState extends State<MediaTab> {
     );
   }
 
-  Widget _buildMediaSection(String title, String subtitle, Widget content) {
+  Widget _buildMediaSection(
+    BuildContext context,
+    String title,
+    String subtitle,
+    Widget content,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: _buildLabelStyle()),
-        const SizedBox(height: 4),
-        Text(subtitle, style: _buildSubtitleStyle()),
-        const SizedBox(height: 12),
+        Text(title, style: _buildLabelStyle(context: context, fontSize: 16)),
+        SizedBox(height: 4),
+        Text(subtitle, style: _buildSubtitleStyle(context: context)),
+        SizedBox(height: 12),
         content,
       ],
     );
   }
 
-  Widget _buildSectionHeader(String title, String subtitle) {
+  Widget _buildSectionHeader(
+    BuildContext context,
+    String title,
+    String subtitle,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: colorScheme.outline.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -528,35 +570,52 @@ class _MediaTabState extends State<MediaTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: _buildLabelStyle(fontSize: 18)),
+          Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
           const SizedBox(height: 4),
-          Text(subtitle, style: _buildSubtitleStyle()),
+          Text(subtitle, style: _buildSubtitleStyle(context: context)),
         ],
       ),
     );
   }
 
-  TextStyle _buildLabelStyle({double fontSize = 16}) {
+  TextStyle _buildLabelStyle({
+    required BuildContext context,
+    double fontSize = 16,
+    Color? color,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return TextStyle(
       fontSize: fontSize,
       fontWeight: FontWeight.w600,
-      color: Colors.grey[800],
+      color: color ?? colorScheme.onSurface,
     );
   }
 
-  TextStyle _buildSubtitleStyle() {
-    return TextStyle(fontSize: 14, color: Colors.grey[600]);
+  TextStyle _buildSubtitleStyle({required BuildContext context}) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return TextStyle(
+      fontSize: 14,
+      color: colorScheme.onSurface.withOpacity(0.7),
+    );
   }
 
   Widget _buildExistingImagesSection(
+    BuildContext context,
     SellerProductProvider provider,
     List<String> images,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Existing Images (${images.length})', style: _buildLabelStyle()),
-        const SizedBox(height: 8),
+        Text(
+          'Existing Images (${images.length})',
+          style: _buildLabelStyle(context: context, fontSize: 16),
+        ),
+        SizedBox(height: 8),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -579,10 +638,10 @@ class _MediaTabState extends State<MediaTab> {
                     height: double.infinity,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        color: Colors.grey[200],
-                        child: const Icon(
+                        color: colorScheme.surface.withOpacity(0.2),
+                        child: Icon(
                           Icons.image_not_supported,
-                          color: Colors.grey,
+                          color: colorScheme.onSurface.withOpacity(0.7),
                         ),
                       );
                     },
@@ -597,9 +656,9 @@ class _MediaTabState extends State<MediaTab> {
                         await provider.removeExistingImageUrl(images[index]);
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text('Image removed successfully'),
-                              backgroundColor: Colors.green,
+                              backgroundColor: colorScheme.primary,
                               duration: Duration(seconds: 2),
                             ),
                           );
@@ -612,7 +671,7 @@ class _MediaTabState extends State<MediaTab> {
                                 provider.errorMessage ??
                                     'Failed to remove image',
                               ),
-                              backgroundColor: Colors.red,
+                              backgroundColor: colorScheme.error,
                               duration: const Duration(seconds: 3),
                             ),
                           );
@@ -622,13 +681,13 @@ class _MediaTabState extends State<MediaTab> {
                     child: Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.8),
+                        color: colorScheme.error.withOpacity(0.8),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.close_rounded,
                         size: 12,
-                        color: Colors.white,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -643,14 +702,14 @@ class _MediaTabState extends State<MediaTab> {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.blue,
+                        color: colorScheme.primary,
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Featured',
                         style: TextStyle(
                           fontSize: 8,
-                          color: Colors.white,
+                          color: colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
 import 'package:wood_service/core/utils/constants.dart';
 
-/// App-level theme provider. Controls light/dark mode and persists to storage.
-/// Used by [MaterialApp] in main.dart so the whole app respects the setting.
+/// App-level theme provider. Buyer and seller each have their own dark mode
+/// preference. Call [setCurrentRole] from the active main screen (buyer/seller)
+/// so [isDarkMode] returns the correct preference for the app theme.
 class AppThemeProvider extends ChangeNotifier {
   AppThemeProvider(this._storage) {
     _loadDarkMode();
@@ -11,16 +12,39 @@ class AppThemeProvider extends ChangeNotifier {
 
   final UnifiedLocalStorageServiceImpl _storage;
 
-  bool _isDarkMode = false;
-  bool get isDarkMode => _isDarkMode;
+  bool _buyerDarkMode = false;
+  bool _sellerDarkMode = false;
+  String? _currentRole;
+
+  /// Dark mode for buyer (used in buyer profile UI).
+  bool get isBuyerDarkMode => _buyerDarkMode;
+
+  /// Dark mode for seller (used in seller settings UI).
+  bool get isSellerDarkMode => _sellerDarkMode;
+
+  /// Active dark mode for the app: follows [currentRole] ('seller' or 'buyer').
+  bool get isDarkMode {
+    if (_currentRole == 'seller') return _sellerDarkMode;
+    return _buyerDarkMode;
+  }
+
+  /// Set the active role so [isDarkMode] uses that role's preference. Call from
+  /// [MainSellerScreen] / [BuyerMainScreen] when they become active.
+  void setCurrentRole(String? role) {
+    if (_currentRole == role) return;
+    _currentRole = role;
+    notifyListeners();
+  }
 
   Future<void> _loadDarkMode() async {
     try {
-      final saved = await _storage.getBool(AppConstants.darkModeKey);
-      _isDarkMode = saved ?? false;
+      final buyer = await _storage.getBool(AppConstants.darkModeKey);
+      final seller = await _storage.getBool(AppConstants.sellerDarkModeKey);
+      _buyerDarkMode = buyer ?? false;
+      _sellerDarkMode = seller ?? false;
       if (kDebugMode) {
         // ignore: avoid_print
-        print('🌙 AppThemeProvider: loaded darkMode=$_isDarkMode');
+        print('🌙 AppThemeProvider: buyer=$_buyerDarkMode seller=$_sellerDarkMode');
       }
       notifyListeners();
     } catch (e) {
@@ -31,14 +55,34 @@ class AppThemeProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> setDarkMode(bool enabled) async {
-    if (_isDarkMode == enabled) return;
-    _isDarkMode = enabled;
+  Future<void> setDarkModeForBuyer(bool enabled) async {
+    if (_buyerDarkMode == enabled) return;
+    _buyerDarkMode = enabled;
     await _storage.saveBool(AppConstants.darkModeKey, enabled);
     notifyListeners();
     if (kDebugMode) {
       // ignore: avoid_print
-      print('🌙 AppThemeProvider: darkMode set to $enabled');
+      print('🌙 AppThemeProvider: buyer darkMode=$enabled');
+    }
+  }
+
+  Future<void> setDarkModeForSeller(bool enabled) async {
+    if (_sellerDarkMode == enabled) return;
+    _sellerDarkMode = enabled;
+    await _storage.saveBool(AppConstants.sellerDarkModeKey, enabled);
+    notifyListeners();
+    if (kDebugMode) {
+      // ignore: avoid_print
+      print('🌙 AppThemeProvider: seller darkMode=$enabled');
+    }
+  }
+
+  /// Legacy: sets dark mode for current role. Prefer [setDarkModeForBuyer] / [setDarkModeForSeller].
+  Future<void> setDarkMode(bool enabled) async {
+    if (_currentRole == 'seller') {
+      await setDarkModeForSeller(enabled);
+    } else {
+      await setDarkModeForBuyer(enabled);
     }
   }
 }

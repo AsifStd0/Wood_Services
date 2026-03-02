@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/views/order_data/order_provider.dart';
 import 'package:wood_service/views/Seller/data/views/order_data/order_widget.dart';
@@ -45,12 +47,14 @@ class _OrdersScreenState extends State<OrdersScreenSeller> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       appBar: CustomAppBar(
-        title: 'Orders Management',
+        title: AppStrings.orderManagement,
         showBackButton: false,
-        backgroundColor: AppColors.white,
+        backgroundColor: colorScheme.surface,
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -60,7 +64,7 @@ class _OrdersScreenState extends State<OrdersScreenSeller> {
             ordersViewModel.loadStats(),
           ]);
         },
-        color: AppColors.primary,
+        color: colorScheme.onSurface,
         child: Column(
           children: [
             // Statistics Bar
@@ -87,23 +91,25 @@ class _StatisticsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Consumer<OrdersViewModel>(
       builder: (context, viewModel, child) {
         return Container(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          padding: ScreenUtils.paddingOnly(top: 20, bottom: 20),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            gradient: AppColors.primaryGradient.withOpacity(0.6),
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(ScreenUtils.r(16)),
+              bottomRight: Radius.circular(ScreenUtils.r(16)),
+            ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.shadowColor(0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
+                color: theme.shadowColor.withOpacity(0.06),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
               ),
             ],
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(20),
-              bottomRight: Radius.circular(20),
-            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -111,26 +117,27 @@ class _StatisticsBar extends StatelessWidget {
               _StatItem(
                 label: 'Total',
                 value: '${viewModel.totalServices}',
-                color: AppColors.primary,
+                // i want when light mode it show white and black color it is also white in dark mode
+                color: AppColors.white,
                 icon: Icons.inventory_2_rounded,
               ),
               _StatItem(
                 label: 'Active',
                 value: '${viewModel.activeServices}',
-                color: AppColors.success,
+                color: AppColors.white,
                 icon: Icons.check_circle_outline_rounded,
               ),
               _StatItem(
                 label: 'Pending',
                 value: '${viewModel.pendingOrders}',
-                color: AppColors.warning,
-                icon: Icons.schedule_rounded,
+                color: AppColors.white,
+                icon: Icons.pending_actions_rounded,
               ),
               _StatItem(
                 label: 'Completed',
                 value: '${viewModel.completedOrders}',
-                color: AppColors.info,
-                icon: Icons.verified_outlined,
+                color: AppColors.white,
+                icon: Icons.check_circle_rounded,
               ),
             ],
           ),
@@ -155,39 +162,36 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: ScreenUtils.paddingAll(12),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [color.withOpacity(0.15), color.withOpacity(0.05)],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: color.withOpacity(0.2), width: 1),
+            gradient: AppColors.primaryGradient.withOpacity(0.6),
+            borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+            border: Border.all(color: color.withOpacity(0.2), width: 1.5),
           ),
           child: Icon(icon, color: color, size: 22),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: ScreenUtils.space(8)),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: AppColors.textPrimary,
-            height: 1.2,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: color,
+            fontSize: ScreenUtils.sp(18),
           ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: ScreenUtils.space(2)),
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
-            letterSpacing: 0.5,
+            fontSize: ScreenUtils.sp(12),
+            fontWeight: FontWeight.w600,
+            // like i want it show white color
+            color: AppColors.white,
           ),
         ),
       ],
@@ -203,15 +207,17 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: CustomTextFormField(
         controller: searchController,
         hintText: 'Search by name or order #',
-        prefixIcon: Icon(Icons.search_rounded, color: AppColors.textSecondary),
+        prefixIcon: Icon(Icons.search_rounded, color: colorScheme.onSurface),
         suffixIcon: searchController.text.isNotEmpty
             ? IconButton(
-                icon: Icon(Icons.clear_rounded, color: AppColors.textSecondary),
+                icon: Icon(Icons.clear_rounded, color: colorScheme.onSurface),
                 onPressed: () {
                   searchController.clear();
                   final viewModel = context.read<OrdersViewModel>();

@@ -29,7 +29,8 @@ class _VariantsTabState extends State<VariantsTab> {
   Widget build(BuildContext context) {
     final viewModel = context.watch<SellerProductProvider>();
     final product = viewModel.product;
-
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -40,14 +41,14 @@ class _VariantsTabState extends State<VariantsTab> {
             'Product Variants',
             style: TextStyle(
               fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey[800],
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Add different options like sizes, colors, or materials',
-            style: TextStyle(color: Colors.grey[600]),
+            style: TextStyle(color: colorScheme.onSurface.withOpacity(0.7)),
           ),
           const SizedBox(height: 24),
 
@@ -55,9 +56,9 @@ class _VariantsTabState extends State<VariantsTab> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey),
+              border: Border.all(color: colorScheme.outline),
             ),
             child: Column(
               children: [
@@ -65,17 +66,19 @@ class _VariantsTabState extends State<VariantsTab> {
                 Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.grey.withOpacity(0.5)),
+                    border: Border.all(
+                      color: colorScheme.outline.withOpacity(0.5),
+                    ),
                   ),
                   child: DropdownButtonFormField<String>(
                     value: _selectedType,
                     decoration: InputDecoration(
                       labelText: 'Variant Type',
                       hintText: 'Select a category',
-                      fillColor: Colors.white,
+                      fillColor: colorScheme.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: Colors.black),
+                        borderSide: BorderSide(color: colorScheme.outline),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -87,7 +90,7 @@ class _VariantsTabState extends State<VariantsTab> {
                         value: type,
                         child: Text(
                           type,
-                          style: const TextStyle(color: Colors.black),
+                          style: TextStyle(color: colorScheme.onSurface),
                         ),
                       );
                     }).toList(),
@@ -131,10 +134,16 @@ class _VariantsTabState extends State<VariantsTab> {
                       _addVariant(context, viewModel);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
+                      backgroundColor: colorScheme.primary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: const Text('Add Variant'),
+                    child: Text(
+                      'Add Variant',
+                      style: TextStyle(color: colorScheme.onPrimary),
+                    ),
                   ),
                 ),
               ],
@@ -151,7 +160,7 @@ class _VariantsTabState extends State<VariantsTab> {
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.grey[800],
+                color: colorScheme.onSurface.withOpacity(0.7),
               ),
             ),
             const SizedBox(height: 12),
@@ -167,18 +176,24 @@ class _VariantsTabState extends State<VariantsTab> {
                   Icon(
                     Icons.inventory_outlined,
                     size: 60,
-                    color: Colors.grey[300],
+                    color: colorScheme.onSurface.withOpacity(0.7),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'No variants added yet',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: colorScheme.onSurface.withOpacity(0.7),
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
+                  SizedBox(height: 8),
+                  Text(
                     'Add variants like sizes, colors, or materials',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: colorScheme.onSurface.withOpacity(0.7),
+                    ),
                   ),
                 ],
               ),
@@ -195,13 +210,15 @@ class _VariantsTabState extends State<VariantsTab> {
     SellerProductProvider viewModel,
     BuildContext context,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey),
+        border: Border.all(color: colorScheme.outline),
       ),
       child: Row(
         children: [
@@ -214,8 +231,8 @@ class _VariantsTabState extends State<VariantsTab> {
             ),
             child: Text(
               variant.type.substring(0, 1).toUpperCase(),
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -229,11 +246,17 @@ class _VariantsTabState extends State<VariantsTab> {
               children: [
                 Text(
                   '${variant.type}: ${variant.value}', // ✅ Use type and value
-                  style: const TextStyle(fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
                 Text(
                   'Price Adjustment: \$${variant.priceAdjustment}',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(
+                    color: colorScheme.onSurface.withOpacity(0.7),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -246,17 +269,21 @@ class _VariantsTabState extends State<VariantsTab> {
                 : 'Base',
             style: TextStyle(
               color: variant.priceAdjustment > 0
-                  ? Colors.green
+                  ? colorScheme.primary
                   : variant.priceAdjustment < 0
-                  ? Colors.red
-                  : Colors.grey,
+                  ? colorScheme.error
+                  : colorScheme.onSurface.withOpacity(0.7),
             ),
           ),
 
           // Delete button
           IconButton(
-            icon: const Icon(Icons.delete, size: 18),
-            color: Colors.grey,
+            icon: Icon(
+              Icons.delete,
+              size: 18,
+              color: colorScheme.onSurface.withOpacity(0.7),
+            ),
+            color: colorScheme.onSurface.withOpacity(0.7),
             onPressed: () {
               // Since your model doesn't have ID, remove by index
               final index = viewModel.product.variants.indexOf(variant);
@@ -268,8 +295,9 @@ class _VariantsTabState extends State<VariantsTab> {
                 SnackBar(
                   content: Text(
                     'Removed ${variant.type}: ${variant.value}',
+                    style: TextStyle(color: colorScheme.onSurface),
                   ), // ✅ FIXED: use type and value
-                  backgroundColor: Colors.red,
+                  backgroundColor: colorScheme.error,
                 ),
               );
             },
@@ -280,6 +308,8 @@ class _VariantsTabState extends State<VariantsTab> {
   }
 
   Color _getTypeColor(String type) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     switch (type.toLowerCase()) {
       case 'size':
         return Colors.blue;
@@ -288,21 +318,33 @@ class _VariantsTabState extends State<VariantsTab> {
       case 'material':
         return Colors.orange;
       default:
-        return Colors.grey;
+        return colorScheme.onSurface.withOpacity(0.7);
     }
   }
 
   void _addVariant(BuildContext context, SellerProductProvider viewModel) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     if (_variantColorController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter variant value')),
+        SnackBar(
+          content: Text(
+            'Please enter variant value',
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
+        ),
       );
       return;
     }
 
     if (_variantPriceController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter price adjustment')),
+        SnackBar(
+          content: Text(
+            'Please enter price adjustment',
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
+        ),
       );
       return;
     }
@@ -323,8 +365,11 @@ class _VariantsTabState extends State<VariantsTab> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Added $_selectedType variant'),
-        backgroundColor: Colors.green,
+        content: Text(
+          'Added $_selectedType variant',
+          style: TextStyle(color: colorScheme.onSurface),
+        ),
+        backgroundColor: colorScheme.primary,
       ),
     );
   }

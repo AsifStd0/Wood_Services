@@ -376,9 +376,9 @@ class _InventoryTabState extends State<InventoryTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: _buildLabelStyle()),
+        Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
         const SizedBox(height: 4),
-        Text(subtitle, style: _buildSubtitleStyle()),
+        Text(subtitle, style: _buildSubtitleStyle(context: context)),
         const SizedBox(height: 8),
         CustomTextFormField(
           controller: controller,
@@ -424,44 +424,59 @@ class _InventoryTabState extends State<InventoryTab> {
   }
 
   Widget _buildSectionHeader(String title, String subtitle) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.withOpacity(0.1)),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: _buildLabelStyle(fontSize: 18)),
+          Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
           const SizedBox(height: 4),
-          Text(subtitle, style: _buildSubtitleStyle()),
+          Text(subtitle, style: _buildSubtitleStyle(context: context)),
         ],
       ),
     );
   }
 
   Widget _buildSectionSubHeader(String title, String subtitle) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: _buildLabelStyle()),
+        Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
         const SizedBox(height: 4),
-        Text(subtitle, style: _buildSubtitleStyle()),
+        Text(subtitle, style: _buildSubtitleStyle(context: context)),
       ],
     );
   }
 
-  TextStyle _buildLabelStyle({double fontSize = 16, Color? color}) {
+  TextStyle _buildLabelStyle({
+    required BuildContext context,
+    double fontSize = 16,
+    Color? color,
+  }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return TextStyle(
       fontSize: fontSize,
       fontWeight: FontWeight.w600,
-      color: color ?? Colors.grey[800],
+      color: color ?? colorScheme.onSurface,
     );
   }
 
-  TextStyle _buildSubtitleStyle() {
-    return TextStyle(fontSize: 14, color: Colors.grey[600]);
+  TextStyle _buildSubtitleStyle({required BuildContext context}) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return TextStyle(
+      fontSize: 14,
+      color: colorScheme.onSurface.withOpacity(0.7),
+    );
   }
 }

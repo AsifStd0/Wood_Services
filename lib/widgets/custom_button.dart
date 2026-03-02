@@ -312,7 +312,8 @@ class CustomButtonUtils {
       padding: const EdgeInsets.symmetric(vertical: 16),
       hapticFeedback: hapticFeedback,
       borderWidth: 1.5,
-      borderColor: AppColors.greyDim,
+      borderColor: AppColors.grayMedium,
+      // greyDim,
       backgroundColor: AppColors.white,
       foregroundColor: Colors.black87,
       child: Row(
@@ -350,7 +351,7 @@ class CustomButtonUtils {
       hapticFeedback: hapticFeedback,
       elevation: 0,
       borderWidth: 1.5,
-      borderColor: AppColors.greyDim,
+      borderColor: AppColors.grayMedium,
       backgroundColor: AppColors.white,
       foregroundColor: AppColors.black,
       child: Row(

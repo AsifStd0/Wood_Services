@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/app/app_theme_provider.dart';
 import 'package:wood_service/app/index.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
@@ -31,37 +32,49 @@ class _SellerSettingsScreenContent extends StatelessWidget {
   const _SellerSettingsScreenContent();
 
   void _showLogoutDialog(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     showDialog(
       context: context,
-      builder: (context) => Consumer<SellerSettingsProvider>(
+      builder: (ctx) => Consumer<SellerSettingsProvider>(
         builder: (context, provider, child) {
           return AlertDialog(
+            backgroundColor: colorScheme.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             title: Row(
               children: [
-                Icon(Icons.logout_rounded, color: AppColors.error, size: 24),
+                Icon(Icons.logout_rounded, color: colorScheme.error, size: 26),
                 const SizedBox(width: 12),
-                const Text('Confirm Logout'),
+                Text(
+                  'Confirm Logout',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: colorScheme.onSurface,
+                  ),
+                ),
               ],
             ),
-            content: const Text(
-              'Are you sure you want to logout? You will need to login again to access your account.',
+            content: Text(
+              'Are you sure you want to logout? You will need to sign in again to access your account.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () => Navigator.pop(ctx),
                 child: Text(
                   AppStrings.cancel,
-                  style: TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(color: colorScheme.primary),
                 ),
               ),
-              ElevatedButton(
+              FilledButton(
                 onPressed: provider.isLoading
                     ? null
                     : () async {
-                        Navigator.pop(context);
+                        Navigator.pop(ctx);
                         final success = await provider.logout();
                         if (success && context.mounted) {
                           Navigator.pushAndRemoveUntil(
@@ -75,26 +88,26 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: const Text('Logout failed'),
-                              backgroundColor: AppColors.error,
+                              backgroundColor: colorScheme.error,
                               behavior: SnackBarBehavior.floating,
                             ),
                           );
                         }
                       },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                  foregroundColor: AppColors.white,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colorScheme.error,
+                  foregroundColor: colorScheme.onError,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
                 child: provider.isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
+                    ? SizedBox(
+                        width: 22,
+                        height: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: AppColors.white,
+                          color: colorScheme.onError,
                         ),
                       )
                     : const Text(AppStrings.logout),
@@ -108,23 +121,22 @@ class _SellerSettingsScreenContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: CustomAppBar(
         title: AppStrings.settings,
         showBackButton: false,
-        backgroundColor: AppColors.white,
         actions: [
           Consumer<SellerSettingsProvider>(
             builder: (context, provider, _) => IconButton(
               icon: Icon(
                 provider.isEditing ? Icons.close_rounded : Icons.edit_rounded,
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
               ),
-              tooltip: provider.isEditing ? 'Cancel Editing' : 'Edit Profile',
+              tooltip: provider.isEditing ? 'Cancel' : 'Edit profile',
               onPressed: () {
                 if (provider.isEditing) {
-                  // Reset to original values
                   provider.setEditing(false);
                 } else {
                   provider.setEditing(true);
@@ -137,7 +149,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
       body: Consumer<SellerSettingsProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading && !provider.hasData) {
-            return _buildLoadingState();
+            return _buildLoadingState(context);
           }
 
           if (!provider.hasData) {
@@ -145,11 +157,20 @@ class _SellerSettingsScreenContent extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(color: AppColors.primary),
-                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: AppColors.primaryGradient.colors.first,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   Text(
                     AppStrings.loading,
-                    style: TextStyle(color: AppColors.textSecondary),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 ],
               ),
@@ -157,61 +178,56 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Shop Header Card
-                _buildShopHeaderCard(provider),
-                const SizedBox(height: 20),
+                _buildShopHeaderCard(context, provider),
+                const SizedBox(height: 24),
 
-                // Quick Actions Section
                 _buildQuickActionsSection(context, provider),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // My Ads Section
                 _buildMyAdsSection(context),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Shop Information Container
                 _buildMainInfoContainer(context, provider),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Shop Branding Section
                 _buildSectionCard(
+                  context,
                   title: 'Shop Branding',
                   icon: Icons.palette_rounded,
-                  child: _buildShopBrandingSection(provider),
+                  child: _buildShopBrandingSection(context, provider),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Bank Details Section
                 _buildSectionCard(
+                  context,
                   title: 'Bank Details',
                   icon: Icons.account_balance_rounded,
-                  child: _buildBankDetailsSection(provider),
+                  child: _buildBankDetailsSection(context, provider),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Documents Section
                 _buildSectionCard(
+                  context,
                   title: 'Business Documents',
                   icon: Icons.description_rounded,
                   child: _buildDocumentsSection(context, provider),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Save Button
                 if (provider.isEditing) ...[
                   _buildSaveButton(context, provider),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                 ],
 
-                // Logout Section at Bottom
-                _buildLogoutSection(context, provider),
-
-                // Bottom spacing
+                _buildPreferencesSection(context),
                 const SizedBox(height: 24),
+
+                _buildLogoutSection(context, provider),
+                const SizedBox(height: 32),
               ],
             ),
           );
@@ -220,30 +236,35 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              shape: BoxShape.circle,
-            ),
-            child: const CircularProgressIndicator(
-              strokeWidth: 3,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: colorScheme.primary,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           Text(
-            'Loading Your Shop Data',
-            style: TextStyle(
-              fontSize: 18,
-              color: AppColors.textSecondary,
+            'Loading your shop',
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Fetching your profile…',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -255,6 +276,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     BuildContext context,
     SellerSettingsProvider provider,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: [
         Expanded(
@@ -263,7 +285,8 @@ class _SellerSettingsScreenContent extends StatelessWidget {
             title: 'Statistics',
             subtitle: 'View analytics',
             icon: Icons.analytics_rounded,
-            color: AppColors.info,
+            // color: colorScheme.primary,
+            color: colorScheme.onSurface.withOpacity(0.6),
             onTap: () {
               Navigator.push(
                 context,
@@ -281,7 +304,8 @@ class _SellerSettingsScreenContent extends StatelessWidget {
             title: 'Products',
             subtitle: 'Manage items',
             icon: Icons.inventory_2_rounded,
-            color: AppColors.primary,
+            // color: colorScheme.primary,
+            color: colorScheme.onSurface.withOpacity(0.6),
             onTap: () {
               Navigator.push(
                 context,
@@ -304,23 +328,24 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     required Color color,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Material(
-      color: AppColors.white,
-      borderRadius: BorderRadius.circular(12),
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
+            color: colorScheme.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: colorScheme.outline.withOpacity(0.15)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.shadowColor(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
+                color: colorScheme.outline.withOpacity(0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -328,26 +353,28 @@ class _SellerSettingsScreenContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  color: colorScheme.primary.withOpacity(0.6),
+                  // color: colorScheme.primary.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: color, size: 24),
+                child: Icon(icon, color: color, size: 26),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -356,56 +383,67 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildShopHeaderCard(SellerSettingsProvider provider) {
+  Widget _buildShopHeaderCard(
+    BuildContext context,
+    SellerSettingsProvider provider,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isVerified = provider.currentUser?.isVerified == true;
+    final isActive = provider.currentUser?.isActive == true;
+
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: colorScheme.outline.withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.12)),
       ),
       child: Row(
         children: [
-          // Shop Logo
           Container(
-            width: 70,
-            height: 70,
+            width: 72,
+            height: 72,
             decoration: BoxDecoration(
-              gradient:
-                  (provider.shopLogo == null && provider.shopLogoUrl == null)
-                  ? AppColors.primaryGradient
+              color: (provider.shopLogo == null && provider.shopLogoUrl == null)
+                  ? colorScheme.primary.withOpacity(0.6)
                   : null,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.border, width: 2),
+              border: Border.all(
+                color: colorScheme.outline.withOpacity(0.2),
+                width: 2,
+              ),
             ),
             child: provider.shopLogo != null
                 ? ClipRRect(
-                    borderRadius: BorderRadius.circular(35),
+                    borderRadius: BorderRadius.circular(36),
                     child: Image.file(provider.shopLogo!, fit: BoxFit.cover),
                   )
                 : provider.shopLogoUrl != null
                 ? ClipRRect(
-                    borderRadius: BorderRadius.circular(35),
+                    borderRadius: BorderRadius.circular(36),
                     child: Image.network(
                       provider.shopLogoUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Icon(
-                          Icons.store_rounded,
-                          color: AppColors.white,
-                          size: 35,
-                        );
-                      },
+                      errorBuilder: (_, __, ___) => Icon(
+                        Icons.store_rounded,
+                        color: colorScheme.primary,
+                        size: 36,
+                      ),
                     ),
                   )
-                : Icon(Icons.store_rounded, color: AppColors.white, size: 35),
+                : Icon(
+                    Icons.store_rounded,
+                    color: colorScheme.primary,
+                    size: 36,
+                  ),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -416,10 +454,9 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                   provider.currentUser?.shopName?.isNotEmpty == true
                       ? provider.currentUser!.shopName!
                       : 'Your Shop Name',
-                  style: const TextStyle(
-                    fontSize: 18,
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -427,48 +464,50 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                   provider.currentUser?.businessName?.isNotEmpty == true
                       ? provider.currentUser!.businessName!
                       : 'Business Name',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurface.withOpacity(0.7),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Icon(
-                      Icons.email_rounded,
+                      Icons.email_outlined,
                       size: 14,
-                      color: AppColors.textSecondary,
+                      color: colorScheme.onSurface.withOpacity(0.7),
                     ),
-                    const SizedBox(width: 3),
+                    const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        provider.currentUser?.email ?? 'email@example.com',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
+                        provider.currentUser?.email ?? '—',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSurface.withOpacity(0.7),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
-                        vertical: 4,
+                        vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: provider.currentUser?.isVerified == true
-                            ? AppColors.success.withOpacity(0.1)
-                            : AppColors.warning.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        color: isVerified
+                            ? colorScheme.primary
+                                  .withOpacity(0.15)
+                                  .withOpacity(0.15)
+                            : colorScheme.primary
+                                  .withOpacity(0.12)
+                                  .withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: provider.currentUser?.isVerified == true
-                              ? AppColors.success
-                              : AppColors.warning,
+                          color: isVerified
+                              ? colorScheme.primary
+                              : colorScheme.outline.withOpacity(0.12),
                           width: 1,
                         ),
                       ),
@@ -476,24 +515,21 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            provider.currentUser?.isVerified == true
+                            isVerified
                                 ? Icons.verified_rounded
-                                : Icons.pending_rounded,
+                                : Icons.schedule_rounded,
                             size: 14,
-                            color: provider.currentUser?.isVerified == true
-                                ? AppColors.success
-                                : AppColors.warning,
+                            color: isVerified
+                                ? colorScheme.primary
+                                : colorScheme.onSurface.withOpacity(0.7),
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            provider.currentUser?.isActive == true
-                                ? 'Active'
-                                : 'Pending',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: provider.currentUser?.isVerified == true
-                                  ? AppColors.success
-                                  : AppColors.warning,
+                            isActive ? 'Active' : 'Pending',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: isVerified
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurface.withOpacity(0.7),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -510,20 +546,19 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildShopBannerSection(SellerSettingsProvider provider) {
+  Widget _buildShopBannerSection(
+    BuildContext context,
+    SellerSettingsProvider provider,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowColor(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-        border: Border.all(color: AppColors.border),
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,14 +568,17 @@ class _SellerSettingsScreenContent extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.image_rounded, color: AppColors.primary, size: 20),
+                  Icon(
+                    Icons.image_rounded,
+                    color: colorScheme.onSurface,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'Shop Banner',
-                    style: TextStyle(
-                      fontSize: 16,
+                    style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -549,37 +587,36 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 4,
+                    vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: colorScheme.primary.withOpacity(0.7),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    'Edit Mode',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: AppColors.primary,
+                    'Edit',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           GestureDetector(
             onTap: provider.isEditing ? () => provider.pickShopBanner() : null,
             child: Container(
               width: double.infinity,
-              height: 160,
+              height: 150,
               decoration: BoxDecoration(
                 color:
                     (provider.shopBanner == null &&
                         provider.shopBannerUrl == null)
-                    ? AppColors.extraLightGrey
+                    ? colorScheme.primary.withOpacity(0.6)
                     : null,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border, width: 2),
+                border: Border.all(color: colorScheme.outline.withOpacity(0.2)),
               ),
               child: provider.shopBanner != null
                   ? ClipRRect(
@@ -595,12 +632,11 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                       child: Image.network(
                         provider.shopBannerUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return _buildPlaceholderBanner();
-                        },
+                        errorBuilder: (_, __, ___) =>
+                            _buildPlaceholderBanner(context),
                       ),
                     )
-                  : _buildPlaceholderBanner(),
+                  : _buildPlaceholderBanner(context),
             ),
           ),
         ],
@@ -608,45 +644,50 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildPlaceholderBanner() {
+  Widget _buildPlaceholderBanner(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
           Icons.add_photo_alternate_rounded,
           size: 40,
-          color: AppColors.textSecondary,
+          color: colorScheme.onSurface.withOpacity(0.7),
         ),
         const SizedBox(height: 8),
         Text(
-          'Upload Banner Image',
+          'Tap to upload banner',
           style: TextStyle(
-            color: AppColors.textSecondary,
+            color: colorScheme.onSurface.withOpacity(0.7),
             fontWeight: FontWeight.w500,
+            fontSize: 14,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildSectionCard({
+  Widget _buildSectionCard(
+    BuildContext context, {
     required String title,
     required IconData icon,
     required Widget child,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: colorScheme.outline.withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.12)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -654,20 +695,19 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: colorScheme.primary.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 20),
+                child: Icon(icon, color: colorScheme.onSurface, size: 22),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 18,
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ],
@@ -686,6 +726,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     return Column(
       children: [
         buildInfoField(
+          context: context,
           label: AppStrings.name,
           controller: provider.nameController,
           icon: Icons.person_rounded,
@@ -693,6 +734,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         buildInfoField(
+          context: context,
           label: AppStrings.email,
           controller: provider.emailController,
           icon: Icons.email_rounded,
@@ -711,10 +753,14 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildBusinessInfoSection(SellerSettingsProvider provider) {
+  Widget _buildBusinessInfoSection(
+    BuildContext context,
+    SellerSettingsProvider provider,
+  ) {
     return Column(
       children: [
         buildInfoField(
+          context: context,
           label: 'Business Name',
           controller: provider.businessNameController,
           icon: Icons.business_rounded,
@@ -722,6 +768,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         buildInfoField(
+          context: context,
           label: 'Shop Name',
           controller: provider.shopNameController,
           icon: Icons.store_rounded,
@@ -729,6 +776,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         buildInfoTextArea(
+          context: context,
           label: 'Business Description',
           controller: provider.descriptionController,
           icon: Icons.description_rounded,
@@ -736,6 +784,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         buildInfoField(
+          context: context,
           label: 'Business Address',
           controller: provider.addressController,
           icon: Icons.location_on_rounded,
@@ -745,11 +794,15 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildShopBrandingSection(SellerSettingsProvider provider) {
+  Widget _buildShopBrandingSection(
+    BuildContext context,
+    SellerSettingsProvider provider,
+  ) {
     return Row(
       children: [
         Expanded(
           child: _buildImageUploader(
+            context: context,
             label: 'Shop Logo',
             image: provider.shopLogo,
             imageUrl: provider.shopLogoUrl,
@@ -759,6 +812,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(
           child: _buildImageUploader(
+            context: context,
             label: 'Shop Banner',
             image: provider.shopBanner,
             imageUrl: provider.shopBannerUrl,
@@ -770,96 +824,113 @@ class _SellerSettingsScreenContent extends StatelessWidget {
   }
 
   Widget _buildImageUploader({
+    required BuildContext context,
     required String label,
     required File? image,
     required String? imageUrl,
     required VoidCallback? onTap,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 14,
+          style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         GestureDetector(
           onTap: onTap,
           child: Container(
             height: 120,
             decoration: BoxDecoration(
-              color: AppColors.extraLightGrey,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              color: colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: colorScheme.outline.withOpacity(0.2)),
             ),
             child: image != null
                 ? ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     child: Image.file(image, fit: BoxFit.cover),
                   )
                 : imageUrl != null
                 ? ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     child: Image.network(
                       imageUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return _buildPlaceholder(label);
-                      },
+                      errorBuilder: (_, __, ___) =>
+                          _buildPlaceholder(context, label),
                     ),
                   )
-                : _buildPlaceholder(label),
+                : _buildPlaceholder(context, label),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildPlaceholder(String label) {
+  Widget _buildPlaceholder(BuildContext context, String label) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(
           label.contains('Logo')
-              ? Icons.add_photo_alternate
-              : Icons.add_to_photos,
-          color: AppColors.textSecondary,
-          size: 32,
+              ? Icons.add_photo_alternate_rounded
+              : Icons.add_to_photos_rounded,
+          color: colorScheme.onSurfaceVariant,
+          size: 34,
         ),
         const SizedBox(height: 8),
         Text(
-          label.contains('Logo') ? 'Upload Logo' : 'Upload Banner',
-          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          label.contains('Logo') ? 'Upload logo' : 'Upload banner',
+          style: TextStyle(
+            fontSize: 13,
+            color: colorScheme.onSurfaceVariant,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildBankDetailsSection(SellerSettingsProvider provider) {
+  Widget _buildBankDetailsSection(
+    BuildContext context,
+    SellerSettingsProvider provider,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.info.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.info.withOpacity(0.3)),
+            color: colorScheme.primary.withOpacity(0.4),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colorScheme.primary.withOpacity(0.2)),
           ),
           child: Row(
             children: [
-              Icon(Icons.security_rounded, size: 16, color: AppColors.info),
-              const SizedBox(width: 8),
+              Icon(
+                Icons.security_rounded,
+                size: 20,
+                color: colorScheme.onSurface,
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Your information is encrypted and secure',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.info,
+                  'Your information is encrypted and secure.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -867,8 +938,9 @@ class _SellerSettingsScreenContent extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         buildInfoField(
+          context: context,
           label: 'IBAN',
           controller: provider.ibanController,
           icon: Icons.receipt_rounded,
@@ -910,17 +982,20 @@ class _SellerSettingsScreenContent extends StatelessWidget {
   }
 
   void _showDocumentViewer(BuildContext context, String title, String url) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isImage =
         url.toLowerCase().contains('.jpg') ||
         url.toLowerCase().contains('.jpeg') ||
         url.toLowerCase().contains('.png') ||
         url.toLowerCase().contains('.gif') ||
         url.toLowerCase().contains('.webp');
+
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -928,38 +1003,40 @@ class _SellerSettingsScreenContent extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(left: 8),
+                  padding: const EdgeInsets.only(left: 4),
                   child: Text(
                     title,
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
-                    color: Colors.white,
+                    color: colorScheme.onSurface,
                     size: 28,
                   ),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Flexible(
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.black87,
-                  borderRadius: BorderRadius.circular(12),
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: colorScheme.outline.withOpacity(0.2),
+                  ),
                 ),
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.of(ctx).size.height * 0.7,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   child: isImage
                       ? InteractiveViewer(
                           minScale: 0.5,
@@ -970,49 +1047,49 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                             loadingBuilder: (_, child, progress) =>
                                 progress == null
                                 ? child
-                                : const Center(
+                                : Center(
                                     child: Padding(
-                                      padding: EdgeInsets.all(24),
+                                      padding: const EdgeInsets.all(24),
                                       child: CircularProgressIndicator(
-                                        color: Colors.white,
+                                        color: colorScheme.primary,
                                       ),
                                     ),
                                   ),
-                            errorBuilder: (_, __, ___) => const Center(
+                            errorBuilder: (_, __, ___) => Center(
                               child: Padding(
-                                padding: EdgeInsets.all(24),
+                                padding: const EdgeInsets.all(24),
                                 child: Text(
                                   'Failed to load image',
-                                  style: TextStyle(color: Colors.white),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         )
                       : SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(20),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.description_rounded,
-                                color: Colors.white70,
+                                color: colorScheme.onSurfaceVariant,
                                 size: 48,
                               ),
                               const SizedBox(height: 12),
-                              const Text(
+                              Text(
                                 'Document available at link',
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 14,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               SelectableText(
                                 url,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                             ],
@@ -1033,64 +1110,65 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     required String? url,
     required IconData icon,
   }) {
+    final theme = Theme.of(context);
     final hasDocument = url != null && url.isNotEmpty;
+    final colorScheme = theme.colorScheme;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: hasDocument
             ? () => _showDocumentViewer(context, title, url)
             : null,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: hasDocument
-                ? AppColors.success.withOpacity(0.05)
-                : AppColors.extraLightGrey,
-            borderRadius: BorderRadius.circular(8),
+                ? colorScheme.primary.withOpacity(0.3)
+                : colorScheme.surface.withOpacity(0.5),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: hasDocument
-                  ? AppColors.success.withOpacity(0.3)
-                  : AppColors.border,
+                  ? colorScheme.primary.withOpacity(0.25)
+                  : colorScheme.outline.withOpacity(0.15),
             ),
           ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: hasDocument
-                      ? AppColors.success.withOpacity(0.1)
-                      : AppColors.textSecondary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
+                      ? colorScheme.primary.withOpacity(0.6)
+                      : colorScheme.surface.withOpacity(0.5),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
                   color: hasDocument
-                      ? AppColors.success
-                      : AppColors.textSecondary,
-                  size: 20,
+                      ? colorScheme.onSurface
+                      //  AppColors.primaryGradient.colors.first
+                      : colorScheme.onSurface.withOpacity(0.7),
+                  size: 22,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: TextStyle(
-                        fontSize: 14,
+                      style: theme.textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      hasDocument ? 'Tap to view' : 'No document',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      hasDocument ? 'Tap to view' : 'No document uploaded',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurface.withOpacity(0.7),
                       ),
                     ),
                   ],
@@ -1099,8 +1177,8 @@ class _SellerSettingsScreenContent extends StatelessWidget {
               if (hasDocument)
                 Icon(
                   Icons.visibility_rounded,
-                  color: AppColors.success,
-                  size: 20,
+                  color: colorScheme.primary,
+                  size: 22,
                 ),
             ],
           ),
@@ -1110,19 +1188,21 @@ class _SellerSettingsScreenContent extends StatelessWidget {
   }
 
   Widget _buildMyAdsSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: colorScheme.outline.withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.12)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1130,60 +1210,55 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: colorScheme.primary.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.campaign_rounded,
-                  color: AppColors.primary,
-                  size: 20,
+                  color: colorScheme.onSurface,
+                  size: 22,
                 ),
               ),
-              const SizedBox(width: 12),
-              const Text(
+              const SizedBox(width: 14),
+              Text(
                 'My Ads',
-                style: TextStyle(
-                  fontSize: 18,
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           Text(
-            'Create and manage your advertising campaigns to reach more customers',
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
+            'Create and manage ads to reach more customers.',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurface.withOpacity(0.7),
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton.icon(
+            child: FilledButton.icon(
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => const SellerOwnAdsScreen(),
-                    // SellerAdsScreen(),
                   ),
                 );
               },
               icon: const Icon(Icons.campaign_rounded, size: 20),
               label: const Text('Manage Ads'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brightOrange,
-                foregroundColor: AppColors.white,
+              style: FilledButton.styleFrom(
+                backgroundColor: colorScheme.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                elevation: 0,
               ),
             ),
           ),
@@ -1196,19 +1271,22 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     BuildContext context,
     SellerSettingsProvider provider,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: theme.shadowColor.withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.12)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1216,39 +1294,114 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: colorScheme.primary.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.info_rounded,
-                  color: AppColors.primary,
-                  size: 20,
+                  color: colorScheme.onSurface,
+                  size: 22,
                 ),
               ),
-              const SizedBox(width: 12),
-              const Text(
+              const SizedBox(width: 14),
+              Text(
                 'Shop Information',
-                style: TextStyle(
-                  fontSize: 18,
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 20),
-          // Shop Banner Section
-          if (provider.isEditing || provider.shopBannerUrl != null)
-            _buildShopBannerSection(provider),
-          if (provider.isEditing || provider.shopBannerUrl != null)
+          if (provider.isEditing || provider.shopBannerUrl != null) ...[
+            _buildShopBannerSection(context, provider),
             const SizedBox(height: 20),
-          // Personal Information Section
+          ],
           _buildPersonalInfoSection(context, provider),
           const SizedBox(height: 20),
-          // Business Information Section
-          _buildBusinessInfoSection(provider),
+          _buildBusinessInfoSection(context, provider),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPreferencesSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final appTheme = context.watch<AppThemeProvider>();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadowColor.withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: colorScheme.outline.withOpacity(0.12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+            child: Text(
+              'Preferences',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.primary,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+            child: Material(
+              color: colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
+                child: SwitchListTile(
+                  secondary: Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer.withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.dark_mode_outlined,
+                      color: colorScheme.primary,
+                      size: 24,
+                    ),
+                  ),
+                  title: Text(
+                    'Dark Mode',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  subtitle: Text(
+                    appTheme.isSellerDarkMode ? 'Enabled' : 'Disabled',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  value: appTheme.isSellerDarkMode,
+                  onChanged: (value) => appTheme.setDarkModeForSeller(value),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -1258,75 +1411,96 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     BuildContext context,
     SellerSettingsProvider provider,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 0),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+            color: theme.shadowColor.withOpacity(0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.12)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
             child: Text(
               'Account',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.primary,
-                letterSpacing: -0.2,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.primary,
               ),
             ),
           ),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.extraLightGrey,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: ListTile(
-              leading: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.error.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+            child: Material(
+              color: colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                onTap: () => _showLogoutDialog(context),
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: colorScheme.errorContainer.withOpacity(0.8),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.logout_rounded,
+                          color: colorScheme.onErrorContainer,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sign Out',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: colorScheme.error,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Sign out of your account',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: colorScheme.onSurfaceVariant,
+                        size: 24,
+                      ),
+                    ],
+                  ),
                 ),
-                child: Icon(
-                  Icons.logout_rounded,
-                  color: AppColors.error,
-                  size: 22,
-                ),
               ),
-              title: Text(
-                'Sign Out',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.error,
-                ),
-              ),
-              subtitle: Text(
-                'Logout from your account',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-              ),
-              trailing: Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.textSecondary,
-              ),
-              onTap: () => _showLogoutDialog(context),
             ),
           ),
-          const SizedBox(height: 12),
         ],
       ),
     );
@@ -1336,9 +1510,12 @@ class _SellerSettingsScreenContent extends StatelessWidget {
     BuildContext context,
     SellerSettingsProvider provider,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return SizedBox(
       width: double.infinity,
-      child: ElevatedButton(
+      child: FilledButton(
         onPressed: provider.isLoading
             ? null
             : () async {
@@ -1346,8 +1523,8 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                 if (success && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: const Text('Profile updated successfully!'),
-                      backgroundColor: AppColors.success,
+                      content: const Text('Profile updated successfully'),
+                      backgroundColor: colorScheme.tertiary,
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
@@ -1355,33 +1532,33 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(provider.errorMessage!),
-                      backgroundColor: AppColors.error,
+                      backgroundColor: colorScheme.error,
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
                 }
               },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.brightOrange,
-          foregroundColor: AppColors.white,
+        style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
-          elevation: 0,
         ),
         child: provider.isLoading
-            ? const SizedBox(
-                height: 20,
-                width: 20,
+            ? SizedBox(
+                height: 22,
+                width: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+                  color: colorScheme.onPrimary,
                 ),
               )
-            : const Text(
+            : Text(
                 'Save Changes',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onPrimary,
+                ),
               ),
       ),
     );

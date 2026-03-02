@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
+import 'package:wood_service/Responsive/screen_utils.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_provider.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_widgets.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
@@ -17,18 +17,18 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return ChangeNotifierProvider(
       create: (_) => SellerOwnAdProvider(),
       child: Scaffold(
-        backgroundColor: AppColors.background,
         appBar: CustomAppBar(
           title: 'My Product Ads',
           showBackButton: true,
-          backgroundColor: AppColors.white,
         ),
         body: Consumer<SellerOwnAdProvider>(
           builder: (context, provider, child) {
-            // Load ads on first build only
             if (!_initialLoadTriggered &&
                 provider.ads.isEmpty &&
                 !provider.isLoading) {
@@ -42,18 +42,13 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
 
             return Column(
               children: [
-                // Statistics Bar
                 ProductAdsStatisticsBar(provider: provider),
-
-                // Filter Tabs
                 ProductAdsFilterBar(provider: provider),
-
-                // Ads List
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () => provider.refresh(),
-                    color: AppColors.primary,
-                    child: _buildContent(provider),
+                    color: colorScheme.primary,
+                    child: _buildContent(context, provider),
                   ),
                 ),
               ],
@@ -64,9 +59,20 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
     );
   }
 
-  Widget _buildContent(SellerOwnAdProvider provider) {
+  Widget _buildContent(BuildContext context, SellerOwnAdProvider provider) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     if (provider.isLoading && provider.ads.isEmpty) {
-      return Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return Center(
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: colorScheme.primary,
+          ),
+        ),
+      );
     }
 
     if (provider.hasError && provider.ads.isEmpty) {
@@ -85,12 +91,12 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
       );
     }
 
+    final padding = ScreenUtils.space(20);
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(padding, padding, padding, padding + ScreenUtils.space(24)),
       itemCount: provider.filteredAds.length + (provider.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == provider.filteredAds.length) {
-          // Load more trigger
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted &&
                 context.mounted &&
@@ -99,10 +105,17 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
               provider.loadMore();
             }
           });
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: CircularProgressIndicator(),
+          return Padding(
+            padding: EdgeInsets.all(ScreenUtils.space(16)),
+            child: Center(
+              child: SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colorScheme.primary,
+                ),
+              ),
             ),
           );
         }

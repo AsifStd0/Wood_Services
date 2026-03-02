@@ -87,12 +87,14 @@ class AppStrings {
   // ========== SELLER ==========
   static const String sellerDashboard = 'Seller Dashboard';
   static const String myProducts = 'My Products';
+  static const String myUploadedProducts = 'My Uploaded Products';
+  static const String myAds = 'My Ads';
   static const String addProduct = 'Add Product';
   static const String editProduct = 'Edit Product';
   static const String deleteProduct = 'Delete Product';
   static const String uploadProduct = 'Upload Product';
   static const String productManagement = 'Product Management';
-  static const String orderManagement = 'Order Management';
+  static const String orderManagement = 'Orders Management';
   static const String acceptOrder = 'Accept Order';
   static const String rejectOrder = 'Reject Order';
   static const String startOrder = 'Start Order';
@@ -143,7 +145,8 @@ class AppStrings {
   static const String requiredField = 'This field is required';
   static const String invalidEmail = 'Please enter a valid email';
   static const String invalidPhone = 'Please enter a valid phone number';
-  static const String passwordTooShort = 'Password must be at least 6 characters';
+  static const String passwordTooShort =
+      'Password must be at least 6 characters';
   static const String passwordsDoNotMatch = 'Passwords do not match';
   static const String invalidInput = 'Invalid input';
 

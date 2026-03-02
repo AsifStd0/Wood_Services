@@ -18,6 +18,9 @@ void main() async {
     await setupLocator();
     await checkAuthStatus();
 
+    // Set theme role so buyer/seller each use their own dark mode preference
+    locator<AppThemeProvider>().setCurrentRole(userRole);
+
     // Run app
     runApp(const AppWithProviders());
   } catch (e) {

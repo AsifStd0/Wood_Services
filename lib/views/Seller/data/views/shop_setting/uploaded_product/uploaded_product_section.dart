@@ -1,6 +1,7 @@
 // widgets/uploaded_product_section.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/screen_utils.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_model.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_provider.dart';
@@ -20,11 +21,8 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = context.read<UploadedProductProvider>();
-      // Load all products (no status filter)
       provider.loadProducts(status: null);
     });
-
-    // Load more on scroll
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent * 0.8) {
@@ -44,17 +42,20 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return ChangeNotifierProvider(
       create: (_) => locator<UploadedProductProvider>(),
       child: Consumer<UploadedProductProvider>(
         builder: (context, provider, child) {
           return Container(
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
+                  color: theme.shadowColor.withOpacity(0.06),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -63,17 +64,14 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header
-                _buildHeader(provider),
-                const Divider(height: 1),
-
-                // Content
+                _buildHeader(context, provider),
+                Divider(height: 1, color: colorScheme.outline.withOpacity(0.2)),
                 if (provider.isLoading && provider.products.isEmpty)
-                  _buildLoadingState()
+                  _buildLoadingState(context)
                 else if (provider.isEmpty)
-                  _buildEmptyState(provider)
+                  _buildEmptyState(context, provider)
                 else
-                  _buildProductList(provider),
+                  _buildProductList(context, provider),
               ],
             ),
           );
@@ -82,59 +80,81 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
     );
   }
 
-  Widget _buildHeader(UploadedProductProvider provider) {
+  Widget _buildHeader(BuildContext context, UploadedProductProvider provider) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(ScreenUtils.space(16)),
       child: Row(
         children: [
-          const Icon(Icons.inventory_2, color: Colors.brown, size: 24),
-          const SizedBox(width: 12),
-          const Expanded(
+          Icon(Icons.inventory_2_rounded, color: colorScheme.primary, size: 24),
+          SizedBox(width: ScreenUtils.space(12)),
+          Expanded(
             child: Text(
               'My Uploaded Products',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.brown,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
               ),
             ),
           ),
-
-          // Filter buttons
         ],
       ),
     );
   }
 
-  Widget _buildLoadingState() {
-    return const Padding(
-      padding: EdgeInsets.all(40),
-      child: Center(child: CircularProgressIndicator()),
+  Widget _buildLoadingState(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: EdgeInsets.all(ScreenUtils.space(40)),
+      child: Center(
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: colorScheme.primary,
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _buildEmptyState(UploadedProductProvider provider) {
+  Widget _buildEmptyState(
+    BuildContext context,
+    UploadedProductProvider provider,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.all(40),
+      padding: EdgeInsets.all(ScreenUtils.space(40)),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey[400]),
-          const SizedBox(height: 16),
+          Icon(
+            Icons.inventory_2_outlined,
+            size: 64,
+            color: colorScheme.onSurfaceVariant,
+          ),
+          SizedBox(height: ScreenUtils.space(16)),
           Text(
             'No products found',
-            style: TextStyle(
-              fontSize: 18,
+            style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w600,
-              color: Colors.grey[600],
+              color: colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: ScreenUtils.space(8)),
           Text(
             provider.statusFilter != null
                 ? 'Try changing the filter'
                 : 'Start by uploading your first product',
-            style: TextStyle(color: Colors.grey[500]),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
         ],
@@ -142,38 +162,53 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
     );
   }
 
-  Widget _buildProductList(UploadedProductProvider provider) {
+  Widget _buildProductList(
+    BuildContext context,
+    UploadedProductProvider provider,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final padding = ScreenUtils.space(8);
+
     return Column(
       children: [
-        // Products Grid
         GridView.builder(
           controller: _scrollController,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(5),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          padding: EdgeInsets.all(padding),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
+            crossAxisSpacing: padding,
+            mainAxisSpacing: padding,
             childAspectRatio: 0.66,
           ),
           itemCount: provider.products.length,
           itemBuilder: (context, index) {
-            return _buildProductCard(provider.products[index], provider);
+            return _buildProductCard(
+              context,
+              provider.products[index],
+              provider,
+            );
           },
         ),
-
-        // Load more indicator
         if (provider.isLoading && provider.products.isNotEmpty)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
+          Padding(
+            padding: EdgeInsets.all(ScreenUtils.space(16)),
+            child: Center(
+              child: SizedBox(
+                width: 32,
+                height: 32,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: colorScheme.primary,
+                ),
+              ),
+            ),
           ),
-
-        // Load more button
         if (provider.hasMore && !provider.isLoading)
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(ScreenUtils.space(16)),
             child: SizedBox(
               width: double.infinity,
               child: OutlinedButton(
@@ -182,14 +217,14 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
               ),
             ),
           ),
-
-        // Total count
         if (provider.totalProducts > 0)
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(ScreenUtils.space(16)),
             child: Text(
               'Showing ${provider.products.length} of ${provider.totalProducts} products',
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
           ),
@@ -198,18 +233,22 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
   }
 
   Widget _buildProductCard(
+    BuildContext context,
     UploadedProductModel product,
     UploadedProductProvider provider,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.15)),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 4,
+            color: theme.shadowColor.withOpacity(0.06),
+            blurRadius: 6,
             offset: const Offset(0, 2),
           ),
         ],
@@ -223,28 +262,28 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
             child: Stack(
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(ScreenUtils.r(12)),
                   ),
                   child: product.displayImage.isNotEmpty
                       ? Image.network(
                           product.displayImage,
                           width: double.infinity,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
+                          errorBuilder: (_, __, ___) {
                             return Container(
-                              color: Colors.grey[200],
-                              child: const Icon(
-                                Icons.image_not_supported,
-                                color: Colors.grey,
+                              color: colorScheme.surfaceContainerLow,
+                              child: Icon(
+                                Icons.image_not_supported_rounded,
+                                color: colorScheme.onSurfaceVariant,
                                 size: 40,
                               ),
                             );
                           },
-                          loadingBuilder: (context, child, loadingProgress) {
+                          loadingBuilder: (_, child, loadingProgress) {
                             if (loadingProgress == null) return child;
                             return Container(
-                              color: Colors.grey[200],
+                              color: colorScheme.surfaceContainerLow,
                               child: Center(
                                 child: CircularProgressIndicator(
                                   value:
@@ -252,37 +291,35 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
                                       ? loadingProgress.cumulativeBytesLoaded /
                                             loadingProgress.expectedTotalBytes!
                                       : null,
+                                  color: colorScheme.primary,
                                 ),
                               ),
                             );
                           },
                         )
                       : Container(
-                          color: Colors.grey[200],
-                          child: const Icon(
-                            Icons.image_not_supported,
-                            color: Colors.grey,
+                          color: colorScheme.surfaceContainerLow,
+                          child: Icon(
+                            Icons.image_not_supported_rounded,
+                            color: colorScheme.onSurfaceVariant,
                             size: 40,
                           ),
                         ),
                 ),
-                // Status badge
-
-                // Delete button
                 Positioned(
-                  top: 8,
-                  left: 8,
+                  top: ScreenUtils.space(8),
+                  left: ScreenUtils.space(8),
                   child: GestureDetector(
-                    onTap: () => _showDeleteDialog(product, provider),
+                    onTap: () => _showDeleteDialog(context, product, provider),
                     child: Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: EdgeInsets.all(ScreenUtils.space(6)),
                       decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.9),
+                        color: colorScheme.error.withOpacity(0.9),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.delete_outline,
-                        color: Colors.white,
+                      child: Icon(
+                        Icons.delete_outline_rounded,
+                        color: colorScheme.onError,
                         size: 16,
                       ),
                     ),
@@ -291,80 +328,74 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
               ],
             ),
           ),
-
-          // Product Info
           Expanded(
             flex: 2,
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(ScreenUtils.space(8)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title
                   Text(
                     product.title,
-                    style: const TextStyle(
-                      fontSize: 14,
+                    style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
-
-                  // Category
+                  SizedBox(height: ScreenUtils.space(4)),
                   Text(
                     product.category,
-                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const Spacer(),
-
-                  // Price and Stock
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         product.formattedPrice,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.brown,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.primary,
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ScreenUtils.space(6),
+                          vertical: ScreenUtils.space(2),
                         ),
                         decoration: BoxDecoration(
                           color: product.stockQuantity > 0
-                              ? Colors.green[50]
-                              : Colors.red[50],
-                          borderRadius: BorderRadius.circular(8),
+                              ? colorScheme.tertiaryContainer.withOpacity(0.6)
+                              : colorScheme.errorContainer.withOpacity(0.5),
+                          borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
                         ),
                         child: Text(
-                          '${product.stockQuantity} in stock',
-                          style: TextStyle(
-                            fontSize: 10,
+                          '${product.stockQuantity} stock',
+                          style: theme.textTheme.labelSmall?.copyWith(
                             color: product.stockQuantity > 0
-                                ? Colors.green[700]
-                                : Colors.red[700],
+                                ? colorScheme.tertiary
+                                : colorScheme.error,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                     ],
                   ),
-
-                  // Variants count
                   if (product.variants.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: EdgeInsets.only(top: ScreenUtils.space(4)),
                       child: Text(
                         '${product.variants.length} variants',
-                        style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
                 ],
@@ -377,28 +408,44 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
   }
 
   void _showDeleteDialog(
+    BuildContext context,
     UploadedProductModel product,
     UploadedProductProvider provider,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Product'),
-        content: Text('Are you sure you want to delete "${product.title}"?'),
+      builder: (ctx) => AlertDialog(
+        backgroundColor: colorScheme.surface,
+        title: Text(
+          'Delete Product',
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: colorScheme.onSurface,
+          ),
+        ),
+        content: Text(
+          'Are you sure you want to delete "${product.title}"?',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel', style: TextStyle(color: colorScheme.primary)),
           ),
-          ElevatedButton(
+          FilledButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(ctx);
               final success = await provider.deleteProduct(product.id);
               if (success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Product deleted successfully'),
-                    backgroundColor: Colors.green,
+                  SnackBar(
+                    content: const Text('Product deleted successfully'),
+                    backgroundColor: colorScheme.tertiary,
+                    behavior: SnackBarBehavior.floating,
                   ),
                 );
               } else if (context.mounted) {
@@ -407,15 +454,13 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
                     content: Text(
                       provider.errorMessage ?? 'Failed to delete product',
                     ),
-                    backgroundColor: Colors.red,
+                    backgroundColor: colorScheme.error,
+                    behavior: SnackBarBehavior.floating,
                   ),
                 );
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: colorScheme.error),
             child: const Text('Delete'),
           ),
         ],

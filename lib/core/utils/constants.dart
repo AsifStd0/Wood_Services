@@ -9,6 +9,7 @@ class AppConstants {
   static const String userRoleKey = 'user_role';
   static const String languageKey = 'app_language';
   static const String darkModeKey = 'dark_mode';
+  static const String sellerDarkModeKey = 'seller_dark_mode';
 
   // ========== TIMEOUTS ==========
   // NOTE: Timeouts are now in Config class

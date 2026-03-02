@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/app/locator.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/models/seller_notificaion_model.dart';
 import 'package:wood_service/views/Seller/data/services/notification_service.dart';
 import 'package:wood_service/views/Seller/data/views/noification_seller/notification_provider.dart';
@@ -167,7 +168,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
-              ? colorScheme.primary
+              ? AppColors.primaryGradient.colors.first
               : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
         ),
@@ -178,7 +179,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
             textAlign: TextAlign.center,
             style: theme.textTheme.labelLarge?.copyWith(
               color: isSelected
-                  ? colorScheme.onPrimary
+                  ? AppColors.white
                   : colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
             ),
@@ -190,7 +191,6 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
 
   Widget _buildLoadingState() {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
 
     return Center(
       child: Column(
@@ -201,14 +201,16 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
             height: 48,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: colorScheme.primary,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                AppColors.primaryGradient.colors.first,
+              ),
             ),
           ),
           const SizedBox(height: 20),
           Text(
             'Loading Notifications',
             style: theme.textTheme.titleMedium?.copyWith(
-              color: colorScheme.onSurface,
+              color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -216,7 +218,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
           Text(
             'Please wait while we fetch your notifications',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -244,7 +246,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
               child: Icon(
                 Icons.notifications_off_rounded,
                 size: 56,
-                color: colorScheme.onSurfaceVariant,
+                color: AppColors.textSecondary,
               ),
             ),
             const SizedBox(height: 24),
@@ -254,7 +256,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
                   : 'No ${_getFilterName(viewModel.selectedFilter)} Notifications',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
+                color: AppColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -265,7 +267,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
                   : 'No ${_getFilterName(viewModel.selectedFilter).toLowerCase()} notifications found',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+                color: AppColors.textSecondary,
                 height: 1.4,
               ),
             ),
@@ -325,40 +327,42 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
   }
 
   Widget _buildNotificationIcon(SellerNotificaionModel notification) {
-    final colorScheme = Theme.of(context).colorScheme;
     Color iconColor;
     Color backgroundColor;
     IconData icon;
 
     switch (notification.type) {
       case NotificationType.visits:
-        iconColor = colorScheme.primary;
-        backgroundColor = colorScheme.primaryContainer.withOpacity(0.6);
+        iconColor = AppColors.primaryGradient.colors.first;
+        backgroundColor = AppColors.primaryGradient.colors.first.withOpacity(
+          0.6,
+        );
         icon = Icons.assignment_turned_in_rounded;
         break;
       case NotificationType.contracts:
-        iconColor = colorScheme.tertiary;
-        backgroundColor = colorScheme.tertiaryContainer.withOpacity(0.6);
+        iconColor = AppColors.primaryGradient.colors.last;
+        backgroundColor = AppColors.primaryGradient.colors.last.withOpacity(
+          0.6,
+        );
         icon = Icons.control_camera_outlined;
         break;
       case NotificationType.unread:
-        iconColor = colorScheme.error;
-        backgroundColor = colorScheme.errorContainer.withOpacity(0.6);
+        iconColor = AppColors.error;
+        backgroundColor = AppColors.error.withOpacity(0.6);
         icon = Icons.mark_email_unread_rounded;
         break;
       default:
-        iconColor = colorScheme.primary;
-        backgroundColor = colorScheme.primaryContainer.withOpacity(0.6);
+        iconColor = AppColors.primaryGradient.colors.first;
+        backgroundColor = AppColors.primaryGradient.colors.first.withOpacity(
+          0.6,
+        );
         icon = Icons.notifications_rounded;
     }
 
     return Container(
       width: 44,
       height: 44,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
       child: Icon(icon, color: iconColor, size: 20),
     );
   }
@@ -569,14 +573,13 @@ class _NotificationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-
     return Dismissible(
       key: Key(notification.id),
       direction: DismissDirection.endToStart,
       background: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: colorScheme.errorContainer.withOpacity(0.5),
+          color: colorScheme.error.withOpacity(0.5),
           borderRadius: BorderRadius.circular(16),
         ),
         alignment: Alignment.centerRight,
@@ -591,13 +594,13 @@ class _NotificationCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: theme.shadowColor.withOpacity(0.06),
+              color: colorScheme.shadow.withOpacity(0.06),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
           ],
           border: Border.all(
-            color: colorScheme.outline.withOpacity(0.12),
+            color: colorScheme.shadow.withOpacity(0.12),
             width: 1,
           ),
         ),
@@ -634,7 +637,7 @@ class _NotificationCard extends StatelessWidget {
                                 width: 8,
                                 height: 8,
                                 decoration: BoxDecoration(
-                                  color: colorScheme.primary,
+                                  color: colorScheme.primary.withOpacity(0.6),
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -674,30 +677,33 @@ class _NotificationCard extends StatelessWidget {
     BuildContext context,
     SellerNotificaionModel notification,
   ) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     Color iconColor;
     Color backgroundColor;
     IconData icon;
 
     switch (notification.type) {
       case NotificationType.visits:
-        iconColor = colorScheme.primary;
-        backgroundColor = colorScheme.primaryContainer.withOpacity(0.6);
+        // white color in light mode and black color in dark mode
+        iconColor = AppColors.extraLightGrey;
+        backgroundColor = colorScheme.primary.withOpacity(0.6);
         icon = Icons.assignment_turned_in_rounded;
         break;
       case NotificationType.contracts:
-        iconColor = colorScheme.tertiary;
-        backgroundColor = colorScheme.tertiaryContainer.withOpacity(0.6);
+        // white color in light mode and black color in dark mode
+        iconColor = AppColors.extraLightGrey;
+        backgroundColor = colorScheme.primary.withOpacity(0.6);
         icon = Icons.control_camera_outlined;
         break;
       case NotificationType.unread:
-        iconColor = colorScheme.error;
-        backgroundColor = colorScheme.errorContainer.withOpacity(0.6);
+        iconColor = AppColors.extraLightGrey;
+        backgroundColor = colorScheme.error.withOpacity(0.6);
         icon = Icons.mark_email_unread_rounded;
         break;
       default:
-        iconColor = colorScheme.primary;
-        backgroundColor = colorScheme.primaryContainer.withOpacity(0.6);
+        iconColor = AppColors.extraLightGrey;
+        backgroundColor = colorScheme.primary.withOpacity(0.6);
         icon = Icons.notifications_rounded;
     }
 
@@ -705,7 +711,7 @@ class _NotificationCard extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: AppColors.primaryGradient.colors.first,
         shape: BoxShape.circle,
       ),
       child: Icon(icon, color: iconColor, size: 20),

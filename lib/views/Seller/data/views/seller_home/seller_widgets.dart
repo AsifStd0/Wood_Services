@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service/core/constants/app_strings.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
+import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/core/index.dart';
 import 'package:wood_service/views/Seller/data/views/seller_home/visit_requests_provider.dart';
 
 /// Header Stats Section Widget
@@ -11,47 +11,52 @@ class HeaderStatsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(bottom: 20, top: 12),
+      padding: ScreenUtils.paddingOnly(
+        bottom: 20,
+        top: 12,
+        left: 16,
+        right: 16,
+      ),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
+        gradient: AppColors.primaryGradient, // colorScheme.primary,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(ScreenUtils.r(24)),
+          bottomRight: Radius.circular(ScreenUtils.r(24)),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _StatChip(
-              label: 'Total',
-              value: visitProvider.totalRequests,
-              icon: Icons.event_rounded,
-              color: AppColors.white,
-            ),
-            _StatChip(
-              label: 'Pending',
-              value: visitProvider.pendingCount,
-              icon: Icons.pending_rounded,
-              color: AppColors.warning,
-            ),
-            _StatChip(
-              label: 'Accepted',
-              value: visitProvider.acceptedCount,
-              icon: Icons.check_circle_rounded,
-              color: AppColors.success,
-            ),
-            _StatChip(
-              label: 'Rejected',
-              value: visitProvider.rejectedCount,
-              icon: Icons.cancel_rounded,
-              color: AppColors.error,
-            ),
-          ],
-        ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _StatChip(
+            label: 'Total',
+            value: visitProvider.totalRequests,
+            icon: Icons.event_rounded,
+            foregroundColor: AppColors.white,
+          ),
+          _StatChip(
+            label: 'Pending',
+            value: visitProvider.pendingCount,
+            icon: Icons.pending_rounded,
+            foregroundColor: AppColors.white,
+          ),
+          _StatChip(
+            label: 'Accepted',
+            value: visitProvider.acceptedCount,
+            icon: Icons.check_circle_rounded,
+            foregroundColor: AppColors.white,
+          ),
+          _StatChip(
+            label: 'Rejected',
+            value: visitProvider.rejectedCount,
+            icon: Icons.cancel_rounded,
+            foregroundColor: AppColors.white,
+          ),
+        ],
       ),
     );
   }
@@ -61,47 +66,50 @@ class _StatChip extends StatelessWidget {
   final String label;
   final dynamic value;
   final IconData icon;
-  final Color color;
+  final Color foregroundColor;
 
   const _StatChip({
     required this.label,
     required this.value,
     required this.icon,
-    required this.color,
+    required this.foregroundColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Column(
       children: [
         Container(
-          padding: const EdgeInsets.all(10),
+          padding: ScreenUtils.paddingAll(10),
           decoration: BoxDecoration(
-            color: AppColors.white.withOpacity(0.2),
-            borderRadius: BorderRadius.circular(12),
+            gradient: AppColors.primaryGradient.withOpacity(0.6),
+            // color: foregroundColor.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
             border: Border.all(
-              color: AppColors.white.withOpacity(0.3),
+              color: AppColors.white.withOpacity(0.4),
               width: 1.5,
             ),
           ),
-          child: Icon(icon, color: AppColors.white, size: 22),
+          child: Icon(icon, color: foregroundColor, size: 22),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: ScreenUtils.space(8)),
         Text(
           value.toString(),
-          style: const TextStyle(
-            color: AppColors.white,
-            fontSize: 20,
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: foregroundColor,
             fontWeight: FontWeight.bold,
+            fontSize: ScreenUtils.sp(18),
           ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: ScreenUtils.space(2)),
         Text(
           label,
-          style: TextStyle(
-            color: AppColors.white.withOpacity(0.9),
-            fontSize: 11,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: AppColors.white.withOpacity(0.95),
             fontWeight: FontWeight.w500,
+            fontSize: ScreenUtils.sp(11),
           ),
         ),
       ],
@@ -124,6 +132,9 @@ class FilterTabsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     final statuses = [
       {'label': 'All', 'value': 'all', 'icon': Icons.list_rounded},
       {'label': 'Pending', 'value': 'pending', 'icon': Icons.pending_rounded},
@@ -142,12 +153,12 @@ class FilterTabsWidget extends StatelessWidget {
 
     return Container(
       height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: ScreenUtils.paddingSym(h: 16, v: 8),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
+            color: theme.shadowColor.withOpacity(0.06),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -156,7 +167,7 @@ class FilterTabsWidget extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: statuses.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => SizedBox(width: ScreenUtils.space(8)),
         itemBuilder: (context, index) {
           final status = statuses[index];
           final statusValue = status['value'] as String;
@@ -197,18 +208,25 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: ScreenUtils.paddingSym(h: 16, v: 10),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : AppColors.extraLightGrey,
-            borderRadius: BorderRadius.circular(12),
+            color: isSelected
+                ? AppColors.primaryGradient.colors.first
+                : colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
             border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.border,
+              color: isSelected
+                  ? AppColors.primaryGradient.colors.first
+                  : colorScheme.outline.withOpacity(0.3),
               width: isSelected ? 2 : 1,
             ),
           ),
@@ -217,16 +235,20 @@ class _FilterChip extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                size: 18,
-                color: isSelected ? AppColors.white : AppColors.textSecondary,
+                size: ScreenUtils.sp(18),
+                color: isSelected
+                    ? colorScheme.onPrimary
+                    : colorScheme.onSurfaceVariant,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: ScreenUtils.space(8)),
               Text(
                 label,
-                style: TextStyle(
-                  color: isSelected ? AppColors.white : AppColors.textPrimary,
-                  fontSize: 14,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: isSelected
+                      ? colorScheme.onPrimary
+                      : colorScheme.onSurface,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  fontSize: ScreenUtils.sp(14),
                 ),
               ),
             ],
@@ -252,40 +274,44 @@ class VisitRequestCard extends StatelessWidget {
     this.onReject,
   });
 
-  Color _getStatusColor(String status) {
+  Color _getStatusColor(BuildContext context, String status) {
+    final colorScheme = Theme.of(context).colorScheme;
     switch (status.toLowerCase()) {
       case 'pending':
-        return AppColors.warning;
+        return colorScheme.tertiary;
       case 'accepted':
-        return AppColors.success;
+        return colorScheme.tertiary;
       case 'rejected':
       case 'declined':
-        return AppColors.error;
+        return colorScheme.error;
       case 'completed':
-        return AppColors.info;
+        return colorScheme.primary;
       default:
-        return AppColors.textSecondary;
+        return colorScheme.onSurfaceVariant;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final requestDetails = request['requestDetails'] ?? {};
     final address = requestDetails['address'] ?? {};
     final buyerId = request['buyerId'] ?? {};
     final serviceId = request['serviceId'] ?? {};
+    final featuredImage = serviceId['featuredImage']?.toString() ?? '';
     final status = request['status']?.toString().toLowerCase() ?? 'pending';
-    final statusColor = _getStatusColor(status);
+    final statusColor = _getStatusColor(context, status);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: ScreenUtils.marginOnly(bottom: 12),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.2)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.shadowColor(0.05),
+            color: theme.shadowColor.withOpacity(0.06),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -294,16 +320,13 @@ class VisitRequestCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            // Could navigate to detail screen
-          },
+          borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+          onTap: () {},
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: ScreenUtils.paddingAll(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header with title and status
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -313,23 +336,24 @@ class VisitRequestCard extends StatelessWidget {
                         children: [
                           Text(
                             serviceId['title'] ?? 'Customize Product',
-                            style: const TextStyle(
-                              fontSize: 18,
+                            style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
+                              // color: AppColors.primaryGradient.colors.first,
+                              color: colorScheme.onSurface.withOpacity(0.8),
+                              // colorScheme.onSurface,
+                              fontSize: ScreenUtils.sp(16),
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          // SizedBox(height: ScreenUtils.space(4)),
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
+                            padding: ScreenUtils.paddingSym(h: 10, v: 4),
                             decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
+                              color: colorScheme.onSurface.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(
+                                ScreenUtils.r(12),
+                              ),
                               border: Border.all(
-                                color: statusColor,
+                                color: colorScheme.onSurface.withOpacity(0.8),
                                 width: 1.5,
                               ),
                             ),
@@ -339,15 +363,18 @@ class VisitRequestCard extends StatelessWidget {
                                 Icon(
                                   _getStatusIcon(status),
                                   size: 12,
-                                  color: statusColor,
+                                  color: colorScheme.onSurface.withOpacity(0.8),
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: ScreenUtils.space(4)),
                                 Text(
                                   status.toUpperCase(),
-                                  style: TextStyle(
-                                    color: statusColor,
-                                    fontSize: 11,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    // color: statusColor,
+                                    color: colorScheme.onSurface.withOpacity(
+                                      0.8,
+                                    ),
                                     fontWeight: FontWeight.w700,
+                                    fontSize: ScreenUtils.sp(11),
                                   ),
                                 ),
                               ],
@@ -358,59 +385,61 @@ class VisitRequestCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-
-                // Buyer Info
+                SizedBox(height: ScreenUtils.space(5)),
                 Row(
                   children: [
                     Container(
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        gradient: AppColors.primaryGradient,
+                        color: colorScheme.primary,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.border, width: 2),
                       ),
-                      child: Center(
-                        child: Text(
-                          (buyerId['name'] ?? 'B')[0].toUpperCase(),
-                          style: const TextStyle(
-                            color: AppColors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(ScreenUtils.r(24)),
+                        child: Image.network(
+                          featuredImage,
+                          fit: BoxFit.cover,
+                          width: 48,
+                          height: 48,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Icon(
+                              Icons.person_rounded,
+                              size: 24,
+                              color: colorScheme.onSurfaceVariant,
+                            );
+                          },
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+
+                    SizedBox(width: ScreenUtils.space(12)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             buyerId['name'] ?? 'Unknown Buyer',
-                            style: const TextStyle(
-                              fontSize: 16,
+                            style: theme.textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           if (buyerId['email'] != null) ...[
-                            const SizedBox(height: 2),
+                            SizedBox(height: ScreenUtils.space(2)),
                             Row(
                               children: [
                                 Icon(
                                   Icons.email_rounded,
                                   size: 12,
-                                  color: AppColors.textSecondary,
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: ScreenUtils.space(4)),
                                 Expanded(
                                   child: Text(
-                                    buyerId['email'],
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textSecondary,
+                                    buyerId['email'].toString(),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -420,20 +449,23 @@ class VisitRequestCard extends StatelessWidget {
                             ),
                           ],
                           if (buyerId['phone'] != null) ...[
-                            const SizedBox(height: 2),
+                            SizedBox(height: ScreenUtils.space(2)),
                             Row(
                               children: [
                                 Icon(
                                   Icons.phone_rounded,
                                   size: 12,
-                                  color: AppColors.textSecondary,
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: ScreenUtils.space(4)),
                                 Text(
-                                  buyerId['phone'],
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.start,
+                                  // show only the country code and the phone number
+                                  '${buyerId['phone'].toString().substring(0, 3)} ${buyerId['phone'].toString().substring(3)}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -444,101 +476,93 @@ class VisitRequestCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-
-                // Divider
-                Divider(color: AppColors.border, height: 1),
-                const SizedBox(height: 12),
-
-                // Description
+                SizedBox(height: ScreenUtils.space(10)),
+                Divider(color: colorScheme.outline.withOpacity(0.3), height: 1),
+                SizedBox(height: ScreenUtils.space(10)),
                 if (requestDetails['description'] != null) ...[
                   _InfoRow(
                     icon: Icons.description_rounded,
-                    text: requestDetails['description'],
+                    text: requestDetails['description'].toString(),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: ScreenUtils.space(10)),
                 ],
-
-                // Address
                 if (address['street'] != null || address['city'] != null) ...[
                   _InfoRow(
                     icon: Icons.location_on_rounded,
                     text: '${address['street'] ?? ''}, ${address['city'] ?? ''}'
                         .replaceAll(RegExp(r'^,\s*|,\s*$'), ''),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: ScreenUtils.space(10)),
                 ],
-
-                // Preferred Date & Time
                 if (requestDetails['preferredDate'] != null) ...[
                   Row(
                     children: [
                       Icon(
                         Icons.calendar_today_rounded,
                         size: 16,
-                        color: AppColors.textSecondary,
+                        color: colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: ScreenUtils.space(8)),
                       Text(
                         _formatDate(requestDetails['preferredDate']),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                       if (requestDetails['preferredTime'] != null) ...[
-                        const SizedBox(width: 16),
+                        SizedBox(width: ScreenUtils.space(16)),
                         Icon(
                           Icons.access_time_rounded,
                           size: 16,
-                          color: AppColors.textSecondary,
+                          color: colorScheme.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: ScreenUtils.space(8)),
                         Text(
-                          requestDetails['preferredTime'],
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
+                          requestDetails['preferredTime'].toString(),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: ScreenUtils.space(10)),
                 ],
-
-                // Action Buttons
                 if (status == 'pending' && onAccept != null && onReject != null)
                   Row(
                     children: [
                       Expanded(
-                        child: ElevatedButton.icon(
+                        child: FilledButton.icon(
                           onPressed: onAccept,
                           icon: const Icon(Icons.check_rounded, size: 18),
                           label: const Text('Accept'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.success,
-                            foregroundColor: AppColors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          style: FilledButton.styleFrom(
+                            backgroundColor:
+                                AppColors.primaryGradient.colors.first,
+                            foregroundColor: colorScheme.onPrimary,
+                            padding: ScreenUtils.paddingSym(v: 12),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                ScreenUtils.r(12),
+                              ),
                             ),
-                            elevation: 0,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: ScreenUtils.space(12)),
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: onReject,
                           icon: const Icon(Icons.close_rounded, size: 18),
                           label: const Text('Reject'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.error,
-                            side: const BorderSide(color: AppColors.error),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            foregroundColor: colorScheme.error,
+                            side: BorderSide(color: colorScheme.error),
+                            padding: ScreenUtils.paddingSym(v: 12),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(
+                                ScreenUtils.r(12),
+                              ),
                             ),
                           ),
                         ),
@@ -590,18 +614,22 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.textSecondary),
-        const SizedBox(width: 8),
+        Icon(icon, size: 16, color: colorScheme.onSurfaceVariant),
+        SizedBox(width: ScreenUtils.space(8)),
         Expanded(
           child: Text(
             text,
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
+            maxLines: 2,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
               height: 1.4,
+              fontSize: ScreenUtils.sp(13),
             ),
           ),
         ),
@@ -625,34 +653,40 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: ScreenUtils.paddingAll(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(24),
+              padding: ScreenUtils.paddingAll(24),
               decoration: BoxDecoration(
-                color: AppColors.extraLightGrey,
+                color: colorScheme.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 64, color: AppColors.textSecondary),
+              child: Icon(icon, size: 56, color: colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: ScreenUtils.space(24)),
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 20,
+              style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
+                fontSize: ScreenUtils.sp(20),
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: ScreenUtils.space(8)),
             Text(
               subtitle,
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontSize: ScreenUtils.sp(14),
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -675,42 +709,45 @@ class ErrorStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: ScreenUtils.paddingAll(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.error_outline_rounded, size: 64, color: AppColors.error),
-            const SizedBox(height: 16),
+            Icon(
+              Icons.error_outline_rounded,
+              size: 56,
+              color: colorScheme.error,
+            ),
+            SizedBox(height: ScreenUtils.space(16)),
             Text(
               'Error',
-              style: const TextStyle(
-                fontSize: 20,
+              style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: ScreenUtils.space(8)),
             Text(
               message,
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
+            SizedBox(height: ScreenUtils.space(24)),
+            FilledButton.icon(
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(Icons.refresh_rounded, size: 20),
               label: const Text(AppStrings.retry),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
+              style: FilledButton.styleFrom(
+                padding: ScreenUtils.paddingSym(h: 24, v: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
                 ),
               ),
             ),
