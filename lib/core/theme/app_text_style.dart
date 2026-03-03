@@ -212,7 +212,7 @@ class CustomText extends StatelessWidget {
         return theme.titleMedium!.copyWith(
           fontSize: 16,
           fontWeight: FontWeight.w500,
-          color: AppColors.darkGrey,
+          color: colors.onSurface,
         );
 
       case CustomTextType.subtitleMedium15bold:
@@ -220,7 +220,7 @@ class CustomText extends StatelessWidget {
           fontSize: 14,
           fontWeight: FontWeight.w600,
           fontStyle: FontStyle.italic,
-          color: AppColors.darkGrey,
+          color: colors.onSurface,
         );
 
       case CustomTextType.subtitleSmall:

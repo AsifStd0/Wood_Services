@@ -5,11 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
-import 'package:wood_service/views/Seller/seller_login.dart/seller_login.dart';
+import 'package:wood_service/views/Seller/seller_login/seller_login.dart';
 // import 'package:wood_service/views/Seller/signup.dart/seller_signup_provider.dart';
-import 'package:wood_service/views/Seller/signup.dart/signup_widget.dart';
+import 'package:wood_service/views/Seller/seller_signup/signup_widget.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 
@@ -19,12 +18,13 @@ class SellerSignupScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: 'Seller Signup',
         fontSize: context.sp(22),
-        backgroundColor: AppColors.brightOrange,
+        backgroundColor: colorScheme.surface,
         showBackButton: true,
         onBackPressed: () {
           Navigator.of(context).pop();
@@ -96,7 +96,7 @@ class SellerSignupScreen extends StatelessWidget {
 
     return CustomButtonUtils.login(
       title: 'Register Seller',
-      backgroundColor: AppColors.brightOrange,
+      backgroundColor: Theme.of(context).colorScheme.primary,
       onPressed: viewModel.isLoading
           ? null
           : () {

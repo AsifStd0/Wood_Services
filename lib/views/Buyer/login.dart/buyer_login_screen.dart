@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
-import 'package:wood_service/views/Buyer/buyer_signup.dart/buyer_signup.dart';
+import 'package:wood_service/views/Buyer/buyer_signup/buyer_signup.dart';
 import 'package:wood_service/views/Buyer/forgot_password/forgot_password.dart';
 import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
 import 'package:wood_service/widgets/custom_button.dart';
@@ -80,12 +79,16 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
   Widget build(BuildContext context) {
     final slide = _slideAnim;
     final fade = _fadeAnim;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppColors.brightOrange.withOpacity(0.06), Colors.white],
+            colors: [
+              colorScheme.primary.withOpacity(0.06),
+              colorScheme.surface,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -131,6 +134,9 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
   }
 
   Widget _buildBackButton(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -139,11 +145,11 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
         child: Container(
           padding: context.paddingAll(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.9),
+            color: colorScheme.surface.withOpacity(0.9),
             borderRadius: BorderRadius.circular(context.r(12)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: theme.shadowColor.withOpacity(0.1),
                 blurRadius: 8,
                 offset: Offset(0, context.h(2)),
               ),
@@ -152,7 +158,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
           child: Icon(
             Icons.arrow_back_ios_new,
             size: context.sp(20),
-            color: AppColors.brightOrange,
+            color: colorScheme.primary,
           ),
         ),
       ),
@@ -202,13 +208,16 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
   }
 
   Widget _buildLoginCard() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Consumer<RegisterViewModel>(
       builder: (context, viewModel, child) {
-        // Note: loginRole is set in _initializeViewModel() to avoid setState during build
         return Card(
           elevation: 18,
+          color: colorScheme.surface,
           shape: RoundedRectangleBorder(borderRadius: context.borderRadius(16)),
-          shadowColor: Colors.black.withOpacity(0.06),
+          shadowColor: theme.shadowColor.withOpacity(0.06),
           child: Padding(
             padding: context.paddingSym(
               horizontal: context.w(22),
@@ -217,7 +226,6 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Header
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -225,11 +233,11 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       height: context.h(54),
                       width: context.w(54),
                       decoration: BoxDecoration(
-                        color: AppColors.brightOrange,
+                        color: colorScheme.primary,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.brightOrange.withOpacity(0.18),
+                            color: colorScheme.primary.withOpacity(0.18),
                             blurRadius: 10,
                             offset: Offset(0, context.h(6)),
                           ),
@@ -238,7 +246,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       child: Center(
                         child: Icon(
                           Icons.shopping_cart_outlined,
-                          color: Colors.white,
+                          color: colorScheme.onPrimary,
                           size: context.sp(28),
                         ),
                       ),
@@ -251,13 +259,15 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                           CustomText(
                             'Welcome Buyer',
                             type: CustomTextType.headingLittleLarge,
+                            color: colorScheme.primary,
                           ),
                           SizedBox(height: context.h(2)),
                           Text(
                             'Login to continue your shopping journey',
-                            style: AppCustomTextStyle.appSubtitle(
-                              context,
-                            ).copyWith(fontSize: context.sp(13)),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontSize: context.sp(13),
+                            ),
                           ),
                         ],
                       ),
@@ -307,7 +317,9 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                             viewModel.obscurePassword
                                 ? Icons.visibility_outlined
                                 : Icons.visibility_off_outlined,
-                            color: AppColors.grey,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                           onPressed: viewModel.togglePasswordVisibility,
                         ),
@@ -330,7 +342,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                           child: Text(
                             'Forgot Password?',
                             style: TextStyle(
-                              color: AppColors.brightOrange,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w600,
                               fontSize: context.sp(14),
                             ),
@@ -344,7 +356,9 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       SizedBox(
                         width: double.infinity,
                         child: CustomButtonUtils.login(
-                          backgroundColor: AppColors.brightOrange,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
                           title: viewModel.isLoginLoading
                               ? 'Logging in...'
                               : 'Login',
@@ -361,7 +375,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                           child: Text(
                             viewModel.loginErrorMessage!,
                             style: TextStyle(
-                              color: Colors.red,
+                              color: Theme.of(context).colorScheme.error,
                               fontSize: context.sp(14),
                             ),
                             textAlign: TextAlign.center,
@@ -373,7 +387,13 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       // Divider with text
                       Row(
                         children: [
-                          Expanded(child: Divider(color: AppColors.grey)),
+                          Expanded(
+                            child: Divider(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.outline.withOpacity(0.5),
+                            ),
+                          ),
                           Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: context.w(12),
@@ -382,12 +402,20 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                               'Or continue with',
                               style: AppCustomTextStyle.inputHint(context)
                                   .copyWith(
-                                    color: AppColors.grey,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                     fontSize: context.sp(12),
                                   ),
                             ),
                           ),
-                          Expanded(child: Divider(color: AppColors.grey)),
+                          Expanded(
+                            child: Divider(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.outline.withOpacity(0.5),
+                            ),
+                          ),
                         ],
                       ),
 
@@ -450,7 +478,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Login error: ${e.toString()}'),
-            backgroundColor: Colors.red,
+            backgroundColor: Theme.of(context).colorScheme.error,
             duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
           ),
@@ -484,7 +512,7 @@ class AuthBottomText extends StatelessWidget {
           child: Text(
             actionText,
             style: TextStyle(
-              color: AppColors.brightOrange,
+              color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w600,
               fontSize: context.sp(14),
             ),

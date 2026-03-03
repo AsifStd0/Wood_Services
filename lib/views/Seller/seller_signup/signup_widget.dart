@@ -4,18 +4,19 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
 Widget buildFormField({
+  required BuildContext context,
   required String label,
   required TextEditingController controller,
   required IconData icon,
   required String hintText,
   TextInputType textInputType = TextInputType.text,
 }) {
+  final colorScheme = Theme.of(context).colorScheme;
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -23,7 +24,7 @@ Widget buildFormField({
       Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 12),
         child: CustomTextFormField(
-          prefixIcon: Icon(icon, color: AppColors.grey),
+          prefixIcon: Icon(icon, color: colorScheme.onSurfaceVariant),
           controller: controller,
           hintText: hintText,
           textInputType: textInputType,
@@ -65,6 +66,7 @@ void showAddCategoryDialog(BuildContext context, RegisterViewModel viewModel) {
 
 Widget buildDescriptionField(BuildContext context) {
   final viewModel = context.read<RegisterViewModel>();
+  final colorScheme = Theme.of(context).colorScheme;
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +75,10 @@ Widget buildDescriptionField(BuildContext context) {
       Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 12),
         child: CustomTextFormField(
-          prefixIcon: Icon(Icons.description, color: AppColors.grey),
+          prefixIcon: Icon(
+            Icons.description,
+            color: colorScheme.onSurfaceVariant,
+          ),
           controller: viewModel.businessDescriptionController,
           hintText: 'Describe your business and products',
           maxLines: 4,
@@ -90,13 +95,16 @@ Widget buildShopBrandingSection(BuildContext context) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CustomText(
+      Text(
         'Shop Branding',
-        type: CustomTextType.subtitleLarge,
-        color: AppColors.brightOrange,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
       const SizedBox(height: 15),
       buildImageUploader(
+        context: context,
         label: 'Shop Logo',
         image: viewModel.shopLogo,
         onTap: viewModel.pickShopLogo,
@@ -106,6 +114,7 @@ Widget buildShopBrandingSection(BuildContext context) {
       ),
       const SizedBox(height: 15),
       buildImageUploader(
+        context: context,
         label: 'Shop Banner',
         image: viewModel.shopBanner,
         onTap: viewModel.pickShopBanner,
@@ -118,6 +127,7 @@ Widget buildShopBrandingSection(BuildContext context) {
 }
 
 Widget buildImageUploader({
+  required BuildContext context,
   required String label,
   required File? image,
   required VoidCallback onTap,
@@ -125,6 +135,8 @@ Widget buildImageUploader({
   required Size size,
   required String hintText,
 }) {
+  final colorScheme = Theme.of(context).colorScheme;
+
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -139,9 +151,9 @@ Widget buildImageUploader({
               ? BoxConstraints.expand(height: size.height)
               : null,
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey[300]!),
+            border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
           ),
           child: image != null
               ? Stack(
@@ -168,12 +180,12 @@ Widget buildImageUploader({
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.7),
+                            color: colorScheme.shadow.withOpacity(0.7),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
-                            color: Colors.white,
+                            color: colorScheme.onSurface,
                             size: 18,
                           ),
                         ),
@@ -188,7 +200,7 @@ Widget buildImageUploader({
                       label.contains('Logo')
                           ? Icons.add_photo_alternate
                           : Icons.add_to_photos,
-                      color: Colors.grey[400],
+                      color: colorScheme.onSurfaceVariant,
                       size: 40,
                     ),
                     const SizedBox(height: 8),
@@ -196,7 +208,10 @@ Widget buildImageUploader({
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
                         hintText,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -208,7 +223,8 @@ Widget buildImageUploader({
   );
 }
 
-Widget buildCategoriesList(RegisterViewModel viewModel) {
+Widget buildCategoriesList(BuildContext context, RegisterViewModel viewModel) {
+  final colorScheme = Theme.of(context).colorScheme;
   return Wrap(
     spacing: 8,
     runSpacing: 8,
@@ -216,7 +232,7 @@ Widget buildCategoriesList(RegisterViewModel viewModel) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.brightOrange.withOpacity(0.1),
+          color: colorScheme.primary.withOpacity(0.1),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -225,7 +241,7 @@ Widget buildCategoriesList(RegisterViewModel viewModel) {
             Text(
               category,
               style: TextStyle(
-                color: AppColors.brightOrange,
+                color: colorScheme.primary,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -233,7 +249,7 @@ Widget buildCategoriesList(RegisterViewModel viewModel) {
             const SizedBox(width: 4),
             GestureDetector(
               onTap: () => viewModel.removeCategory(category),
-              child: Icon(Icons.close, size: 14, color: AppColors.brightOrange),
+              child: Icon(Icons.close, size: 14, color: colorScheme.primary),
             ),
           ],
         ),
@@ -246,6 +262,7 @@ Widget buildAddCategoryButton(
   BuildContext context,
   RegisterViewModel viewModel,
 ) {
+  final colorScheme = Theme.of(context).colorScheme;
   return GestureDetector(
     onTap: () => showAddCategoryDialog(context, viewModel),
     child: Container(
@@ -253,16 +270,16 @@ Widget buildAddCategoryButton(
       decoration: BoxDecoration(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey[300]!),
+        border: Border.all(color: colorScheme.outline.withOpacity(0.5)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.add, size: 16, color: Colors.grey[500]),
+          Icon(Icons.add, size: 16, color: colorScheme.onSurfaceVariant),
           const SizedBox(width: 4),
           Text(
             'Add Category',
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -272,19 +289,22 @@ Widget buildAddCategoryButton(
 
 Widget buildBankDetailsSection(BuildContext context) {
   final viewModel = context.read<RegisterViewModel>();
+  final colorScheme = Theme.of(context).colorScheme;
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CustomText(
+      Text(
         'Bank Details for Payouts',
-        type: CustomTextType.subtitleLarge,
-        color: AppColors.brightOrange,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: colorScheme.primary,
+        ),
       ),
       const SizedBox(height: 8),
       Row(
         children: [
-          Icon(Icons.security, size: 16, color: AppColors.darkGrey),
+          Icon(Icons.security, size: 16, color: colorScheme.onSurfaceVariant),
           const SizedBox(width: 8),
           CustomText(
             'Your information is encrypted and secure',
@@ -294,12 +314,14 @@ Widget buildBankDetailsSection(BuildContext context) {
       ),
       const SizedBox(height: 15),
       buildFormField(
+        context: context,
         label: 'Bank Name *',
         controller: viewModel.bankNameController,
         icon: Icons.account_balance,
         hintText: 'Enter your bank name',
       ),
       buildFormField(
+        context: context,
         label: 'Account Number *',
         controller: viewModel.accountNumberController,
         icon: Icons.credit_card,
@@ -307,6 +329,7 @@ Widget buildBankDetailsSection(BuildContext context) {
         textInputType: TextInputType.number,
       ),
       buildFormField(
+        context: context,
         label: 'IBAN',
         controller: viewModel.ibanController,
         icon: Icons.receipt,
@@ -356,6 +379,7 @@ Widget buildPasswordField(
   required bool isObscure,
   required VoidCallback onToggle,
 }) {
+  final colorScheme = Theme.of(context).colorScheme;
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -363,7 +387,7 @@ Widget buildPasswordField(
       Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 12),
         child: CustomTextFormField(
-          prefixIcon: Icon(Icons.lock, color: AppColors.grey),
+          prefixIcon: Icon(Icons.lock, color: colorScheme.onSurfaceVariant),
           controller: controller,
           hintText: label.contains('Confirm')
               ? 'Confirm your password'
@@ -372,7 +396,7 @@ Widget buildPasswordField(
           suffixIcon: IconButton(
             icon: Icon(
               isObscure ? Icons.visibility_off : Icons.visibility,
-              color: AppColors.grey,
+              color: colorScheme.onSurfaceVariant,
             ),
             onPressed: onToggle,
           ),
@@ -384,23 +408,28 @@ Widget buildPasswordField(
 
 Widget buildBusinessInfoSection(BuildContext context) {
   final viewModel = context.read<RegisterViewModel>();
+  final colorScheme = Theme.of(context).colorScheme;
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CustomText(
+      Text(
         'Business Information',
-        type: CustomTextType.subtitleLarge,
-        color: AppColors.brightOrange,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: colorScheme.primary,
+        ),
       ),
       const SizedBox(height: 15),
       buildFormField(
+        context: context,
         label: 'Business Name *',
         controller: viewModel.businessNameController,
         icon: Icons.business,
         hintText: 'Enter your business legal name',
       ),
       buildFormField(
+        context: context,
         label: 'Shop Name *',
         controller: viewModel.shopNameController,
         icon: Icons.store,
@@ -408,6 +437,7 @@ Widget buildBusinessInfoSection(BuildContext context) {
       ),
       buildDescriptionField(context),
       buildFormField(
+        context: context,
         label: 'Business Address *',
         controller: viewModel.addressController,
         icon: Icons.location_on,
@@ -419,14 +449,17 @@ Widget buildBusinessInfoSection(BuildContext context) {
 
 Widget buildCategoriesSection(BuildContext context) {
   final viewModel = context.watch<RegisterViewModel>();
+  final colorScheme = Theme.of(context).colorScheme;
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CustomText(
+      Text(
         'Business Categories',
-        type: CustomTextType.subtitleLarge,
-        color: AppColors.brightOrange,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: colorScheme.primary,
+        ),
       ),
       const SizedBox(height: 8),
       CustomText(
@@ -434,7 +467,7 @@ Widget buildCategoriesSection(BuildContext context) {
         type: CustomTextType.hint,
       ),
       const SizedBox(height: 12),
-      buildCategoriesList(viewModel),
+      buildCategoriesList(context, viewModel),
       const SizedBox(height: 12),
       buildAddCategoryButton(context, viewModel),
     ],
@@ -448,6 +481,7 @@ Widget buildDocumentUploader(
 ) {
   final viewModel = context.watch<RegisterViewModel>();
   final file = viewModel.documents[documentType];
+  final colorScheme = Theme.of(context).colorScheme;
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -461,9 +495,9 @@ Widget buildDocumentUploader(
           height: 120,
           constraints: const BoxConstraints.expand(height: 120),
           decoration: BoxDecoration(
-            color: Colors.grey[100],
+            color: colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey[300]!),
+            border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
           ),
           child: file != null
               ? Stack(
@@ -486,12 +520,12 @@ Widget buildDocumentUploader(
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.7),
+                            color: colorScheme.shadow.withOpacity(0.7),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close,
-                            color: Colors.white,
+                            color: colorScheme.onSurface,
                             size: 18,
                           ),
                         ),
@@ -502,7 +536,11 @@ Widget buildDocumentUploader(
               : Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.upload_file, color: Colors.grey[400], size: 40),
+                    Icon(
+                      Icons.upload_file,
+                      color: colorScheme.onSurfaceVariant,
+                      size: 40,
+                    ),
                     const SizedBox(height: 8),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -512,7 +550,7 @@ Widget buildDocumentUploader(
                             'Upload $title',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[600],
+                              color: colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w500,
                             ),
                             textAlign: TextAlign.center,
@@ -522,7 +560,7 @@ Widget buildDocumentUploader(
                             'Image or PDF',
                             style: TextStyle(
                               fontSize: 10,
-                              color: Colors.grey[500],
+                              color: colorScheme.onSurfaceVariant,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -538,13 +576,17 @@ Widget buildDocumentUploader(
 }
 
 Widget buildDocumentsSection(BuildContext context) {
+  final colorScheme = Theme.of(context).colorScheme;
+
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CustomText(
+      Text(
         'Business Documents *',
-        type: CustomTextType.subtitleLarge,
-        color: AppColors.brightOrange,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: colorScheme.primary,
+        ),
       ),
       const SizedBox(height: 8),
       CustomText(
@@ -566,34 +608,41 @@ Widget buildDocumentsSection(BuildContext context) {
 }
 
 Widget buildHeader(BuildContext context) {
+  final colorScheme = Theme.of(context).colorScheme;
   return Padding(
     padding: EdgeInsets.only(top: context.h(20), bottom: context.h(5)),
     child: CustomText(
       'Start Your Furniture Business with GIGA Home',
       type: CustomTextType.headingLittleLarge,
+      color: colorScheme.primary,
     ),
   );
 }
 
 Widget buildPersonalInfoSection(BuildContext context) {
   final viewModel = context.read<RegisterViewModel>();
+  final colorScheme = Theme.of(context).colorScheme;
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CustomText(
+      Text(
         'Personal Information',
-        type: CustomTextType.subtitleLarge,
-        color: AppColors.brightOrange,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: colorScheme.primary,
+        ),
       ),
       const SizedBox(height: 15),
       buildFormField(
+        context: context,
         label: 'Full Name *',
         controller: viewModel.nameController,
         icon: Icons.person,
         hintText: 'Enter your full name',
       ),
       buildFormField(
+        context: context,
         label: 'Email Address *',
         controller: viewModel.emailController,
         icon: Icons.email,

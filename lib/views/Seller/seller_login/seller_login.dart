@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/forgot_password/forgot_password.dart';
 import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
-import 'package:wood_service/views/Seller/signup.dart/seller_signup.dart';
+import 'package:wood_service/views/Seller/seller_signup/seller_signup.dart';
+import 'package:wood_service/widgets/custom_text_style.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
 class SellerLogin extends StatefulWidget {
@@ -80,7 +80,7 @@ class _SellerLoginState extends State<SellerLogin>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Login error: ${e.toString()}'),
-            backgroundColor: Colors.red,
+            backgroundColor: Theme.of(context).colorScheme.error,
             duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,
           ),
@@ -97,11 +97,16 @@ class _SellerLoginState extends State<SellerLogin>
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppColors.brightOrange.withOpacity(0.06), Colors.white],
+            colors: [
+              colorScheme.primary.withOpacity(0.06),
+              colorScheme.surface,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -182,6 +187,9 @@ class _SellerLoginState extends State<SellerLogin>
   }
 
   Widget _buildBackButton(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -190,11 +198,11 @@ class _SellerLoginState extends State<SellerLogin>
         child: Container(
           padding: context.paddingAll(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.9),
+            color: colorScheme.surface.withOpacity(0.9),
             borderRadius: BorderRadius.circular(context.r(12)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: theme.shadowColor.withOpacity(0.1),
                 blurRadius: 8,
                 offset: Offset(0, context.h(2)),
               ),
@@ -203,7 +211,7 @@ class _SellerLoginState extends State<SellerLogin>
           child: Icon(
             Icons.arrow_back_ios_new,
             size: context.sp(20),
-            color: AppColors.brightOrange,
+            color: colorScheme.primary,
           ),
         ),
       ),
@@ -211,12 +219,16 @@ class _SellerLoginState extends State<SellerLogin>
   }
 
   Widget _buildCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Consumer<RegisterViewModel>(
       builder: (context, viewModel, child) {
         return Card(
           elevation: 18,
+          color: colorScheme.surface,
           shape: RoundedRectangleBorder(borderRadius: context.borderRadius(16)),
-          shadowColor: Colors.black.withOpacity(0.06),
+          shadowColor: theme.shadowColor.withOpacity(0.06),
           child: Padding(
             padding: context.paddingSym(
               horizontal: context.w(22),
@@ -225,7 +237,6 @@ class _SellerLoginState extends State<SellerLogin>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Header
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -233,11 +244,11 @@ class _SellerLoginState extends State<SellerLogin>
                       height: context.h(54),
                       width: context.w(54),
                       decoration: BoxDecoration(
-                        color: AppColors.brightOrange,
+                        color: colorScheme.primary,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.brightOrange.withOpacity(0.18),
+                            color: colorScheme.primary.withOpacity(0.18),
                             blurRadius: 10,
                             offset: Offset(0, context.h(6)),
                           ),
@@ -246,7 +257,7 @@ class _SellerLoginState extends State<SellerLogin>
                       child: Center(
                         child: Icon(
                           Icons.storefront_outlined,
-                          color: Colors.white,
+                          color: colorScheme.onPrimary,
                           size: context.sp(28),
                         ),
                       ),
@@ -259,14 +270,16 @@ class _SellerLoginState extends State<SellerLogin>
                           CustomText(
                             'Welcome Seller',
                             type: CustomTextType.headingLittleLarge,
+                            color: colorScheme.primary,
                           ),
                           SizedBox(height: context.h(2)),
                           Text(
                             'Login to continue your future journey',
-                            style: TextStyle(
-                              fontSize: context.sp(13),
-                              color: Colors.grey[600],
-                            ),
+                            style: AppCustomTextStyle.appSubtitle(context)
+                                .copyWith(
+                                  fontSize: context.sp(13),
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                           ),
                         ],
                       ),
@@ -284,7 +297,10 @@ class _SellerLoginState extends State<SellerLogin>
                       CustomTextFormField(
                         controller: viewModel.loginEmailController,
                         hintText: 'Email Address',
-                        prefixIcon: Icon(Icons.email, color: AppColors.grey),
+                        prefixIcon: Icon(
+                          Icons.email,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                         textInputType: TextInputType.emailAddress,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -302,7 +318,10 @@ class _SellerLoginState extends State<SellerLogin>
                       CustomTextFormField(
                         controller: viewModel.loginPasswordController,
                         hintText: 'Password',
-                        prefixIcon: Icon(Icons.lock, color: AppColors.grey),
+                        prefixIcon: Icon(
+                          Icons.lock,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                         obscureText: viewModel.obscurePassword,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -318,7 +337,7 @@ class _SellerLoginState extends State<SellerLogin>
                             viewModel.obscurePassword
                                 ? Icons.visibility_off
                                 : Icons.visibility,
-                            color: AppColors.grey,
+                            color: colorScheme.onSurfaceVariant,
                           ),
                           onPressed: () {
                             viewModel.togglePasswordVisibility();
@@ -342,7 +361,7 @@ class _SellerLoginState extends State<SellerLogin>
                           child: Text(
                             'Forgot Password?',
                             style: TextStyle(
-                              color: AppColors.brightOrange,
+                              color: colorScheme.primary,
                               fontSize: context.sp(14),
                             ),
                           ),
@@ -359,8 +378,8 @@ class _SellerLoginState extends State<SellerLogin>
                               ? null
                               : () => _submitLogin(context, viewModel),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.brightOrange,
-                            foregroundColor: Colors.white,
+                            backgroundColor: colorScheme.primary,
+                            foregroundColor: colorScheme.onPrimary,
                             padding: EdgeInsets.symmetric(
                               vertical: context.h(16),
                             ),
@@ -374,9 +393,7 @@ class _SellerLoginState extends State<SellerLogin>
                                   width: context.w(20),
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
+                                    color: colorScheme.onPrimary,
                                   ),
                                 )
                               : Text(
@@ -396,7 +413,7 @@ class _SellerLoginState extends State<SellerLogin>
                           child: Text(
                             viewModel.loginErrorMessage!,
                             style: TextStyle(
-                              color: Colors.red,
+                              color: colorScheme.error,
                               fontSize: context.sp(14),
                             ),
                             textAlign: TextAlign.center,
@@ -408,7 +425,11 @@ class _SellerLoginState extends State<SellerLogin>
                       // Divider with text
                       Row(
                         children: [
-                          Expanded(child: Divider(color: AppColors.grey)),
+                          Expanded(
+                            child: Divider(
+                              color: colorScheme.outline.withOpacity(0.5),
+                            ),
+                          ),
                           Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: context.w(12),
@@ -416,12 +437,16 @@ class _SellerLoginState extends State<SellerLogin>
                             child: Text(
                               'Or continue with',
                               style: TextStyle(
-                                color: AppColors.grey,
+                                color: colorScheme.onSurfaceVariant,
                                 fontSize: context.sp(12),
                               ),
                             ),
                           ),
-                          Expanded(child: Divider(color: AppColors.grey)),
+                          Expanded(
+                            child: Divider(
+                              color: colorScheme.outline.withOpacity(0.5),
+                            ),
+                          ),
                         ],
                       ),
 
@@ -456,13 +481,19 @@ class AuthBottomTextData extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(questionText, style: TextStyle(fontSize: context.sp(14))),
+        Text(
+          questionText,
+          style: TextStyle(
+            fontSize: context.sp(14),
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
         GestureDetector(
           onTap: onPressed,
           child: Text(
             actionText,
             style: TextStyle(
-              color: AppColors.brightOrange,
+              color: Theme.of(context).colorScheme.primary,
               fontWeight: FontWeight.w600,
               fontSize: context.sp(14),
             ),

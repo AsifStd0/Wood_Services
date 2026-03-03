@@ -2,9 +2,8 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wood_service/app/app_theme_provider.dart';
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_provider.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_service.dart';
 import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_product_service.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
@@ -29,7 +28,6 @@ import 'package:wood_service/views/Seller/data/views/shop_setting/selller_settin
 import 'package:wood_service/views/Seller/data/views/shop_setting/setting_data/seller_settings_repository.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/setting_data/seller_settings_repository_impl.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/status/seller_stats_provider.dart';
-import 'package:wood_service/app/app_theme_provider.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/SellerAds/seller_ad_provider.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/SellerAds/seller_ad_service.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_provider.dart';
@@ -285,15 +283,15 @@ Future<void> setupLocator() async {
     locator.registerSingleton<BuyerCartViewModel>(BuyerCartViewModel());
   }
 
-  // Register BuyerChatService
-  if (!locator.isRegistered<BuyerChatService>()) {
-    locator.registerSingleton<BuyerChatService>(BuyerChatService());
-  }
+  // // Register BuyerChatService
+  // if (!locator.isRegistered<BuyerChatService>()) {
+  //   locator.registerSingleton<BuyerChatService>(BuyerChatService());
+  // }
 
-  // Then register BuyerChatProvider
-  locator.registerFactory<BuyerChatProvider>(
-    () => BuyerChatProvider(chatService: locator<BuyerChatService>()),
-  );
+  // // Then register BuyerChatProvider
+  // locator.registerFactory<BuyerChatProvider>(
+  //   () => BuyerChatProvider(chatService: locator<BuyerChatService>()),
+  // );
   // BuyerOrderProviderx
   // ✅ FIRST: Register the repository interface with its implementation
   locator.registerLazySingleton<BuyerOrderRepository>(

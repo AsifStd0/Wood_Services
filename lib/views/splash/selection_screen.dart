@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/login.dart/buyer_login_screen.dart';
-import 'package:wood_service/views/Seller/seller_login.dart/seller_login.dart';
+import 'package:wood_service/views/Seller/seller_login/seller_login.dart';
 import 'package:wood_service/widgets/custom_text_style.dart';
 
 class SelectionScreen extends StatefulWidget {
@@ -24,27 +24,23 @@ class _SelectionScreenState extends State<SelectionScreen>
   @override
   void initState() {
     super.initState();
-
-    // simple entrance animation
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-
-    _scaleAnim = Tween<double>(
-      begin: 0.96,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
-
+    _scaleAnim = Tween<double>(begin: 0.96, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
     _slideAnim = Tween<Offset>(
       begin: const Offset(0, 0.04),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
-    // small delay for staggered feel
     Timer(const Duration(milliseconds: 150), () {
-      setState(() => _showContent = true);
-      _controller.forward();
+      if (mounted) {
+        setState(() => _showContent = true);
+        _controller.forward();
+      }
     });
   }
 
@@ -55,38 +51,54 @@ class _SelectionScreenState extends State<SelectionScreen>
   }
 
   ButtonStyle _filledButtonStyle(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return ElevatedButton.styleFrom(
-      backgroundColor: AppColors.brightOrange,
-      foregroundColor: Colors.white,
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
       elevation: 6,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      padding: EdgeInsets.symmetric(
+        vertical: context.h(14),
+        horizontal: context.w(20),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.r(14)),
+      ),
       textStyle: AppCustomTextStyle.buttonText(context),
     );
   }
 
   ButtonStyle _outlinedButtonStyle(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return OutlinedButton.styleFrom(
-      foregroundColor: AppColors.brightOrange,
-      side: BorderSide(color: AppColors.brightOrange, width: 1.8),
-      backgroundColor: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      textStyle: AppCustomTextStyle.buttonText(
-        context,
-      ).copyWith(color: AppColors.brightOrange),
+      foregroundColor: colorScheme.primary,
+      side: BorderSide(color: colorScheme.primary, width: 1.8),
+      backgroundColor: colorScheme.surface,
+      padding: EdgeInsets.symmetric(
+        vertical: context.h(14),
+        horizontal: context.w(20),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.r(14)),
+      ),
+      textStyle: AppCustomTextStyle.buttonText(context)
+          .copyWith(color: colorScheme.primary),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(20);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final radius = BorderRadius.circular(context.r(20));
 
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [AppColors.brightOrange.withOpacity(0.14), Colors.white],
+            colors: [
+              colorScheme.primary.withOpacity(0.14),
+              colorScheme.surface,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -94,7 +106,14 @@ class _SelectionScreenState extends State<SelectionScreen>
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 36),
+              padding: context.paddingSym(
+                horizontal: context.responsiveValue(
+                  mobile: 22,
+                  tablet: 32,
+                  desktop: 48,
+                ),
+                vertical: context.h(36),
+              ),
               child: AnimatedOpacity(
                 duration: const Duration(milliseconds: 450),
                 opacity: _showContent ? 1 : 0,
@@ -104,100 +123,98 @@ class _SelectionScreenState extends State<SelectionScreen>
                     scale: _scaleAnim,
                     child: Container(
                       width: double.infinity,
-                      constraints: const BoxConstraints(maxWidth: 520),
+                      constraints: BoxConstraints(
+                        maxWidth: context.responsiveValue(
+                          mobile: double.infinity,
+                          tablet: 520,
+                          desktop: 520,
+                        ),
+                      ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: colorScheme.surface,
                         borderRadius: radius,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.08),
+                            color: theme.shadowColor.withOpacity(0.08),
                             blurRadius: 24,
                             offset: const Offset(0, 8),
                           ),
                         ],
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 22,
-                        vertical: 28,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.w(22),
+                        vertical: context.h(28),
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          // Logo / App Title
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Container(
-                                height: 64,
-                                width: 64,
+                                height: context.h(64),
+                                width: context.w(64),
                                 decoration: BoxDecoration(
-                                  color: AppColors.brightOrange,
+                                  color: colorScheme.primary,
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: AppColors.brightOrange.withOpacity(
-                                        0.28,
-                                      ),
+                                      color: colorScheme.primary.withOpacity(0.28),
                                       blurRadius: 12,
                                       offset: const Offset(0, 6),
                                     ),
                                   ],
                                 ),
-                                child: const Center(
+                                child: Center(
                                   child: Icon(
                                     Icons.chair_outlined,
-                                    color: Colors.white,
+                                    color: colorScheme.onPrimary,
                                     size: 32,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 14),
+                              SizedBox(width: context.w(14)),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  CustomText(
+                                  Text(
                                     'GIGA Home',
-                                    type: CustomTextType.headingLarge,
+                                    style: theme.textTheme.headlineSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: colorScheme.onSurface,
+                                    ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  SizedBox(height: context.h(2)),
                                   Text(
                                     'Find Perfect Furniture',
-                                    style: AppCustomTextStyle.appSubtitle(
-                                      context,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
                               ),
                             ],
                           ),
-
-                          const SizedBox(height: 30),
-
-                          // friendly instruction
+                          SizedBox(height: context.h(30)),
                           Text(
                             'Choose how you want to use GIGA Home:',
-                            style: AppCustomTextStyle.appSubtitle(
-                              context,
-                            ).copyWith(fontSize: 14),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              fontSize: 14,
+                            ),
                             textAlign: TextAlign.center,
                           ),
-
-                          const SizedBox(height: 22),
-
-                          // Actions - buying / selling
+                          SizedBox(height: context.h(22)),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Buying - filled primary
                               ElevatedButton(
                                 style: _filledButtonStyle(context),
                                 onPressed: () {
-                                  // context.push('/buyer_login');
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (_) {
-                                        return BuyerLoginScreen(role: 'buyer');
-                                      },
+                                      builder: (_) =>
+                                          BuyerLoginScreen(role: 'buyer'),
                                     ),
                                   );
                                 },
@@ -207,39 +224,38 @@ class _SelectionScreenState extends State<SelectionScreen>
                                   children: [
                                     Row(
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.shopping_cart_outlined,
                                           size: 20,
+                                          color: colorScheme.onPrimary,
                                         ),
-                                        const SizedBox(width: 10),
+                                        SizedBox(width: context.w(10)),
                                         Text(
                                           "I'm Buying",
                                           style: AppCustomTextStyle.buttonText(
                                             context,
+                                          ).copyWith(
+                                            color: colorScheme.onPrimary,
                                           ),
                                         ),
                                       ],
                                     ),
-                                    const Icon(
+                                    Icon(
                                       Icons.arrow_forward_ios,
                                       size: 16,
+                                      color: colorScheme.onPrimary,
                                     ),
                                   ],
                                 ),
                               ),
-
-                              const SizedBox(height: 14),
-
-                              // Selling - outlined
+                              SizedBox(height: context.h(14)),
                               OutlinedButton(
                                 style: _outlinedButtonStyle(context),
                                 onPressed: () {
-                                  // context.push('/seller_login');
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) {
-                                        return SellerLogin(role: 'seller');
-                                      },
+                                      builder: (_) =>
+                                          SellerLogin(role: 'seller'),
                                     ),
                                   );
                                 },
@@ -249,26 +265,26 @@ class _SelectionScreenState extends State<SelectionScreen>
                                   children: [
                                     Row(
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.storefront_outlined,
                                           size: 20,
+                                          color: colorScheme.primary,
                                         ),
-                                        const SizedBox(width: 10),
+                                        SizedBox(width: context.w(10)),
                                         Text(
                                           "I'm Selling",
-                                          style:
-                                              AppCustomTextStyle.buttonText(
-                                                context,
-                                              ).copyWith(
-                                                color: AppColors.brightOrange,
-                                              ),
+                                          style: AppCustomTextStyle.buttonText(
+                                            context,
+                                          ).copyWith(
+                                            color: colorScheme.primary,
+                                          ),
                                         ),
                                       ],
                                     ),
-                                    const Icon(
+                                    Icon(
                                       Icons.arrow_forward_ios,
                                       size: 16,
-                                      color: AppColors.brightOrange,
+                                      color: colorScheme.primary,
                                     ),
                                   ],
                                 ),

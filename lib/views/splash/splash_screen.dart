@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
-import 'package:wood_service/core/theme/app_text_style.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/splash/selection_screen.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 
@@ -26,25 +25,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
-            // ✅ IMAGE + SKIP (Stack)
             Expanded(
               flex: 22,
               child: Stack(
                 children: [
-                  // Image Slider - Fills entire Stack
                   Positioned.fill(
                     child: PageView.builder(
                       controller: _pageController,
                       itemCount: _onboardingItems.length,
                       onPageChanged: (int page) {
-                        setState(() {
-                          _currentPage = page;
-                        });
+                        setState(() => _currentPage = page);
                       },
                       itemBuilder: (context, index) {
                         return ClipRRect(
@@ -57,28 +55,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       },
                     ),
                   ),
-
-                  // Skip Button - Top Right
                   Positioned(
-                    top: 16,
-                    right: 16,
+                    top: context.h(16),
+                    right: context.w(16),
                     child: TextButton(
                       onPressed: () {
-                        // context.push('/selction_screen');
                         Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) {
-                              return SelectionScreen();
-                            },
-                          ),
+                          MaterialPageRoute(builder: (_) => SelectionScreen()),
                         );
-                        // Navigate to next screen
                       },
                       child: Text(
                         'Skip',
-                        style: TextStyle(
-                          color: AppColors.darkGrey,
-                          fontSize: 16,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colorScheme.primary,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -87,45 +76,40 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ],
               ),
             ),
-
-            const SizedBox(height: 5),
-
-            // ✅ Title Text
-            CustomText(
+            SizedBox(height: context.h(5)),
+            Text(
               _onboardingItems[_currentPage].title,
-              fontWeight: FontWeight.w700,
-              color: AppColors.black,
-              fontSize: 25,
-              letterSpacing: 0.2,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+                letterSpacing: 0.2,
+              ),
+              textAlign: TextAlign.center,
             ),
-
-            const SizedBox(height: 4),
-
-            // ✅ Page Indicator
+            SizedBox(height: context.h(4)),
             SizedBox(
               height: 20,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: _buildAnimatedPageIndicator(),
+                children: _buildAnimatedPageIndicator(context),
               ),
             ),
-
             const Spacer(),
-
-            // ✅ Bottom Button
             Padding(
-              padding: const EdgeInsets.only(left: 20, right: 20, bottom: 20),
+              padding: EdgeInsets.fromLTRB(
+                context.w(20),
+                context.h(12),
+                context.w(20),
+                context.h(20),
+              ),
               child: CustomButtonUtils.login(
-                backgroundColor: AppColors.brightOrange,
+                backgroundColor: colorScheme.primary,
                 onPressed: () {
-                  // context.push('/selction_screen');
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) {
-                        return SelectionScreen();
-                      },
-                    ),
-                  );
+                  Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => SelectionScreen()));
+                  //     ),
+                  //   },
                 },
                 title: 'Get Started',
               ),
@@ -136,21 +120,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  // Page Indicators - FIXED VERSION
-  // Page Indicators - Rectangular active, circular inactive
-  List<Widget> _buildAnimatedPageIndicator() {
+  List<Widget> _buildAnimatedPageIndicator(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return List.generate(_onboardingItems.length, (i) {
       return AnimatedContainer(
-        duration: Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 300),
         width: 25.0,
         height: 6.0,
         margin: const EdgeInsets.symmetric(horizontal: 4.0),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(4),
-          // shape: BoxShape.circle,
           color: _currentPage == i
-              ? AppColors.brightOrange
-              : AppColors.lightGrey.withOpacity(0.5),
+              ? colorScheme.primary
+              : colorScheme.outline.withOpacity(0.5),
         ),
       );
     });

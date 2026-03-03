@@ -2,12 +2,10 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
 import 'package:wood_service/widgets/custom_button.dart';
-import 'package:wood_service/widgets/custom_text_style.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
 // ignore: must_be_immutable
@@ -24,12 +22,13 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: CustomAppBar(
         title: 'Buyer Signup',
         fontSize: context.sp(22),
-        backgroundColor: AppColors.brightOrange,
+        backgroundColor: colorScheme.surface,
         showBackButton: true,
         onBackPressed: () {
           Navigator.of(context).pop();
@@ -96,23 +95,26 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
                 // Loading overlay
                 if (viewModel.isLoading)
                   Container(
-                    color: Colors.black54,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.shadow.withOpacity(0.5),
                     child: Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.brightOrange,
-                            ),
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                           SizedBox(height: context.h(16)),
                           Text(
                             'Registering...',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: context.sp(14),
-                            ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                  fontSize: context.sp(14),
+                                ),
                           ),
                         ],
                       ),
@@ -127,6 +129,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
   }
 
   Widget _buildHeaderSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -137,17 +142,19 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           ),
           child: Text(
             'Buyer Registration',
-            style: AppCustomTextStyle.headlineMedium(context).copyWith(
-              color: AppColors.brightOrange,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              color: colorScheme.primary,
               fontWeight: FontWeight.bold,
               fontSize: context.sp(24),
             ),
           ),
         ),
-        CustomText(
+        Text(
           'Complete your profile to start buying',
-          fontSize: context.sp(14),
-          color: AppColors.grayMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+            fontSize: context.sp(14),
+          ),
         ),
       ],
     );
@@ -170,9 +177,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
               height: context.h(120),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.greyLight,
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
                 border: Border.all(
-                  color: AppColors.brightOrange.withOpacity(0.3),
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
                   width: 2,
                 ),
               ),
@@ -188,17 +195,19 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
                   : Icon(
                       Icons.camera_alt_outlined,
                       size: context.sp(40),
-                      color: AppColors.grayMedium,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
             ),
           ),
         ),
         SizedBox(height: context.h(8)),
         Center(
-          child: CustomText(
+          child: Text(
             'Tap to upload profile picture',
-            fontSize: context.sp(12),
-            color: AppColors.grayMedium,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: context.sp(12),
+            ),
           ),
         ),
       ],
@@ -209,14 +218,18 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
     BuildContext context,
     RegisterViewModel viewModel,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText(
+        Text(
           'Personal Information',
-          fontSize: context.sp(18),
-          fontWeight: FontWeight.bold,
-          color: AppColors.brightOrange,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+            // color: Theme.of(context).colorScheme.primary,
+            color: colorScheme.onSurface,
+            fontSize: context.sp(18),
+          ),
         ),
         SizedBox(height: context.h(15)),
 
@@ -274,7 +287,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
                 viewModel.obscurePassword
                     ? Icons.visibility_off
                     : Icons.visibility,
-                color: AppColors.grayMedium,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               onPressed: viewModel.togglePasswordVisibility,
             ),
@@ -304,7 +317,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
                 viewModel.obscureConfirmPassword
                     ? Icons.visibility_off
                     : Icons.visibility,
-                color: AppColors.grayMedium,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               onPressed: viewModel.toggleConfirmPasswordVisibility,
             ),
@@ -361,7 +374,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           'Business Information (Optional)',
           fontSize: context.sp(18),
           fontWeight: FontWeight.bold,
-          color: AppColors.brightOrange,
+          color: Theme.of(context).colorScheme.primary,
         ),
         SizedBox(height: context.h(15)),
 
@@ -424,25 +437,26 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
   ) {
     // Show error message if exists
     Widget? errorWidget;
+    final colorScheme = Theme.of(context).colorScheme;
     if (viewModel.errorMessage != null) {
       errorWidget = Padding(
         padding: EdgeInsets.only(bottom: context.h(16)),
         child: Container(
           padding: context.paddingAll(12),
           decoration: BoxDecoration(
-            color: Colors.red[50],
+            color: colorScheme.errorContainer.withOpacity(0.5),
             borderRadius: context.borderRadius(8),
-            border: Border.all(color: Colors.red),
+            border: Border.all(color: colorScheme.error),
           ),
           child: Row(
             children: [
-              Icon(Icons.error_outline, color: Colors.red[800]),
+              Icon(Icons.error_outline, color: colorScheme.error),
               SizedBox(width: context.w(8)),
               Expanded(
                 child: Text(
                   viewModel.errorMessage!,
                   style: TextStyle(
-                    color: Colors.red[800],
+                    color: colorScheme.error,
                     fontSize: context.sp(14),
                   ),
                 ),
@@ -455,14 +469,13 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
     return Column(
       children: [
         if (errorWidget != null) errorWidget,
-        // Hide button's loading state completely - only show overlay
         Opacity(
           opacity: viewModel.isLoading ? 0.6 : 1.0,
           child: IgnorePointer(
             ignoring: viewModel.isLoading,
             child: CustomButtonUtils.login(
               title: 'Complete Registration',
-              backgroundColor: AppColors.brightOrange,
+              backgroundColor: colorScheme.primary,
               isLoading: false, // Never show button's loading indicator
               disabled: false, // Let opacity handle visual state
               onPressed: viewModel.isLoading
