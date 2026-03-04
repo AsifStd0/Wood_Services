@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/app/index.dart';
-import 'package:wood_service/views/Buyer/profile/profile_provider.dart';
-import 'package:wood_service/views/Buyer/profile/profile_widget.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/views/Buyer/profile_buyer/profile_provider.dart';
+import 'package:wood_service/views/Buyer/profile_buyer/profile_widget.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
 
 class ProfileScreenBuyer extends StatefulWidget {
@@ -43,7 +45,7 @@ class _ProfileScreenBuyerState extends State<ProfileScreenBuyer>
     return ChangeNotifierProvider(
       create: (context) => locator<BuyerProfileViewProvider>(),
       child: Scaffold(
-        appBar: CustomAppBar(title: 'Profile', showBackButton: false),
+        appBar: CustomAppBar(title: AppStrings.profile, showBackButton: false),
         body: Consumer<BuyerProfileViewProvider>(
           builder: (context, provider, child) {
             if (provider.isLoading && provider.currentUser == null) {
@@ -74,14 +76,11 @@ class _ProfileScreenBuyerState extends State<ProfileScreenBuyer>
       color: Theme.of(context).colorScheme.primary,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: context.paddingAll(16),
         child: Column(
           children: [
-            // Profile Header
             ProfileHeaderWidget(user: user, provider: provider),
-            const SizedBox(height: 20),
-
-            // Menu Section
+            SizedBox(height: context.h(20)),
             ProfileMenuSection(context: context, provider: provider),
           ],
         ),

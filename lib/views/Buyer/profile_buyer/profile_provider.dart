@@ -5,9 +5,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/views/Buyer/profile/profile_service.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_model.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/views/Buyer/profile_buyer/profile_service.dart';
+import 'package:wood_service/views/Seller/data/models/register_model.dart';
 
 class BuyerProfileViewProvider extends ChangeNotifier {
   final UnifiedLocalStorageServiceImpl _storage;

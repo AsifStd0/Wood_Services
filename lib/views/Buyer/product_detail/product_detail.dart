@@ -2,8 +2,10 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_provider.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 import 'package:wood_service/views/Buyer/product_detail/desc_spec_vari_widget.dart';
 import 'package:wood_service/views/Buyer/product_detail/product_detail_second_widget.dart';
 import 'package:wood_service/views/Buyer/product_detail/product_detail_widget.dart';
@@ -20,22 +22,22 @@ class ProductDetailScreen extends StatelessWidget {
     // Get cartViewModel from Provider
 
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Product Details'),
+      appBar: CustomAppBar(title: AppStrings.productDetails),
       body: Stack(
         children: [
           /// MAIN CONTENT
           SingleChildScrollView(
-            padding: const EdgeInsets.all(10),
+            padding: context.paddingAll(10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 /// Images
                 ProductImageGallery(product: product),
-                const SizedBox(height: 14),
+                SizedBox(height: context.h(14)),
 
                 /// Basic Info
                 ProductBasicInfo(product: product),
-                const SizedBox(height: 16),
+                SizedBox(height: context.h(16)),
 
                 MinimalQuantityStockWidget(
                   product: product,
@@ -45,11 +47,11 @@ class ProductDetailScreen extends StatelessWidget {
                     cartViewModel.updateQuantity(quantity);
                   },
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 /// Tabs
                 ProductTabsSection(product: product),
-                const SizedBox(height: 16),
+                SizedBox(height: context.h(16)),
 
                 /// Reviews
                 ReviewsPreviewSection(
@@ -58,16 +60,16 @@ class ProductDetailScreen extends StatelessWidget {
                 ),
 
                 /// Space for bottom buttons
-                const SizedBox(height: 50),
+                SizedBox(height: context.h(50)),
               ],
             ),
           ),
 
           /// BOTTOM ACTION BUTTONS
           Positioned(
-            left: 16,
-            right: 16,
-            bottom: 20,
+            left: context.w(16),
+            right: context.w(16),
+            bottom: context.h(20),
             child: Consumer<BuyerCartViewModel>(
               builder: (context, cartViewModel, child) {
                 // Calculate total price

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
-import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/login.dart/buyer_login_screen.dart';
-import 'package:wood_service/views/Seller/seller_login/seller_login.dart';
+import 'package:wood_service/views/Seller/data/views/seller_login/seller_login.dart';
 import 'package:wood_service/widgets/custom_text_style.dart';
 
 class SelectionScreen extends StatefulWidget {
@@ -28,9 +28,10 @@ class _SelectionScreenState extends State<SelectionScreen>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _scaleAnim = Tween<double>(begin: 0.96, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _scaleAnim = Tween<double>(
+      begin: 0.96,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
     _slideAnim = Tween<Offset>(
       begin: const Offset(0, 0.04),
       end: Offset.zero,
@@ -80,8 +81,9 @@ class _SelectionScreenState extends State<SelectionScreen>
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(context.r(14)),
       ),
-      textStyle: AppCustomTextStyle.buttonText(context)
-          .copyWith(color: colorScheme.primary),
+      textStyle: AppCustomTextStyle.buttonText(
+        context,
+      ).copyWith(color: colorScheme.primary),
     );
   }
 
@@ -159,7 +161,9 @@ class _SelectionScreenState extends State<SelectionScreen>
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: colorScheme.primary.withOpacity(0.28),
+                                      color: colorScheme.primary.withOpacity(
+                                        0.28,
+                                      ),
                                       blurRadius: 12,
                                       offset: const Offset(0, 6),
                                     ),
@@ -169,7 +173,7 @@ class _SelectionScreenState extends State<SelectionScreen>
                                   child: Icon(
                                     Icons.chair_outlined,
                                     color: colorScheme.onPrimary,
-                                    size: 32,
+                                    size: context.sp(32),
                                   ),
                                 ),
                               ),
@@ -178,15 +182,16 @@ class _SelectionScreenState extends State<SelectionScreen>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'GIGA Home',
-                                    style: theme.textTheme.headlineSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: colorScheme.onSurface,
-                                    ),
+                                    AppStrings.gigaHome,
+                                    style: theme.textTheme.headlineSmall
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          color: colorScheme.onSurface,
+                                        ),
                                   ),
                                   SizedBox(height: context.h(2)),
                                   Text(
-                                    'Find Perfect Furniture',
+                                    AppStrings.findPerfectFurniture,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: colorScheme.onSurfaceVariant,
                                     ),
@@ -197,10 +202,10 @@ class _SelectionScreenState extends State<SelectionScreen>
                           ),
                           SizedBox(height: context.h(30)),
                           Text(
-                            'Choose how you want to use GIGA Home:',
+                            AppStrings.chooseHowToUse,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
-                              fontSize: 14,
+                              fontSize: context.sp(14),
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -226,23 +231,24 @@ class _SelectionScreenState extends State<SelectionScreen>
                                       children: [
                                         Icon(
                                           Icons.shopping_cart_outlined,
-                                          size: 20,
+                                          size: context.sp(20),
                                           color: colorScheme.onPrimary,
                                         ),
                                         SizedBox(width: context.w(10)),
                                         Text(
-                                          "I'm Buying",
-                                          style: AppCustomTextStyle.buttonText(
-                                            context,
-                                          ).copyWith(
-                                            color: colorScheme.onPrimary,
-                                          ),
+                                          AppStrings.imBuying,
+                                          style:
+                                              AppCustomTextStyle.buttonText(
+                                                context,
+                                              ).copyWith(
+                                                color: colorScheme.onPrimary,
+                                              ),
                                         ),
                                       ],
                                     ),
                                     Icon(
                                       Icons.arrow_forward_ios,
-                                      size: 16,
+                                      size: context.sp(16),
                                       color: colorScheme.onPrimary,
                                     ),
                                   ],
@@ -267,23 +273,24 @@ class _SelectionScreenState extends State<SelectionScreen>
                                       children: [
                                         Icon(
                                           Icons.storefront_outlined,
-                                          size: 20,
+                                          size: context.sp(20),
                                           color: colorScheme.primary,
                                         ),
                                         SizedBox(width: context.w(10)),
                                         Text(
-                                          "I'm Selling",
-                                          style: AppCustomTextStyle.buttonText(
-                                            context,
-                                          ).copyWith(
-                                            color: colorScheme.primary,
-                                          ),
+                                          AppStrings.imSelling,
+                                          style:
+                                              AppCustomTextStyle.buttonText(
+                                                context,
+                                              ).copyWith(
+                                                color: colorScheme.primary,
+                                              ),
                                         ),
                                       ],
                                     ),
                                     Icon(
                                       Icons.arrow_forward_ios,
-                                      size: 16,
+                                      size: context.sp(16),
                                       color: colorScheme.primary,
                                     ),
                                   ],

@@ -2,8 +2,8 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_model.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/views/Seller/data/models/register_model.dart';
 
 /// Buyer Profile Service
 /// Handles all API calls for buyer profile operations
@@ -91,7 +91,8 @@ class BuyerProfileService {
       if (name != null && name.isNotEmpty) updates['name'] = name;
       if (email != null && email.isNotEmpty) updates['email'] = email;
       if (phone != null) updates['phone'] = phone;
-      if (countryCode != null && countryCode.isNotEmpty) updates['countryCode'] = countryCode;
+      if (countryCode != null && countryCode.isNotEmpty)
+        updates['countryCode'] = countryCode;
       if (businessName != null) updates['businessName'] = businessName;
       if (address != null) updates['address'] = address;
       if (businessDescription != null) {

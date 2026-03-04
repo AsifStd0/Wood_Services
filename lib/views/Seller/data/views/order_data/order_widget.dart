@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/Responsive/responsive_extensions.dart';
-import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/models/order_model.dart';
 import 'package:wood_service/views/Seller/data/views/order_data/order_provider.dart';
@@ -24,7 +23,7 @@ class OrdersList extends StatelessWidget {
 
         if (viewModel.hasError) {
           return _ErrorStateWidget(
-            message: viewModel.errorMessage ?? 'An error occurred',
+            message: viewModel.errorMessage ?? AppStrings.anErrorOccurred,
             onRetry: () => viewModel.loadOrders(),
           );
         }
@@ -39,7 +38,7 @@ class OrdersList extends StatelessWidget {
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: EdgeInsets.fromLTRB(context.w(16), context.h(8), context.w(16), context.h(16)),
           itemCount: viewModel.filteredOrders.length,
           itemBuilder: (context, index) {
             return OrderCard(order: viewModel.filteredOrders[index]);
@@ -61,30 +60,29 @@ class OrderCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtils.space(12).h),
+      margin: EdgeInsets.only(bottom: context.h(12)),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+        borderRadius: context.borderRadius(16),
         border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.05),
             blurRadius: 10,
-            offset: const Offset(0, 2),
+            offset: Offset(0, context.h(2)),
           ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+          borderRadius: context.borderRadius(16),
           onTap: () => _showOrderDetails(context, order),
           child: Padding(
-            padding: ScreenUtils.paddingAll(16),
+            padding: context.paddingAll(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header Row
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -95,48 +93,38 @@ class OrderCard extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8.w,
-                                  vertical: 4.h,
-                                ),
+                                padding: context.paddingSym(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: colorScheme.onSurface.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(
-                                    ScreenUtils.r(8),
-                                  ),
+                                  borderRadius: context.borderRadius(8),
                                 ),
                                 child: Text(
                                   '#${order.orderId}',
                                   style: TextStyle(
-                                    fontSize: ScreenUtils.sp(14),
+                                    fontSize: context.sp(14),
                                     fontWeight: FontWeight.w700,
-                                    // color: colorScheme.primary,
-                                    color: colorScheme.onSurface.withOpacity(
-                                      0.8,
-                                    ),
+                                    color: colorScheme.onSurface.withOpacity(0.8),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          SizedBox(height: ScreenUtils.space(4).h),
+                          SizedBox(height: context.h(4)),
                           Row(
                             children: [
                               Icon(
                                 Icons.person_rounded,
-                                size: ScreenUtils.sp(16),
+                                size: context.sp(16),
                                 color: colorScheme.onSurface.withOpacity(0.8),
                               ),
-                              SizedBox(width: ScreenUtils.space(6).w),
+                              SizedBox(width: context.w(6)),
                               Expanded(
                                 child: Text(
                                   order.buyerName,
                                   style: TextStyle(
-                                    fontSize: ScreenUtils.sp(14),
+                                    fontSize: context.sp(14),
                                     fontWeight: FontWeight.w600,
-                                    color: colorScheme.onSurface.withOpacity(
-                                      0.8,
-                                    ),
+                                    color: colorScheme.onSurface.withOpacity(0.8),
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.fade,
@@ -147,18 +135,15 @@ class OrderCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(width: ScreenUtils.space(12).w),
+                    SizedBox(width: context.w(12)),
                     Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 6.w,
-                      ),
+                      padding: context.paddingSym(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: colorScheme.onSurface.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                        borderRadius: context.borderRadius(12),
                         border: Border.all(
                           color: colorScheme.onSurface.withOpacity(0.8),
-                          width: 1.5.w,
+                          width: context.w(1.5),
                         ),
                       ),
                       child: Row(
@@ -166,16 +151,16 @@ class OrderCard extends StatelessWidget {
                         children: [
                           Icon(
                             _getStatusIcon(order.status),
-                            size: ScreenUtils.sp(12),
+                            size: context.sp(12),
                             color: colorScheme.onSurface.withOpacity(0.8),
                           ),
-                          SizedBox(width: ScreenUtils.space(4).w),
+                          SizedBox(width: context.w(4)),
                           Text(
                             order.status.displayName,
                             style: TextStyle(
                               color: colorScheme.onSurface.withOpacity(0.8),
                               fontWeight: FontWeight.w700,
-                              fontSize: ScreenUtils.sp(10),
+                              fontSize: context.sp(10),
                             ),
                           ),
                         ],
@@ -183,15 +168,12 @@ class OrderCard extends StatelessWidget {
                     ),
                   ],
                 ),
-
-                SizedBox(height: ScreenUtils.space(16).h),
+                SizedBox(height: context.h(16)),
                 Divider(
                   color: colorScheme.outline.withOpacity(0.3),
-                  height: 1.h,
+                  height: context.h(1),
                 ),
-                SizedBox(height: ScreenUtils.space(12).h),
-
-                // Order Details
+                SizedBox(height: context.h(12)),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -200,9 +182,9 @@ class OrderCard extends StatelessWidget {
                       children: [
                         _InfoRow(
                           icon: Icons.shopping_bag_rounded,
-                          text: 'Items: ${order.itemCountText}',
+                          text: '${AppStrings.itemsLabel}: ${order.itemCountText}',
                         ),
-                        SizedBox(height: ScreenUtils.space(6).h),
+                        SizedBox(height: context.h(6)),
                         _InfoRow(
                           icon: Icons.calendar_today_rounded,
                           text: order.formattedDate,
@@ -210,13 +192,10 @@ class OrderCard extends StatelessWidget {
                       ],
                     ),
                     Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12.w,
-                        vertical: 8.w,
-                      ),
+                      padding: context.paddingSym(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: colorScheme.primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
+                        borderRadius: context.borderRadius(8),
                         border: Border.all(
                           color: colorScheme.primary.withOpacity(0.3),
                         ),
@@ -224,7 +203,7 @@ class OrderCard extends StatelessWidget {
                       child: Text(
                         order.formattedAmount,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: context.sp(16),
                           fontWeight: FontWeight.w700,
                           color: colorScheme.onSurface.withOpacity(0.8),
                         ),
@@ -232,8 +211,7 @@ class OrderCard extends StatelessWidget {
                     ),
                   ],
                 ),
-
-                SizedBox(height: ScreenUtils.space(16).h),
+                SizedBox(height: context.h(16)),
 
                 // Action Buttons
                 if (_shouldShowActions(order.status))
@@ -262,17 +240,17 @@ class OrderCard extends StatelessWidget {
             if (order.status == OrderStatus.pending) ...[
               Expanded(
                 child: _ActionButton(
-                  text: 'Accept',
+                  text: AppStrings.accept,
                   icon: Icons.check_circle_rounded,
                   color: colorScheme.onSurface.withOpacity(0.8),
                   onPressed: () =>
                       _updateOrderStatus(context, order, OrderStatus.accepted),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: context.w(8)),
               Expanded(
                 child: _ActionButton(
-                  text: 'Reject',
+                  text: AppStrings.reject,
                   icon: Icons.cancel_rounded,
                   color: colorScheme.error.withOpacity(0.8),
                   onPressed: () =>
@@ -282,7 +260,7 @@ class OrderCard extends StatelessWidget {
             ] else if (order.status == OrderStatus.accepted) ...[
               Expanded(
                 child: _ActionButton(
-                  text: 'Start Work',
+                  text: AppStrings.startWork,
                   icon: Icons.play_circle_rounded,
                   color: colorScheme.onSurface.withOpacity(0.8),
                   onPressed: () => _updateOrderStatus(
@@ -295,7 +273,7 @@ class OrderCard extends StatelessWidget {
             ] else if (order.status == OrderStatus.inProgress) ...[
               Expanded(
                 child: _ActionButton(
-                  text: 'Complete',
+                  text: AppStrings.complete,
                   icon: Icons.check_circle_outline_rounded,
                   color: colorScheme.onSurface.withOpacity(0.8),
                   onPressed: () =>
@@ -303,10 +281,10 @@ class OrderCard extends StatelessWidget {
                 ),
               ),
             ],
-            SizedBox(width: ScreenUtils.space(8).w),
+            SizedBox(width: context.w(8)),
             Expanded(
               child: _ActionButton(
-                text: 'Details',
+                text: AppStrings.details,
                 icon: Icons.visibility_rounded,
                 color: colorScheme.onSurface.withOpacity(0.8),
                 onPressed: () => _showOrderDetails(context, order),
@@ -344,34 +322,41 @@ class OrderCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: context.borderRadius(16)),
         title: Row(
           children: [
             Icon(
               _getStatusIcon(newStatus),
               color: colorScheme.primary,
-              size: 24,
+              size: context.sp(24),
             ),
-            const SizedBox(width: 12),
-            Expanded(child: Text('Update to ${newStatus.displayName}?')),
+            SizedBox(width: context.w(12)),
+            Expanded(
+              child: Text(
+                AppStrings.updateOrderTo.replaceAll('%s', newStatus.displayName),
+                style: TextStyle(fontSize: context.sp(16)),
+              ),
+            ),
           ],
         ),
         content: Text(
-          'Update order #${order.orderId} to ${newStatus.displayName}?',
-          style: TextStyle(color: colorScheme.onSurface),
+          AppStrings.updateOrderToConfirm
+              .replaceFirst('%s', order.orderId)
+              .replaceFirst('%s', newStatus.displayName),
+          style: TextStyle(color: colorScheme.onSurface, fontSize: context.sp(14)),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text(
               AppStrings.cancel,
-              style: TextStyle(color: colorScheme.onSurface),
+              style: TextStyle(color: colorScheme.onSurface, fontSize: context.sp(14)),
             ),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               final localContext = context;
 
               try {
@@ -383,12 +368,14 @@ class OrderCard extends StatelessWidget {
                 ScaffoldMessenger.of(localContext).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Order #${order.orderId} updated to ${newStatus.displayName}',
+                      AppStrings.orderUpdatedTo
+                          .replaceFirst('%s', order.orderId)
+                          .replaceFirst('%s', newStatus.displayName),
                     ),
                     backgroundColor: newStatus.color,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: context.borderRadius(12),
                     ),
                   ),
                 );
@@ -397,11 +384,11 @@ class OrderCard extends StatelessWidget {
 
                 ScaffoldMessenger.of(localContext).showSnackBar(
                   SnackBar(
-                    content: Text('Failed to update: $e'),
+                    content: Text('${AppStrings.failedToUpdate}: $e'),
                     backgroundColor: colorScheme.error,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: context.borderRadius(12),
                     ),
                   ),
                 );
@@ -411,12 +398,12 @@ class OrderCard extends StatelessWidget {
               backgroundColor: newStatus.color,
               foregroundColor: colorScheme.onSurface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.borderRadius(12),
               ),
             ),
             child: Text(
-              'Confirm',
-              style: TextStyle(color: colorScheme.onPrimary),
+              AppStrings.confirm,
+              style: TextStyle(color: colorScheme.onPrimary, fontSize: context.sp(14)),
             ),
           ),
         ],
@@ -453,13 +440,13 @@ class _ActionButton extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     return ElevatedButton.icon(
       onPressed: onPressed,
-      icon: Icon(icon, size: 18),
-      label: Text(text),
+      icon: Icon(icon, size: context.sp(18)),
+      label: Text(text, style: TextStyle(fontSize: context.sp(14))),
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
         foregroundColor: colorScheme.onPrimary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        padding: EdgeInsets.symmetric(vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: context.borderRadius(12)),
+        padding: context.paddingSym(vertical: 12),
         elevation: 0,
       ),
     );
@@ -478,11 +465,11 @@ class _InfoRow extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     return Row(
       children: [
-        Icon(icon, size: 14, color: colorScheme.onSurface),
-        const SizedBox(width: 6),
+        Icon(icon, size: context.sp(14), color: colorScheme.onSurface),
+        SizedBox(width: context.w(6)),
         Text(
           text,
-          style: TextStyle(fontSize: 13, color: colorScheme.onSurface),
+          style: TextStyle(fontSize: context.sp(13), color: colorScheme.onSurface),
         ),
       ],
     );
@@ -514,18 +501,16 @@ class OrderDetailsSheet extends StatelessWidget {
             children: [
               // Drag Handle
               Container(
-                margin: const EdgeInsets.only(top: 12),
-                width: 40,
-                height: 4,
+                margin: EdgeInsets.only(top: context.h(12)),
+                width: context.w(40),
+                height: context.h(4),
                 decoration: BoxDecoration(
                   color: colorScheme.outline.withOpacity(0.3),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: context.borderRadius(2),
                 ),
               ),
-
-              // Header
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: context.paddingAll(20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -535,29 +520,26 @@ class OrderDetailsSheet extends StatelessWidget {
                         Text(
                           'Order #${order.orderId}',
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: context.sp(20),
                             fontWeight: FontWeight.w700,
                             color: colorScheme.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: context.h(4)),
                         Text(
                           order.formattedDate,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: context.sp(13),
                             color: colorScheme.onSurface,
                           ),
                         ),
                       ],
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
+                      padding: context.paddingSym(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
                         color: colorScheme.primary.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: context.borderRadius(12),
                         border: Border.all(color: colorScheme.primary),
                       ),
                       child: Text(
@@ -565,95 +547,93 @@ class OrderDetailsSheet extends StatelessWidget {
                         style: TextStyle(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w600,
-                          fontSize: 12,
+                          fontSize: context.sp(12),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-
-              // Content
               Expanded(
                 child: SingleChildScrollView(
                   controller: scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: context.paddingSym(horizontal: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _SectionTitle('Customer Information'),
-                      _DetailRow('Name', order.buyerName),
-                      _DetailRow('Email', order.buyerEmail),
-                      _DetailRow('Phone', order.buyerPhone ?? 'Not provided'),
+                      _SectionTitle(AppStrings.customerInformation),
+                      _DetailRow(AppStrings.name, order.buyerName),
+                      _DetailRow(AppStrings.email, order.buyerEmail),
+                      _DetailRow(AppStrings.phone, order.buyerPhone ?? AppStrings.notProvided),
                       if (order.buyerAddress != null)
-                        _DetailRow('Address', order.buyerAddress!),
+                        _DetailRow(AppStrings.address.trimRight().replaceAll(' *', ''), order.buyerAddress!),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: context.h(24)),
 
                       if (order.orderDetails != null) ...[
-                        _SectionTitle('Order Details'),
+                        _SectionTitle(AppStrings.orderDetails),
                         if (order.orderDescription != null)
-                          _DetailRow('Description', order.orderDescription!),
+                          _DetailRow(AppStrings.description, order.orderDescription!),
                         if (order.orderLocation != null)
                           _DetailRow('Location', order.orderLocation!),
                         if (order.preferredDate != null)
                           _DetailRow(
-                            'Preferred Date',
+                            AppStrings.preferredDate,
                             _formatDate(order.preferredDate!),
                           ),
                         if (order.estimatedDuration != null)
                           _DetailRow(
-                            'Estimated Duration',
+                            AppStrings.estimatedDuration,
                             order.estimatedDuration!,
                           ),
-                        const SizedBox(height: 24),
+                        SizedBox(height: context.h(24)),
                       ],
 
-                      _SectionTitle('Order Summary'),
-                      _DetailRow('Items', order.itemCountText),
+                      _SectionTitle(AppStrings.orderSummary),
+                      _DetailRow(AppStrings.itemsLabel, order.itemCountText),
                       if (order.pricing != null) ...[
                         if (order.unitPrice != null)
                           _DetailRow(
-                            'Unit Price',
+                            AppStrings.unitPrice,
                             '${order.currency ?? 'USD'} ${order.unitPrice!.toStringAsFixed(2)}',
                           ),
                         if (order.useSalePrice && order.salePrice != null)
                           _DetailRow(
-                            'Sale Price',
+                            AppStrings.salePrice,
                             '${order.currency ?? 'USD'} ${order.salePrice!.toStringAsFixed(2)}',
                           ),
                       ],
                       _DetailRow(
-                        'Subtotal',
+                        AppStrings.subtotal,
                         '${order.currency ?? 'USD'} ${order.subtotal.toStringAsFixed(2)}',
                       ),
                       _DetailRow(
-                        'Shipping',
+                        AppStrings.shipping,
                         '${order.currency ?? 'USD'} ${order.shippingFee.toStringAsFixed(2)}',
                       ),
                       _DetailRow(
-                        'Tax',
+                        AppStrings.tax,
                         '${order.currency ?? 'USD'} ${order.taxAmount.toStringAsFixed(2)}',
                       ),
                       Divider(
                         color: colorScheme.outline.withOpacity(0.3),
-                        height: 24,
+                        height: context.h(24),
                       ),
                       _DetailRow(
-                        'Total',
+                        AppStrings.total,
                         '${order.currency ?? 'USD'} ${order.totalAmount.toStringAsFixed(2)}',
                         isTotal: true,
                       ),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: context.h(24)),
 
-                      _SectionTitle('Payment Information'),
-                      _DetailRow('Method', order.paymentMethod.toUpperCase()),
-                      _DetailRow('Status', order.paymentStatus),
+                      _SectionTitle(AppStrings.paymentInformation),
+                      _DetailRow(AppStrings.method, order.paymentMethod.toUpperCase()),
+                      _DetailRow(AppStrings.statusLabel, order.paymentStatus),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: context.h(24)),
 
-                      _SectionTitle('Order Items (${order.items.length})'),
+                      _SectionTitle(AppStrings.orderItemsCount.replaceAll('%s', '${order.items.length}')),
                       ...order.items.map(
                         (item) => _OrderItemCard(
                           item: item,
@@ -661,15 +641,13 @@ class OrderDetailsSheet extends StatelessWidget {
                         ),
                       ),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: context.h(24)),
                     ],
                   ),
                 ),
               ),
-
-              // Close Button
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: context.paddingAll(20),
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
                   boxShadow: [
@@ -682,22 +660,22 @@ class OrderDetailsSheet extends StatelessWidget {
                 ),
                 child: SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
+                    child: ElevatedButton(
                     onPressed: () => Navigator.pop(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onSurface,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: context.paddingSym(vertical: 16),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: context.borderRadius(12),
                       ),
                       elevation: 0,
                     ),
                     child: Text(
-                      'Close',
+                      AppStrings.close,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 16,
+                        fontSize: context.sp(16),
                         color: colorScheme.onPrimary,
                       ),
                     ),
@@ -731,11 +709,11 @@ class _SectionTitle extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: context.h(12)),
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 16,
+          fontSize: context.sp(16),
           fontWeight: FontWeight.w700,
           color: colorScheme.onSurface,
         ),
@@ -756,7 +734,7 @@ class _DetailRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: context.paddingSym(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -764,7 +742,7 @@ class _DetailRow extends StatelessWidget {
             label,
             style: TextStyle(
               color: colorScheme.onSurface,
-              fontSize: isTotal ? 15 : 14,
+              fontSize: context.sp(isTotal ? 15 : 14),
               fontWeight: isTotal ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
@@ -772,7 +750,7 @@ class _DetailRow extends StatelessWidget {
             value,
             style: TextStyle(
               color: colorScheme.onSurface,
-              fontSize: isTotal ? 16 : 14,
+              fontSize: context.sp(isTotal ? 16 : 14),
               fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
@@ -874,47 +852,44 @@ class _ErrorStateWidget extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: context.paddingAll(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.error_outline_rounded,
-              size: 64,
+              size: context.sp(64),
               color: colorScheme.onSurface,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
             Text(
-              'Error',
+              AppStrings.error,
               style: TextStyle(
-                fontSize: 20,
+                fontSize: context.sp(20),
                 fontWeight: FontWeight.w700,
                 color: colorScheme.onSurface,
               ),
             ),
-            SizedBox(height: 8),
+            SizedBox(height: context.h(8)),
             Text(
               message,
-              style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
+              style: TextStyle(fontSize: context.sp(14), color: colorScheme.onSurface),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 24),
+            SizedBox(height: context.h(24)),
             ElevatedButton.icon(
               onPressed: onRetry,
-              icon: Icon(Icons.refresh_rounded, color: colorScheme.onSurface),
+              icon: Icon(Icons.refresh_rounded, color: colorScheme.onSurface, size: context.sp(20)),
               label: Text(
                 AppStrings.retry,
-                style: TextStyle(color: colorScheme.onSurface),
+                style: TextStyle(color: colorScheme.onSurface, fontSize: context.sp(14)),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: colorScheme.primary,
                 foregroundColor: colorScheme.onSurface,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
+                padding: context.paddingSym(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.borderRadius(12),
                 ),
               ),
             ),
@@ -939,48 +914,48 @@ class _EmptyStateWidget extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: context.paddingAll(32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(24),
+                padding: context.paddingAll(24),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerHighest,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.inbox_rounded,
-                  size: 64,
+                  size: context.sp(64),
                   color: colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: context.h(24)),
               Text(
                 selectedStatus == null
-                    ? 'No orders yet'
-                    : 'No ${selectedStatus!.displayName.toLowerCase()} orders',
+                    ? AppStrings.noOrdersYet
+                    : AppStrings.noStatusOrders.replaceAll('%s', selectedStatus!.displayName.toLowerCase()),
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: context.sp(20),
                   fontWeight: FontWeight.w700,
                   color: colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: context.h(8)),
               Text(
-                'Orders will appear here when customers place them',
-                style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
+                AppStrings.ordersWillAppearHere,
+                style: TextStyle(fontSize: context.sp(14), color: colorScheme.onSurface),
                 textAlign: TextAlign.center,
               ),
               if (onViewAll != null) ...[
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
                 TextButton(
                   onPressed: onViewAll,
                   child: Text(
-                    'View all orders',
-                    style: TextStyle(color: colorScheme.onSurface),
+                    AppStrings.viewAllOrders,
+                    style: TextStyle(color: colorScheme.onSurface, fontSize: context.sp(14)),
                   ),
                 ),
               ],
@@ -1005,16 +980,15 @@ class StatusFilterBar extends StatelessWidget {
         final selectedStatus = viewModel.selectedStatus;
 
         return Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          height: context.h(56),
+          padding: context.paddingSym(vertical: 8, horizontal: 16),
           decoration: BoxDecoration(
             color: colorScheme.surface,
             boxShadow: [
               BoxShadow(
                 color: theme.shadowColor.withOpacity(0.05),
-
-                blurRadius: 4.h,
-                offset: const Offset(0, 2),
+                blurRadius: context.h(4),
+                offset: Offset(0, context.h(2)),
               ),
             ],
           ),
@@ -1023,14 +997,14 @@ class StatusFilterBar extends StatelessWidget {
             child: Row(
               children: [
                 _FilterChip(
-                  label: 'All',
+                  label: AppStrings.filterAll,
                   isSelected: selectedStatus == null,
                   onSelected: () => viewModel.setStatusFilter(null),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.w(8)),
                 ...OrderStatus.values.map((status) {
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: EdgeInsets.only(right: context.w(8)),
                     child: _FilterChip(
                       label: status.displayName,
                       isSelected: selectedStatus == status,
@@ -1069,30 +1043,28 @@ class _FilterChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onSelected,
-        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+        borderRadius: context.borderRadius(12),
         child: Container(
-          constraints: BoxConstraints(minHeight: 40.h.h, maxHeight: 40.h.h),
-          padding: ScreenUtils.paddingSym(h: 14, v: 8),
+          constraints: BoxConstraints(minHeight: context.h(40), maxHeight: context.h(40)),
+          padding: context.paddingSym(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             color: isSelected
                 ? (color ?? colorScheme.primary)
                 : colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+            borderRadius: context.borderRadius(12),
             border: Border.all(
               color: isSelected
                   ? (color ?? colorScheme.primary)
                   : colorScheme.outline.withOpacity(0.3),
-              width: isSelected ? 2.w : 1.w,
+              width: isSelected ? context.w(2) : context.w(1),
             ),
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: isSelected
-                    ? colorScheme.onSurface
-                    : colorScheme.onSurface,
-                fontSize: ScreenUtils.sp(12),
+                color: colorScheme.onSurface,
+                fontSize: context.sp(12),
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),

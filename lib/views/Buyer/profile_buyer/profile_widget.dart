@@ -6,11 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/app/app_theme_provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Buyer/order_screen/order_screen.dart';
-import 'package:wood_service/views/Buyer/profile/profile_provider.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_model.dart';
+import 'package:wood_service/views/Buyer/profile_buyer/profile_provider.dart';
+import 'package:wood_service/views/Seller/data/models/register_model.dart';
 import 'package:wood_service/views/splash/splash_screen.dart';
 import 'package:wood_service/views/visit_request_buyer_resp/visit_screen.dart';
 
@@ -32,7 +34,7 @@ class ProfileHeaderWidget extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: context.paddingAll(10),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -42,23 +44,22 @@ class ProfileHeaderWidget extends StatelessWidget {
             AppColors.primaryLight.withOpacity(0.1),
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.borderRadius(20),
         border: Border.all(color: AppColors.primary.withOpacity(0.2), width: 1),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withOpacity(0.1),
             blurRadius: 15,
-            offset: const Offset(0, 5),
+            offset: Offset(0, context.h(5)),
           ),
         ],
       ),
       child: Row(
         children: [
-          // Profile Avatar
           Stack(
             children: [
               Container(
-                padding: const EdgeInsets.all(3),
+                padding: context.paddingAll(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
@@ -73,25 +74,26 @@ class ProfileHeaderWidget extends StatelessWidget {
                         child: Image.network(
                           profileImageUrl,
                           fit: BoxFit.cover,
-                          width: 80,
-                          height: 80,
+                          width: context.w(80),
+                          height: context.h(80),
                           errorBuilder: (context, error, stackTrace) {
                             return _buildAvatarPlaceholder(user.name, context);
                           },
                           loadingBuilder: (context, child, loadingProgress) {
                             if (loadingProgress == null) return child;
                             return Container(
-                              width: 80,
-                              height: 80,
+                              width: context.w(80),
+                              height: context.h(80),
                               decoration: BoxDecoration(
                                 color: Theme.of(
                                   context,
                                 ).colorScheme.surfaceContainerLowest,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
                             );
@@ -100,12 +102,11 @@ class ProfileHeaderWidget extends StatelessWidget {
                       )
                     : _buildAvatarPlaceholder(user.name, context),
               ),
-              // Status Badge
               Positioned(
                 bottom: 0,
                 right: 0,
                 child: Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: context.paddingAll(6),
                   decoration: BoxDecoration(
                     color: user.isActive == true
                         ? Theme.of(context).colorScheme.primary
@@ -120,15 +121,14 @@ class ProfileHeaderWidget extends StatelessWidget {
                     user.isActive == true
                         ? Icons.verified_rounded
                         : Icons.pending_rounded,
-                    size: 14,
+                    size: context.sp(14),
                     color: Theme.of(context).colorScheme.onPrimary,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 20),
-          // User Info
+          SizedBox(width: context.w(20)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,25 +136,25 @@ class ProfileHeaderWidget extends StatelessWidget {
                 Text(
                   provider.fullName,
                   style: TextStyle(
-                    fontSize: 19,
+                    fontSize: context.sp(19),
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: context.h(6)),
                 Row(
                   children: [
                     Icon(
                       Icons.email_outlined,
-                      size: 14,
+                      size: context.sp(14),
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 6),
+                    SizedBox(width: context.w(6)),
                     Expanded(
                       child: Text(
                         provider.email,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: context.sp(13),
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         overflow: TextOverflow.ellipsis,
@@ -163,20 +163,20 @@ class ProfileHeaderWidget extends StatelessWidget {
                   ],
                 ),
                 if (provider.businessName.isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  SizedBox(height: context.h(6)),
                   Row(
                     children: [
                       Icon(
                         Icons.business_outlined,
-                        size: 14,
+                        size: context.sp(14),
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: context.w(6)),
                       Expanded(
                         child: Text(
                           provider.businessName,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: context.sp(13),
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,
@@ -188,23 +188,21 @@ class ProfileHeaderWidget extends StatelessWidget {
                     ],
                   ),
                 ],
-                const SizedBox(height: 8),
-                // Status Badge Text
+                SizedBox(height: context.h(8)),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
+                  padding: context.paddingSym(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: user.isActive == true
                         ? Theme.of(context).colorScheme.primary.withOpacity(0.1)
                         : Theme.of(context).colorScheme.error.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: context.borderRadius(12),
                   ),
                   child: Text(
-                    user.isActive == true ? 'Active' : 'Pending',
+                    user.isActive == true
+                        ? AppStrings.active
+                        : AppStrings.pending,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: context.sp(11),
                       fontWeight: FontWeight.w600,
                       color: user.isActive == true
                           ? Theme.of(context).colorScheme.primary
@@ -222,8 +220,8 @@ class ProfileHeaderWidget extends StatelessWidget {
 
   Widget _buildAvatarPlaceholder(String name, BuildContext context) {
     return Container(
-      width: 80,
-      height: 80,
+      width: context.w(80),
+      height: context.h(80),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer,
         shape: BoxShape.circle,
@@ -232,7 +230,7 @@ class ProfileHeaderWidget extends StatelessWidget {
         child: Text(
           name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'U',
           style: TextStyle(
-            fontSize: 32,
+            fontSize: context.sp(32),
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.primary,
           ),
@@ -262,24 +260,23 @@ class ProfileMenuSection extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.borderRadius(20),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.1),
             blurRadius: 15,
-            offset: const Offset(0, 5),
+            offset: Offset(0, context.h(5)),
           ),
         ],
       ),
       child: Column(
         children: [
-          // Orders & Requests
-          _buildMenuHeader(context, 'Orders & Requests'),
+          _buildMenuHeader(context, AppStrings.ordersAndRequests),
           _buildMenuTile(
             context: context,
             icon: Icons.shopping_bag_outlined,
-            title: 'My Orders',
-            subtitle: 'Track your purchases',
+            title: AppStrings.myOrders,
+            subtitle: AppStrings.trackYourPurchases,
             onTap: () {
               Navigator.of(
                 context,
@@ -289,8 +286,8 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuTile(
             context: context,
             icon: Icons.calendar_today_outlined,
-            title: 'Visit Requests',
-            subtitle: 'Manage your visit requests',
+            title: AppStrings.visitRequests,
+            subtitle: AppStrings.manageVisitRequests,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -300,13 +297,12 @@ class ProfileMenuSection extends StatelessWidget {
             },
           ),
           const Divider(height: 1),
-          // Account Settings
-          _buildMenuHeader(context, 'Account Settings'),
+          _buildMenuHeader(context, AppStrings.accountSettings),
           _buildMenuTile(
             context: context,
             icon: Icons.person_outline,
-            title: 'Edit Profile',
-            subtitle: 'Update your information',
+            title: AppStrings.editProfile,
+            subtitle: AppStrings.updateYourInformation,
             onTap: () {
               showModalBottomSheet(
                 context: context,
@@ -317,27 +313,19 @@ class ProfileMenuSection extends StatelessWidget {
               );
             },
           ),
-          // _buildMenuTile(
-          //   context: context,
-          //   icon: Icons.location_on_outlined,
-          //   title: 'Addresses',
-          //   subtitle: 'Manage delivery addresses',
-          //   onTap: () {},
-          // ),
           _buildMenuTile(
             context: context,
             icon: Icons.payment_outlined,
-            title: 'Payment Methods',
-            subtitle: 'Cards and payment options',
+            title: AppStrings.paymentMethods,
+            subtitle: AppStrings.cardsAndPaymentOptions,
             onTap: () {},
           ),
           const Divider(height: 1),
-          // Preferences
-          _buildMenuHeader(context, 'Preferences'),
+          _buildMenuHeader(context, AppStrings.preferences),
           _buildMenuTile(
             context: context,
             icon: Icons.language_outlined,
-            title: 'Language',
+            title: AppStrings.language,
             subtitle: provider.language,
             onTap: () {
               _showLanguageDialog(context, provider);
@@ -346,37 +334,37 @@ class ProfileMenuSection extends StatelessWidget {
           _buildMenuTile(
             context: context,
             icon: Icons.dark_mode_outlined,
-            title: 'Dark Mode',
-            subtitle: appTheme.isBuyerDarkMode ? 'Enabled' : 'Disabled',
+            title: AppStrings.darkMode,
+            subtitle: appTheme.isBuyerDarkMode
+                ? AppStrings.enabled
+                : AppStrings.disabled,
             onTap: null,
             onChanged: (value) => appTheme.setDarkModeForBuyer(value),
             isToggle: true,
           ),
           const Divider(height: 1),
-          // Support
-          _buildMenuHeader(context, 'Support'),
+          _buildMenuHeader(context, AppStrings.support),
           _buildMenuTile(
             context: context,
             icon: Icons.help_outline,
-            title: 'Help Center',
-            subtitle: 'FAQs and support',
+            title: AppStrings.helpCenter,
+            subtitle: AppStrings.faqsAndSupport,
             onTap: () => _showHelpCenterDialog(context),
           ),
           _buildMenuTile(
             context: context,
             icon: Icons.contact_support_outlined,
-            title: 'Contact Us',
-            subtitle: 'Get in touch with us',
+            title: AppStrings.contactUs,
+            subtitle: AppStrings.getInTouchWithUs,
             onTap: () => _showContactUsDialog(context),
           ),
           const Divider(height: 1),
-          // Account Actions
-          _buildMenuHeader(context, 'Account'),
+          _buildMenuHeader(context, AppStrings.account),
           _buildMenuTile(
             context: context,
             icon: Icons.logout_outlined,
-            title: 'Sign Out',
-            subtitle: 'Logout from your account',
+            title: AppStrings.signOut,
+            subtitle: AppStrings.logoutFromAccount,
             onTap: () => _showLogoutDialog(context, provider),
             iconColor: AppColors.error,
             textColor: AppColors.error,
@@ -389,13 +377,18 @@ class ProfileMenuSection extends StatelessWidget {
   Widget _buildMenuHeader(BuildContext context, String title) {
     final colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+      padding: EdgeInsets.fromLTRB(
+        context.w(20),
+        context.h(20),
+        context.w(20),
+        context.h(12),
+      ),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
           title,
           style: TextStyle(
-            fontSize: 15,
+            fontSize: context.sp(15),
             fontWeight: FontWeight.bold,
             color: colorScheme.primary,
             letterSpacing: -0.2,
@@ -422,42 +415,53 @@ class ProfileMenuSection extends StatelessWidget {
     final onSurface = colorScheme.onSurface;
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      margin: EdgeInsets.symmetric(
+        horizontal: context.w(12),
+        vertical: context.h(4),
+      ),
       decoration: BoxDecoration(
         color: surfaceVariant.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.borderRadius(12),
       ),
       child: ListTile(
         leading: Container(
-          width: 44,
-          height: 44,
+          width: context.w(44),
+          height: context.h(44),
           decoration: BoxDecoration(
             color: (iconColor ?? colorScheme.primary).withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.borderRadius(12),
           ),
-          child: Icon(icon, color: iconColor ?? colorScheme.primary, size: 20),
+          child: Icon(
+            icon,
+            color: iconColor ?? colorScheme.primary,
+            size: context.sp(20),
+          ),
         ),
         title: Text(
           title,
           style: TextStyle(
             color: textColor ?? onSurface,
             fontWeight: FontWeight.w600,
-            fontSize: 15,
+            fontSize: context.sp(15),
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: TextStyle(color: onSurfaceVariant, fontSize: 12),
+          style: TextStyle(color: onSurfaceVariant, fontSize: context.sp(12)),
         ),
         trailing: isToggle
             ? Switch(
-                value: subtitle == 'Enabled',
+                value: subtitle == AppStrings.enabled,
                 onChanged: onChanged,
                 activeColor: colorScheme.primary,
               )
-            : Icon(Icons.chevron_right, color: onSurfaceVariant, size: 20),
+            : Icon(
+                Icons.chevron_right,
+                color: onSurfaceVariant,
+                size: context.sp(20),
+              ),
         onTap: isToggle ? null : onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        contentPadding: context.paddingSym(horizontal: 16, vertical: 8),
       ),
     );
   }
@@ -469,21 +473,24 @@ class ProfileMenuSection extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: context.borderRadius(20)),
         backgroundColor: colorScheme.surface,
         title: Row(
           children: [
             Icon(
               Icons.help_outline_rounded,
               color: colorScheme.primary,
-              size: 28,
+              size: context.sp(28),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: context.w(12)),
             Text(
-              'Help Center',
+              AppStrings.helpCenter,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: colorScheme.onSurface,
+                fontSize: context.sp(
+                  theme.textTheme.titleLarge!.fontSize ?? 22,
+                ),
               ),
             ),
           ],
@@ -494,29 +501,38 @@ class ProfileMenuSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Wood Service',
+                AppStrings.appName,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: colorScheme.primary,
+                  fontSize: context.sp(
+                    theme.textTheme.titleMedium!.fontSize ?? 16,
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: context.h(8)),
               Text(
                 'Your one-stop app for discovering and ordering quality wood products and custom furniture from local sellers.',
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   height: 1.4,
+                  fontSize: context.sp(
+                    theme.textTheme.bodyMedium?.fontSize ?? 14,
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: context.h(16)),
               Text(
-                'What you can do here',
+                AppStrings.whatYouCanDoHere,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
+                  fontSize: context.sp(
+                    theme.textTheme.titleSmall!.fontSize ?? 14,
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: context.h(8)),
               _helpItem(
                 ctx,
                 Icons.shopping_bag_outlined,
@@ -537,12 +553,15 @@ class ProfileMenuSection extends StatelessWidget {
                 Icons.favorite_border_rounded,
                 'Save favorites and manage your profile',
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.h(12)),
               Text(
-                'Need more help? Tap "Contact Us" below to get in touch.',
+                AppStrings.needMoreHelp,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   fontStyle: FontStyle.italic,
+                  fontSize: context.sp(
+                    theme.textTheme.bodySmall?.fontSize ?? 12,
+                  ),
                 ),
               ),
             ],
@@ -551,7 +570,13 @@ class ProfileMenuSection extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Close', style: TextStyle(color: colorScheme.primary)),
+            child: Text(
+              AppStrings.close,
+              style: TextStyle(
+                color: colorScheme.primary,
+                fontSize: context.sp(14),
+              ),
+            ),
           ),
         ],
       ),
@@ -562,17 +587,18 @@ class ProfileMenuSection extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: context.h(8)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: colorScheme.primary),
-          const SizedBox(width: 10),
+          Icon(icon, size: context.sp(18), color: colorScheme.primary),
+          SizedBox(width: context.w(10)),
           Expanded(
             child: Text(
               text,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
+                fontSize: context.sp(theme.textTheme.bodySmall?.fontSize ?? 12),
               ),
             ),
           ),
@@ -585,27 +611,29 @@ class ProfileMenuSection extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     const supportEmail = 'support@woodservice.com';
-    const supportPhone =
-        '+1 (555) 123-4567'; // optional; replace with real number
+    const supportPhone = '+1 (555) 123-4567';
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: context.borderRadius(20)),
         backgroundColor: colorScheme.surface,
         title: Row(
           children: [
             Icon(
               Icons.contact_support_rounded,
               color: colorScheme.primary,
-              size: 28,
+              size: context.sp(28),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: context.w(12)),
             Text(
-              'Contact Us',
+              AppStrings.contactUs,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: colorScheme.onSurface,
+                fontSize: context.sp(
+                  theme.textTheme.titleLarge!.fontSize ?? 22,
+                ),
               ),
             ),
           ],
@@ -615,24 +643,27 @@ class ProfileMenuSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'We\'re here to help. Reach out anytime.',
+              AppStrings.weAreHereToHelp,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
+                fontSize: context.sp(
+                  theme.textTheme.bodyMedium?.fontSize ?? 14,
+                ),
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: context.h(20)),
             _contactRow(
               ctx,
               Icons.email_outlined,
-              'Email',
+              AppStrings.email,
               supportEmail,
               supportEmail,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.h(12)),
             _contactRow(
               ctx,
               Icons.phone_outlined,
-              'Phone',
+              AppStrings.phone,
               supportPhone,
               supportPhone,
             ),
@@ -641,22 +672,31 @@ class ProfileMenuSection extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Close', style: TextStyle(color: colorScheme.primary)),
+            child: Text(
+              AppStrings.close,
+              style: TextStyle(
+                color: colorScheme.primary,
+                fontSize: context.sp(14),
+              ),
+            ),
           ),
           FilledButton.icon(
             onPressed: () {
               Clipboard.setData(const ClipboardData(text: supportEmail));
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('Email copied to clipboard'),
+                  content: Text(AppStrings.emailCopiedToClipboard),
                   backgroundColor: colorScheme.primary,
                   behavior: SnackBarBehavior.floating,
                 ),
               );
               Navigator.of(ctx).pop();
             },
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            label: const Text('Copy email'),
+            icon: Icon(Icons.copy_rounded, size: context.sp(18)),
+            label: Text(
+              AppStrings.copyEmail,
+              style: TextStyle(fontSize: context.sp(14)),
+            ),
           ),
         ],
       ),
@@ -677,19 +717,19 @@ class ProfileMenuSection extends StatelessWidget {
         Clipboard.setData(ClipboardData(text: copyValue));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('$label copied to clipboard'),
+            content: Text('$label ${AppStrings.copiedToClipboard}'),
             backgroundColor: colorScheme.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
       },
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.borderRadius(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: context.paddingSym(vertical: 8),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: colorScheme.primary),
-            const SizedBox(width: 12),
+            Icon(icon, size: context.sp(20), color: colorScheme.primary),
+            SizedBox(width: context.w(12)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -698,6 +738,9 @@ class ProfileMenuSection extends StatelessWidget {
                     label,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
+                      fontSize: context.sp(
+                        theme.textTheme.labelSmall?.fontSize ?? 12,
+                      ),
                     ),
                   ),
                   Text(
@@ -705,6 +748,9 @@ class ProfileMenuSection extends StatelessWidget {
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w500,
                       color: colorScheme.onSurface,
+                      fontSize: context.sp(
+                        theme.textTheme.bodyMedium?.fontSize ?? 14,
+                      ),
                     ),
                   ),
                 ],
@@ -712,7 +758,7 @@ class ProfileMenuSection extends StatelessWidget {
             ),
             Icon(
               Icons.copy_rounded,
-              size: 18,
+              size: context.sp(18),
               color: colorScheme.onSurfaceVariant,
             ),
           ],
@@ -727,23 +773,21 @@ class ProfileMenuSection extends StatelessWidget {
   ) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
         return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: context.borderRadius(20)),
           child: Container(
-            padding: const EdgeInsets.all(24),
+            padding: context.paddingAll(24),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: context.borderRadius(20),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 60,
-                  height: 60,
+                  width: context.w(60),
+                  height: context.h(60),
                   decoration: BoxDecoration(
                     color: AppColors.error.withOpacity(0.1),
                     shape: BoxShape.circle,
@@ -751,62 +795,62 @@ class ProfileMenuSection extends StatelessWidget {
                   child: Icon(
                     Icons.logout_rounded,
                     color: AppColors.error,
-                    size: 30,
+                    size: context.sp(30),
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Sign Out',
+                SizedBox(height: context.h(16)),
+                Text(
+                  AppStrings.signOut,
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: context.sp(20),
                     fontWeight: FontWeight.bold,
                     color: AppColors.error,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.h(8)),
                 Text(
-                  'Are you sure you want to sign out?',
+                  AppStrings.areYouSureSignOut,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.sp(14),
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: () => Navigator.of(dialogContext).pop(),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Theme.of(
                             context,
                           ).colorScheme.onSurfaceVariant,
                           side: BorderSide(color: AppColors.lightGrey),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: context.borderRadius(12),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: context.paddingSym(vertical: 12),
                         ),
-                        child: const Text('Cancel'),
+                        child: Text(AppStrings.cancel),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: context.w(12)),
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () async {
-                          Navigator.of(context).pop();
+                          Navigator.of(dialogContext).pop();
                           await _performLogout(context, provider);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Theme.of(context).colorScheme.error,
                           foregroundColor: AppColors.white,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: context.borderRadius(12),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding: context.paddingSym(vertical: 12),
                         ),
-                        child: const Text('Sign Out'),
+                        child: Text(AppStrings.signOut),
                       ),
                     ),
                   ],
@@ -844,17 +888,17 @@ class ProfileMenuSection extends StatelessWidget {
       } else if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(provider.errorMessage ?? 'Logout failed'),
+            content: Text(provider.errorMessage ?? AppStrings.logoutFailed),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
       }
     } catch (e) {
       if (context.mounted) {
-        Navigator.of(context).pop(); // Close loading
+        Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Logout failed: $e'),
+            content: Text('${AppStrings.logoutFailed}: $e'),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -870,9 +914,12 @@ class ProfileMenuSection extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Select Language'),
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: context.borderRadius(20)),
+        title: Text(
+          AppStrings.selectLanguage,
+          style: TextStyle(fontSize: context.sp(18)),
+        ),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView.builder(
@@ -880,16 +927,28 @@ class ProfileMenuSection extends StatelessWidget {
             itemCount: languages.length,
             itemBuilder: (context, index) {
               return ListTile(
-                title: Text(languages[index]),
+                title: Text(
+                  languages[index],
+                  style: TextStyle(fontSize: context.sp(15)),
+                ),
                 trailing: provider.language == languages[index]
-                    ? const Icon(Icons.check, color: AppColors.primary)
+                    ? Icon(
+                        Icons.check,
+                        color: AppColors.primary,
+                        size: context.sp(22),
+                      )
                     : null,
                 onTap: () {
                   provider.setLanguage(languages[index]);
-                  Navigator.pop(context);
+                  Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Language changed to ${languages[index]}'),
+                      content: Text(
+                        AppStrings.languageChangedTo.replaceAll(
+                          '%s',
+                          languages[index],
+                        ),
+                      ),
                       backgroundColor: AppColors.success,
                     ),
                   );
@@ -978,17 +1037,16 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
             children: [
               // Drag handle
               Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.symmetric(vertical: 12),
+                width: context.w(40),
+                height: context.h(4),
+                margin: context.paddingSym(vertical: 12),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: context.borderRadius(2),
                 ),
               ),
-              // Header
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: context.paddingAll(20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -997,13 +1055,15 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                         Icon(
                           _isEditing ? Icons.edit : Icons.person,
                           color: AppColors.primary,
-                          size: 28,
+                          size: context.sp(28),
                         ),
-                        const SizedBox(width: 12),
+                        SizedBox(width: context.w(12)),
                         Text(
-                          _isEditing ? 'Edit Profile' : 'My Profile',
+                          _isEditing
+                              ? AppStrings.editProfile
+                              : AppStrings.myProfile,
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: context.sp(20),
                             fontWeight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
@@ -1032,19 +1092,25 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               Expanded(
                 child: SingleChildScrollView(
                   controller: scrollController,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: context.paddingSym(horizontal: 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildProfileImage(),
-                      const SizedBox(height: 24),
+                      SizedBox(height: context.h(24)),
                       _buildSection(
-                        'Personal Information',
+                        AppStrings.personalInformation,
                         Icons.person_outline,
                         [
-                          _buildField('Full Name', _nameController),
                           _buildField(
-                            'Email',
+                            AppStrings.fullName.trimRight().replaceAll(
+                              ' *',
+                              '',
+                            ),
+                            _nameController,
+                          ),
+                          _buildField(
+                            AppStrings.email,
                             _emailController,
                             keyboardType: TextInputType.emailAddress,
                           ),
@@ -1052,24 +1118,35 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                         ],
                       ),
                       _buildSection(
-                        'Business Information',
+                        AppStrings.businessInformationOptional.replaceAll(
+                          ' (Optional)',
+                          '',
+                        ),
                         Icons.business_outlined,
                         [
-                          _buildField('Business Name', _businessNameController),
                           _buildField(
-                            'Address',
+                            AppStrings.businessNameOptional.replaceAll(
+                              ' (Optional)',
+                              '',
+                            ),
+                            _businessNameController,
+                          ),
+                          _buildField(
+                            AppStrings.address.trimRight().replaceAll(' *', ''),
                             _addressController,
                             maxLines: 2,
                           ),
                           _buildField(
-                            'Description',
+                            AppStrings.shortDescriptionOptional.replaceAll(
+                              ' (Optional)',
+                              '',
+                            ),
                             _descriptionController,
                             maxLines: 3,
                           ),
                         ],
                       ),
-
-                      const SizedBox(height: 40),
+                      SizedBox(height: context.h(40)),
                     ],
                   ),
                 ),
@@ -1091,8 +1168,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         child: Stack(
           children: [
             Container(
-              width: 100,
-              height: 100,
+              width: context.w(100),
+              height: context.h(100),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
@@ -1123,16 +1200,16 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                 bottom: 0,
                 right: 0,
                 child: Container(
-                  width: 36,
-                  height: 36,
+                  width: context.w(36),
+                  height: context.h(36),
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.lightGrey),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.camera_alt,
-                    size: 18,
+                    size: context.sp(18),
                     color: AppColors.primary,
                   ),
                 ),
@@ -1145,7 +1222,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
 
   Widget _buildImagePlaceholder() {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.primaryLight,
         shape: BoxShape.circle,
       ),
@@ -1154,8 +1231,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           widget.provider.fullName.isNotEmpty
               ? widget.provider.fullName.substring(0, 1).toUpperCase()
               : 'U',
-          style: const TextStyle(
-            fontSize: 36,
+          style: TextStyle(
+            fontSize: context.sp(36),
             fontWeight: FontWeight.bold,
             color: AppColors.primary,
           ),
@@ -1166,12 +1243,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
 
   Widget _buildSection(String title, IconData icon, List<Widget> children) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
+      margin: EdgeInsets.only(bottom: context.h(20)),
       decoration: BoxDecoration(
         color: Theme.of(
           context,
         ).colorScheme.surfaceContainerHighest.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.borderRadius(16),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
         ),
@@ -1180,19 +1257,19 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: context.paddingAll(16),
             child: Row(
               children: [
                 Icon(
                   icon,
                   color: Theme.of(context).colorScheme.primary,
-                  size: 20,
+                  size: context.sp(20),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.w(8)),
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.sp(16),
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
@@ -1208,19 +1285,19 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
 
   Widget _buildPhoneField() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: context.paddingSym(horizontal: 16, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Phone',
+            AppStrings.phone,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.sp(14),
               fontWeight: FontWeight.w500,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: context.h(4)),
           _isEditing
               ? TextFormField(
                   controller: _phoneController,
@@ -1242,7 +1319,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                       textStyle: const TextStyle(fontSize: 14),
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.borderRadius(8),
                       borderSide: BorderSide(
                         color: Theme.of(
                           context,
@@ -1250,7 +1327,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.borderRadius(8),
                       borderSide: BorderSide(
                         color: Theme.of(
                           context,
@@ -1258,12 +1335,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.borderRadius(8),
                       borderSide: BorderSide(
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
+                    contentPadding: context.paddingSym(
                       horizontal: 12,
                       vertical: 12,
                     ),
@@ -1271,15 +1348,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                 )
               : Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
+                  padding: context.paddingSym(horizontal: 12, vertical: 12),
                   decoration: BoxDecoration(
                     color: Theme.of(
                       context,
                     ).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: context.borderRadius(8),
                     border: Border.all(
                       color: Theme.of(
                         context,
@@ -1288,10 +1362,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                   ),
                   child: Text(
                     _phoneController.text.isEmpty
-                        ? 'Not provided'
+                        ? AppStrings.notProvided
                         : '$_countryCode ${_phoneController.text}',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: context.sp(16),
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -1308,19 +1382,19 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     int maxLines = 1,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: context.paddingSym(horizontal: 16, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.sp(14),
               fontWeight: FontWeight.w500,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: context.h(4)),
           _isEditing
               ? TextFormField(
                   controller: controller,
@@ -1328,7 +1402,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                   maxLines: maxLines,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.borderRadius(8),
                       borderSide: BorderSide(
                         color: Theme.of(
                           context,
@@ -1336,7 +1410,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.borderRadius(8),
                       borderSide: BorderSide(
                         color: Theme.of(
                           context,
@@ -1344,12 +1418,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.borderRadius(8),
                       borderSide: BorderSide(
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
+                    contentPadding: context.paddingSym(
                       horizontal: 12,
                       vertical: 12,
                     ),
@@ -1357,15 +1431,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                 )
               : Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
+                  padding: context.paddingSym(horizontal: 12, vertical: 12),
                   decoration: BoxDecoration(
                     color: Theme.of(
                       context,
                     ).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: context.borderRadius(8),
                     border: Border.all(
                       color: Theme.of(
                         context,
@@ -1375,9 +1446,9 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                   child: Text(
                     controller.text.isNotEmpty
                         ? controller.text
-                        : 'Not provided',
+                        : AppStrings.notProvided,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: context.sp(16),
                       color: controller.text.isNotEmpty
                           ? Theme.of(context).colorScheme.onSurface
                           : Theme.of(
@@ -1442,8 +1513,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           await widget.provider.refreshProfile();
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Profile updated successfully'),
+            SnackBar(
+              content: Text(AppStrings.profileUpdatedSuccessfully),
               backgroundColor: AppColors.success,
             ),
           );
@@ -1451,7 +1522,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                widget.provider.errorMessage ?? 'Failed to update profile',
+                widget.provider.errorMessage ??
+                    AppStrings.failedToUpdateProfile,
               ),
               backgroundColor: AppColors.error,
             ),
@@ -1462,7 +1534,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text('${AppStrings.error}: $e'),
             backgroundColor: AppColors.error,
           ),
         );

@@ -2,6 +2,9 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_images.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
@@ -22,10 +25,10 @@ Widget buildCategoryChip(
   return GestureDetector(
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+      padding: context.paddingSym(horizontal: 18, vertical: 2),
       decoration: BoxDecoration(
         color: isSelected ? btnColor : Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.borderRadius(16),
         border: Border.all(
           color: isSelected ? btnColor : colorScheme.outline.withOpacity(0.5),
           width: 1,
@@ -34,7 +37,7 @@ Widget buildCategoryChip(
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 14,
+          fontSize: context.sp(14),
           color: isSelected ? AppColors.textLight : colorScheme.onSurface,
           fontWeight: FontWeight.w500,
         ),
@@ -65,7 +68,8 @@ Widget buildNewSection() {
             padding: const EdgeInsets.only(top: 3),
             child: ShaderMask(
               blendMode: BlendMode.srcIn,
-              shaderCallback: (bounds) => AppColors.primaryGradient.createShader(bounds),
+              shaderCallback: (bounds) =>
+                  AppColors.primaryGradient.createShader(bounds),
               child: CustomText(
                 'NEW',
                 color: Colors.white,
@@ -118,12 +122,10 @@ Widget _buildProductCategoryChip(
   return GestureDetector(
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: context.paddingSym(vertical: 6),
       decoration: BoxDecoration(
-        color: isSelected
-            ? btnColor
-            : colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        color: isSelected ? btnColor : colorScheme.surfaceContainerHighest,
+        borderRadius: context.borderRadius(8),
         border: Border.all(
           color: isSelected ? btnColor : colorScheme.outline.withOpacity(0.3),
           width: 1,
@@ -133,10 +135,8 @@ Widget _buildProductCategoryChip(
         text,
         textAlign: TextAlign.center,
         style: TextStyle(
-          color: isSelected
-              ? AppColors.textLight
-              : colorScheme.onSurface,
-          fontSize: 13,
+          color: isSelected ? AppColors.textLight : colorScheme.onSurface,
+          fontSize: context.sp(13),
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -145,56 +145,59 @@ Widget _buildProductCategoryChip(
 }
 
 Widget _buildImagesRow() {
-  return Row(
-    children: [
-      Expanded(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10), // circular shape
-          child: Container(
-            height: 70,
-            color: Colors.grey[300],
-            child: Image.asset('assets/images/sofa.jpg', fit: BoxFit.cover),
+  return Builder(
+    builder: (context) {
+      return Row(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: context.borderRadius(10),
+              child: Container(
+                height: context.h(70),
+                color: Colors.grey[300],
+                child: Image.asset(AppImages.sofa, fit: BoxFit.cover),
+              ),
+            ),
           ),
-        ),
-      ),
-      const SizedBox(width: 6),
-      Expanded(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            height: 70,
-            color: Colors.grey[300],
-            child: Image.asset('assets/images/table2.jpg', fit: BoxFit.cover),
+          SizedBox(width: context.w(6)),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: context.borderRadius(10),
+              child: Container(
+                height: context.h(70),
+                color: Colors.grey[300],
+                child: Image.asset(AppImages.table2, fit: BoxFit.cover),
+              ),
+            ),
           ),
-        ),
-      ),
-      const SizedBox(width: 6),
-      Expanded(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            height: 70,
-            color: Colors.grey[300],
-            child: Image.asset('assets/images/sofa.jpg', fit: BoxFit.cover),
+          SizedBox(width: context.w(6)),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: context.borderRadius(10),
+              child: Container(
+                height: context.h(70),
+                color: Colors.grey[300],
+                child: Image.asset(AppImages.sofa, fit: BoxFit.cover),
+              ),
+            ),
           ),
-        ),
-      ),
-      const SizedBox(width: 6),
-      Expanded(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            height: 70,
-            color: Colors.grey[300],
-            child: Image.asset('assets/images/table2.jpg', fit: BoxFit.cover),
+          SizedBox(width: context.w(6)),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: context.borderRadius(10),
+              child: Container(
+                height: context.h(70),
+                color: Colors.grey[300],
+                child: Image.asset(AppImages.table2, fit: BoxFit.cover),
+              ),
+            ),
           ),
-        ),
-      ),
-    ],
+        ],
+      );
+    },
   );
 }
 
-// ! Products Actual Data
 Widget buildProductCard(BuyerProductModel product, BuildContext context) {
   final bool hasDiscount = product.hasDiscount;
   final double discount = product.hasDiscount
@@ -205,7 +208,7 @@ Widget buildProductCard(BuyerProductModel product, BuildContext context) {
   return Container(
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.borderRadius(16),
       boxShadow: [
         BoxShadow(
           color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
@@ -226,16 +229,16 @@ Widget buildProductCard(BuyerProductModel product, BuildContext context) {
               Container(
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(context.r(16)),
+                    topRight: Radius.circular(context.r(16)),
                   ),
                 ),
                 child: product.featuredImage != null
                     ? ClipRRect(
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(16),
-                          topRight: Radius.circular(16),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(context.r(16)),
+                          topRight: Radius.circular(context.r(16)),
                         ),
                         child: Image.network(
                           product.featuredImage!,
@@ -439,9 +442,10 @@ Widget buildProductCard(BuyerProductModel product, BuildContext context) {
                 SizedBox(
                   width: double.infinity,
                   child: CustomButton(
-                    backgroundColor: AppColors.buttonColor,
-                    height: 32,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    borderColor: AppColors.yellowButton,
+                    backgroundColor: AppColors.yellowButton,
+                    height: context.h(32),
+                    padding: context.paddingSym(horizontal: 12),
                     onPressed: () {
                       log('🔍 Debug: Order ID: ${product.toJson()}');
                       Navigator.of(context).push(
@@ -451,9 +455,10 @@ Widget buildProductCard(BuyerProductModel product, BuildContext context) {
                       );
                     },
                     child: Text(
-                      'Order Now',
+                      AppStrings.orderNow,
                       style: TextStyle(
-                        color: AppColors.textLight,
+                        fontSize: context.sp(14),
+                        color: AppColors.black,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

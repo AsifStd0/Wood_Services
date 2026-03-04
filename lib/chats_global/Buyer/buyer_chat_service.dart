@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:wood_service/app/config.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_model.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 
 class BuyerChatService {
   final Dio _dio = locator<Dio>();

@@ -2,12 +2,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:http/http.dart' as http;
 // import 'package:cached_network_image/cached_network_image.dart';
 
 // lib/views/Buyer/widgets/reviews_preview_section.dart
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 
 class ReviewsPreviewSection extends StatefulWidget {
   final String productId;
@@ -124,7 +126,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Customer Reviews',
+                    AppStrings.customerReviews,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -187,10 +189,10 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
             builder: (context) {
               final colorScheme = Theme.of(context).colorScheme;
               return Container(
-                padding: const EdgeInsets.all(20),
+                padding: context.paddingAll(20),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.borderRadius(12),
                 ),
                 child: Column(
                   children: [
@@ -201,7 +203,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Unable to load reviews',
+                      AppStrings.unableToLoadReviews,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -211,7 +213,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                     const SizedBox(height: 8),
                     ElevatedButton(
                       onPressed: _loadReviews,
-                      child: const Text('Try Again'),
+                      child: Text(AppStrings.retry),
                     ),
                   ],
                 ),
@@ -223,10 +225,10 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
             builder: (context) {
               final colorScheme = Theme.of(context).colorScheme;
               return Container(
-                padding: const EdgeInsets.all(24),
+                padding: context.paddingAll(24),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.borderRadius(12),
                 ),
                 child: Column(
                   children: [
@@ -237,7 +239,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'No reviews yet',
+                      AppStrings.noReviews,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -246,7 +248,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Be the first to review this product',
+                      AppStrings.beFirstToReview,
                       style: TextStyle(
                         fontSize: 14,
                         color: colorScheme.onSurfaceVariant,

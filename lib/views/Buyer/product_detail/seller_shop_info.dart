@@ -2,6 +2,8 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
 
@@ -17,8 +19,8 @@ class ShopPreviewCard extends StatelessWidget {
     final sellerInfo = product.sellerInfo;
 
     // Use the correct field names
-    final shopName = sellerInfo?['businessName'] ?? 'Unknown Shop';
-    final sellerName = sellerInfo?['name'] ?? 'Unknown Seller';
+    final shopName = sellerInfo?['businessName'] ?? AppStrings.unknownShop;
+    final sellerName = sellerInfo?['name'] ?? AppStrings.unknownSeller;
     final shopLogo = sellerInfo?['profileImage'];
     final totalProducts = sellerInfo?['totalProducts'] ?? 0;
     final verificationStatus = sellerInfo?['verificationStatus'] ?? 'pending';
@@ -33,11 +35,11 @@ class ShopPreviewCard extends StatelessWidget {
           final theme = Theme.of(context);
           final colorScheme = theme.colorScheme;
           return Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            padding: const EdgeInsets.all(12),
+            margin: context.paddingSym(vertical: 8),
+            padding: context.paddingAll(12),
             decoration: BoxDecoration(
               color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.borderRadius(12),
               border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
               boxShadow: [
                 BoxShadow(
@@ -55,8 +57,8 @@ class ShopPreviewCard extends StatelessWidget {
                     Stack(
                       children: [
                         Container(
-                          width: 40,
-                          height: 40,
+                          width: context.w(40),
+                          height: context.h(40),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.grey.shade300),
@@ -66,8 +68,8 @@ class ShopPreviewCard extends StatelessWidget {
                                   child: Image.network(
                                     shopLogo,
                                     fit: BoxFit.cover,
-                                    width: 40,
-                                    height: 40,
+                                    width: context.w(40),
+                                    height: context.h(40),
                                     errorBuilder: (context, error, stackTrace) {
                                       // Show person icon when image fails to load
                                       return Container(
@@ -115,7 +117,7 @@ class ShopPreviewCard extends StatelessWidget {
                         bottom: 0,
                         right: 0,
                         child: Container(
-                          padding: const EdgeInsets.all(2),
+                          padding: context.paddingAll(2),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             shape: BoxShape.circle,
@@ -140,8 +142,8 @@ class ShopPreviewCard extends StatelessWidget {
                     children: [
                       Text(
                         shopName,
-                        style: const TextStyle(
-                          fontSize: 15,
+                        style: TextStyle(
+                          fontSize: context.sp(15),
                           fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
@@ -154,7 +156,7 @@ class ShopPreviewCard extends StatelessWidget {
                       Text(
                         sellerName,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: context.sp(12),
                           color: Colors.grey.shade600,
                         ),
                         maxLines: 1,
@@ -173,7 +175,7 @@ class ShopPreviewCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            '$totalProducts products',
+                            AppStrings.productsCount.replaceFirst('%s', '$totalProducts'),
                             style: TextStyle(
                               fontSize: 11,
                               color: Colors.grey.shade600,
@@ -216,7 +218,7 @@ class ShopPreviewCard extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Verified',
+                                  AppStrings.verified,
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Colors.green.shade700,
@@ -346,7 +348,7 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
     if (serviceId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Service ID not found'),
+          content: Text(AppStrings.serviceIdNotFound),
           backgroundColor: Colors.red,
         ),
       );

@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_provider.dart';
-import 'package:wood_service/views/Buyer/Cart/cart_widget.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/cart_widget.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
 
 class BuyerCartScreen extends StatefulWidget {
@@ -89,11 +91,11 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
           builder: (context) {
             final theme = Theme.of(context);
             return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              margin: context.paddingSym(horizontal: 10, vertical: 3),
+              padding: context.paddingSym(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: context.borderRadius(20),
                 boxShadow: [
                   BoxShadow(
                     color: theme.shadowColor.withOpacity(0.15),
@@ -108,24 +110,24 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
                   Row(
                     children: [
                       Text(
-                        'Total :  ',
+                        '${AppStrings.total} :  ',
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: 18,
+                          fontSize: context.sp(18),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         '\$${cartViewModel.total.toStringAsFixed(2)}',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: context.sp(18),
                           fontWeight: FontWeight.w800,
                           color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: context.w(10)),
                       SizedBox(
-                        width: 160,
+                        width: context.w(160),
                         child: ElevatedButton(
                           onPressed: cartViewModel.cartItems.isEmpty
                               ? null
@@ -135,15 +137,16 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
                                 ? Theme.of(context).colorScheme.onSurface
                                 : AppColors.brightOrange,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: context.borderRadius(10),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            padding: context.paddingSym(vertical: 6),
                           ),
                           child: Text(
                             cartViewModel.cartItems.isEmpty
-                                ? 'Cart Empty'
-                                : 'Proceed to Checkout',
+                                ? AppStrings.cartEmpty
+                                : AppStrings.proceedToCheckout,
                             style: TextStyle(
+                              fontSize: context.sp(14),
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
@@ -164,7 +167,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'My Cart',
+        title: AppStrings.myCart,
         showBackButton: false,
         backgroundColor: Theme.of(context).colorScheme.surface,
       ),
@@ -207,7 +210,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
             onRefresh: () => cartViewModel.refreshCart(),
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: context.paddingOnly(bottom: 16),
               itemCount: cartViewModel.cartItems.length,
               itemBuilder: (context, index) => buildCartItemCard(
                 context,

@@ -1,8 +1,7 @@
-// In your message_bubble.dart file, update to handle attachments
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_model.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
 
 class MessageBubble extends StatelessWidget {
   final BuyerChatModel message;
@@ -23,15 +22,15 @@ class MessageBubble extends StatelessWidget {
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.all(12),
+          margin: context.paddingSym(vertical: 4),
+          padding: context.paddingAll(12),
           decoration: BoxDecoration(
             color: isSentByMe
                 ? Theme.of(context).colorScheme.primary.withOpacity(0.1)
                 : Theme.of(
                     context,
                   ).colorScheme.onSurfaceVariant.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: context.borderRadius(16),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,26 +40,22 @@ class MessageBubble extends StatelessWidget {
                 ...message.attachments.map((attachment) {
                   return _buildAttachmentWidget(attachment, context);
                 }),
-                const SizedBox(height: 8),
+                SizedBox(height: context.h(8)),
               ],
-
-              // Display message text
               if (message.message.isNotEmpty)
                 Text(
                   message.message,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 14,
+                    fontSize: context.sp(14),
                   ),
                 ),
-
-              // Timestamp
-              const SizedBox(height: 4),
+              SizedBox(height: context.h(4)),
               Text(
                 _formatTime(message.createdAt),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontSize: 10,
+                  fontSize: context.sp(10),
                 ),
               ),
             ],
@@ -84,9 +79,9 @@ class MessageBubble extends StatelessWidget {
           _showFullScreenImage(attachment.url, context);
         },
         child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
+          margin: context.marginOnly(bottom: 8),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.borderRadius(8),
             child: CachedNetworkImage(
               imageUrl: attachment.url,
               width: double.infinity,
@@ -118,7 +113,7 @@ class MessageBubble extends StatelessWidget {
     } else {
       // Generic file attachment
       return Container(
-        padding: const EdgeInsets.all(12),
+        padding: context.paddingAll(12),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(8),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Model/buyer_order_model.dart';
 import 'package:wood_service/views/Buyer/order_screen/buyer_order_provider.dart';
 import 'package:wood_service/views/Buyer/order_screen/order_status/comman_widget.dart';
@@ -17,8 +19,8 @@ class PendingOrdersTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (orders.isEmpty) {
-      return const OrderEmptyState(
-        message: 'No pending orders',
+      return OrderEmptyState(
+        message: AppStrings.noPendingOrders,
         icon: Icons.pending_outlined,
       );
     }
@@ -29,7 +31,7 @@ class PendingOrdersTab extends StatelessWidget {
         await provider.loadOrderSummary();
       },
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: EdgeInsets.fromLTRB(context.w(16), context.h(16), context.w(16), context.h(24)),
         itemCount: orders.length,
         itemBuilder: (context, index) {
           return _buildOrderCard(context, orders[index]);
@@ -49,7 +51,7 @@ class PendingOrdersTab extends StatelessWidget {
         IconButton(
           onPressed: () => provider.startChat(context, order),
           icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
-          tooltip: 'Chat with seller',
+          tooltip: AppStrings.chatWithSeller,
           style: IconButton.styleFrom(
             backgroundColor: colorScheme.primaryContainer.withOpacity(0.5),
             foregroundColor: colorScheme.primary,
@@ -60,7 +62,7 @@ class PendingOrdersTab extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => _cancelOrder(context, order),
             icon: const Icon(Icons.cancel_outlined, size: 18),
-            label: const Text('Cancel'),
+            label: Text(AppStrings.cancel),
             style: OutlinedButton.styleFrom(
               foregroundColor: colorScheme.error,
               side: BorderSide(color: colorScheme.error.withOpacity(0.6)),
@@ -70,7 +72,7 @@ class PendingOrdersTab extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: () => _viewDetails(context, order),
           icon: const Icon(Icons.info_outline_rounded, size: 18),
-          label: const Text('Details'),
+            label: Text(AppStrings.details),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           ),

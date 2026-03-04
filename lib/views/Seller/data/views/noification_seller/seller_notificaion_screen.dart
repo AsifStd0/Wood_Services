@@ -1,7 +1,8 @@
-// views/notifications_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/app/locator.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/models/seller_notificaion_model.dart';
 import 'package:wood_service/views/Seller/data/services/notification_service.dart';
@@ -25,7 +26,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
           NotificationsViewModel(service: locator<NotificationService>()),
       child: Scaffold(
         appBar: CustomAppBar(
-          title: 'Notifications',
+          title: AppStrings.notifications,
           showBackButton: true,
           actions: [
             Builder(
@@ -90,28 +91,29 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+        padding: context.paddingSym(horizontal: 32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.error_outline_rounded,
-              size: 56,
+              size: context.sp(56),
               color: colorScheme.error,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
             Text(
-              viewModel.errorMessage ?? 'Failed to load notifications',
+              viewModel.errorMessage ?? AppStrings.failedToLoadNotifications,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: colorScheme.error,
+                fontSize: context.sp(theme.textTheme.bodyLarge?.fontSize ?? 16),
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: context.h(20)),
             FilledButton.icon(
               onPressed: () => viewModel.loadNotifications(),
-              icon: const Icon(Icons.refresh_rounded, size: 20),
-              label: const Text('Retry'),
+              icon: Icon(Icons.refresh_rounded, size: context.sp(20)),
+              label: Text(AppStrings.retry),
             ),
           ],
         ),
@@ -124,16 +126,21 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
     final colorScheme = theme.colorScheme;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-      padding: const EdgeInsets.all(6),
+      margin: EdgeInsets.fromLTRB(
+        context.w(20),
+        context.h(24),
+        context.w(20),
+        context.h(16),
+      ),
+      padding: context.paddingAll(6),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest.withOpacity(0.6),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.borderRadius(20),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.08),
             blurRadius: 12,
-            offset: const Offset(0, 4),
+            offset: Offset(0, context.h(4)),
           ),
         ],
         border: Border.all(
@@ -143,10 +150,26 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
       ),
       child: Row(
         children: [
-          _buildFilterTab('All', NotificationType.all, viewModel),
-          _buildFilterTab('Unread', NotificationType.unread, viewModel),
-          _buildFilterTab('Visits', NotificationType.visits, viewModel),
-          _buildFilterTab('Orders', NotificationType.contracts, viewModel),
+          _buildFilterTab(
+            AppStrings.filterAll,
+            NotificationType.all,
+            viewModel,
+          ),
+          _buildFilterTab(
+            AppStrings.filterUnread,
+            NotificationType.unread,
+            viewModel,
+          ),
+          _buildFilterTab(
+            AppStrings.filterVisits,
+            NotificationType.visits,
+            viewModel,
+          ),
+          _buildFilterTab(
+            AppStrings.filterOrders,
+            NotificationType.contracts,
+            viewModel,
+          ),
         ],
       ),
     );
@@ -165,12 +188,12 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: context.paddingSym(vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primaryGradient.colors.first
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: context.borderRadius(14),
         ),
         child: GestureDetector(
           onTap: () => viewModel.setFilter(type),
@@ -182,6 +205,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
                   ? AppColors.white
                   : colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
+              fontSize: context.sp(theme.textTheme.labelLarge?.fontSize ?? 14),
             ),
           ),
         ),
@@ -197,8 +221,8 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(
-            width: 48,
-            height: 48,
+            width: context.w(48),
+            height: context.h(48),
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
               valueColor: AlwaysStoppedAnimation<Color>(
@@ -206,19 +230,21 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: context.h(20)),
           Text(
-            'Loading Notifications',
+            AppStrings.loadingNotifications,
             style: theme.textTheme.titleMedium?.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
+              fontSize: context.sp(theme.textTheme.titleMedium?.fontSize ?? 16),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           Text(
-            'Please wait while we fetch your notifications',
+            AppStrings.pleaseWaitFetchNotifications,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: AppColors.textSecondary,
+              fontSize: context.sp(theme.textTheme.bodyMedium?.fontSize ?? 14),
             ),
           ),
         ],
@@ -229,60 +255,67 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
   Widget _buildEmptyState(NotificationsViewModel viewModel) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final filterName = _getFilterName(viewModel.selectedFilter);
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(40.0),
+        padding: context.paddingAll(40),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 120,
-              height: 120,
+              width: context.w(120),
+              height: context.h(120),
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.notifications_off_rounded,
-                size: 56,
+                size: context.sp(56),
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: context.h(24)),
             Text(
               viewModel.selectedFilter == NotificationType.all
-                  ? 'No Notifications'
-                  : 'No ${_getFilterName(viewModel.selectedFilter)} Notifications',
+                  ? AppStrings.noNotificationsTitle
+                  : AppStrings.noXNotifications.replaceAll('%s', filterName),
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: colorScheme.onSurface,
+                fontSize: context.sp(
+                  theme.textTheme.titleLarge?.fontSize ?? 22,
+                ),
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.h(12)),
             Text(
               viewModel.selectedFilter == NotificationType.all
-                  ? 'When you receive notifications, they will appear here'
-                  : 'No ${_getFilterName(viewModel.selectedFilter).toLowerCase()} notifications found',
+                  ? AppStrings.whenYouReceiveNotifications
+                  : AppStrings.noXNotificationsFound.replaceAll(
+                      '%s',
+                      filterName.toLowerCase(),
+                    ),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: AppColors.textSecondary,
                 height: 1.4,
+                fontSize: context.sp(
+                  theme.textTheme.bodyMedium?.fontSize ?? 14,
+                ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: context.h(24)),
             FilledButton.icon(
               onPressed: () => viewModel.loadNotifications(),
-              icon: const Icon(Icons.refresh_rounded, size: 20),
-              label: const Text('Refresh'),
+              icon: Icon(Icons.refresh_rounded, size: context.sp(20)),
+              label: Text(AppStrings.refresh),
               style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
+                padding: context.paddingSym(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.borderRadius(12),
                 ),
               ),
             ),
@@ -295,13 +328,13 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
   String _getFilterName(NotificationType type) {
     switch (type) {
       case NotificationType.all:
-        return 'All';
+        return AppStrings.filterAll;
       case NotificationType.unread:
-        return 'Unread';
+        return AppStrings.filterUnread;
       case NotificationType.visits:
-        return 'Visits';
+        return AppStrings.filterVisits;
       case NotificationType.contracts:
-        return 'Orders';
+        return AppStrings.filterOrders;
     }
   }
 
@@ -310,7 +343,12 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
     NotificationsViewModel viewModel,
   ) {
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: EdgeInsets.fromLTRB(
+        context.w(20),
+        0,
+        context.w(20),
+        context.h(20),
+      ),
       itemCount: notifications.length,
       itemBuilder: (context, index) {
         return _NotificationCard(
@@ -360,10 +398,10 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
     }
 
     return Container(
-      width: 44,
-      height: 44,
+      width: context.w(44),
+      height: context.h(44),
       decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
-      child: Icon(icon, color: iconColor, size: 20),
+      child: Icon(icon, color: iconColor, size: context.sp(20)),
     );
   }
 
@@ -389,7 +427,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: context.borderRadius(24)),
         backgroundColor: colorScheme.surface,
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -398,46 +436,53 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
             Row(
               children: [
                 _buildNotificationIcon(notification),
-                const SizedBox(width: 12),
+                SizedBox(width: context.w(12)),
                 Expanded(
                   child: Text(
                     notification.title,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: colorScheme.onSurface,
+                      fontSize: context.sp(
+                        theme.textTheme.titleMedium?.fontSize ?? 16,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
             Text(
               notification.description,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 height: 1.4,
+                fontSize: context.sp(
+                  theme.textTheme.bodyMedium?.fontSize ?? 14,
+                ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
             Text(
-              'Received ${notification.timeAgo}',
+              AppStrings.received.replaceAll('%s', notification.timeAgo),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
+                fontSize: context.sp(theme.textTheme.bodySmall?.fontSize ?? 12),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: context.h(24)),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => Navigator.pop(ctx),
                 style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: context.paddingSym(vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: context.borderRadius(12),
                   ),
                 ),
-                child: const Text('Close'),
+                child: Text(AppStrings.close),
               ),
             ),
           ],
@@ -456,13 +501,13 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            success ? 'Notification deleted' : 'Failed to delete notification',
+            success
+                ? AppStrings.notificationDeleted
+                : AppStrings.failedToDeleteNotification,
           ),
           backgroundColor: success ? colorScheme.tertiary : colorScheme.error,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: context.borderRadius(12)),
         ),
       );
     }
@@ -483,7 +528,7 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: context.paddingSym(vertical: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -491,11 +536,15 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
                 leading: Icon(
                   Icons.mark_email_read_rounded,
                   color: colorScheme.primary,
+                  size: context.sp(24),
                 ),
                 title: Text(
-                  'Mark all as read',
+                  AppStrings.markAllAsRead,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onSurface,
+                    fontSize: context.sp(
+                      theme.textTheme.bodyLarge?.fontSize ?? 16,
+                    ),
                   ),
                 ),
                 onTap: () async {
@@ -506,8 +555,8 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
                       SnackBar(
                         content: Text(
                           success
-                              ? 'All notifications marked as read'
-                              : 'Failed to mark as read',
+                              ? AppStrings.allNotificationsMarkedAsRead
+                              : AppStrings.failedToMarkAsRead,
                         ),
                         backgroundColor: success
                             ? colorScheme.tertiary
@@ -522,11 +571,15 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
                 leading: Icon(
                   Icons.delete_outline_rounded,
                   color: colorScheme.error,
+                  size: context.sp(24),
                 ),
                 title: Text(
-                  'Clear all notifications',
+                  AppStrings.clearAllNotifications,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onSurface,
+                    fontSize: context.sp(
+                      theme.textTheme.bodyLarge?.fontSize ?? 16,
+                    ),
                   ),
                 ),
                 onTap: () {
@@ -538,11 +591,15 @@ class _NotificationsScreenState extends State<SellerNotificaionScreen> {
                 leading: Icon(
                   Icons.refresh_rounded,
                   color: colorScheme.onSurfaceVariant,
+                  size: context.sp(24),
                 ),
                 title: Text(
-                  'Refresh',
+                  AppStrings.refresh,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onSurface,
+                    fontSize: context.sp(
+                      theme.textTheme.bodyLarge?.fontSize ?? 16,
+                    ),
                   ),
                 ),
                 onTap: () {
@@ -577,26 +634,30 @@ class _NotificationCard extends StatelessWidget {
       key: Key(notification.id),
       direction: DismissDirection.endToStart,
       background: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: EdgeInsets.only(bottom: context.h(12)),
         decoration: BoxDecoration(
           color: colorScheme.error.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: context.borderRadius(16),
         ),
         alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        child: Icon(Icons.delete_rounded, color: colorScheme.error),
+        padding: EdgeInsets.only(right: context.w(20)),
+        child: Icon(
+          Icons.delete_rounded,
+          color: colorScheme.error,
+          size: context.sp(24),
+        ),
       ),
       onDismissed: (direction) => onDismiss(),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: EdgeInsets.only(bottom: context.h(12)),
         decoration: BoxDecoration(
           color: colorScheme.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: context.borderRadius(16),
           boxShadow: [
             BoxShadow(
               color: colorScheme.shadow.withOpacity(0.06),
               blurRadius: 12,
-              offset: const Offset(0, 4),
+              offset: Offset(0, context.h(4)),
             ),
           ],
           border: Border.all(
@@ -607,14 +668,14 @@ class _NotificationCard extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: context.borderRadius(16),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: context.paddingAll(16),
               child: Row(
                 children: [
                   _buildNotificationIcon(context, notification),
-                  const SizedBox(width: 16),
+                  SizedBox(width: context.w(16)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -629,13 +690,16 @@ class _NotificationCard extends StatelessWidget {
                                   color: notification.isRead
                                       ? colorScheme.onSurfaceVariant
                                       : colorScheme.onSurface,
+                                  fontSize: context.sp(
+                                    theme.textTheme.titleSmall?.fontSize ?? 14,
+                                  ),
                                 ),
                               ),
                             ),
                             if (!notification.isRead)
                               Container(
-                                width: 8,
-                                height: 8,
+                                width: context.w(8),
+                                height: context.h(8),
                                 decoration: BoxDecoration(
                                   color: colorScheme.primary.withOpacity(0.6),
                                   shape: BoxShape.circle,
@@ -643,22 +707,28 @@ class _NotificationCard extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        SizedBox(height: context.h(6)),
                         Text(
                           notification.description,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             height: 1.3,
+                            fontSize: context.sp(
+                              theme.textTheme.bodySmall?.fontSize ?? 12,
+                            ),
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: context.h(8)),
                         Text(
                           notification.timeAgo,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w500,
+                            fontSize: context.sp(
+                              theme.textTheme.labelSmall?.fontSize ?? 11,
+                            ),
                           ),
                         ),
                       ],
@@ -677,49 +747,39 @@ class _NotificationCard extends StatelessWidget {
     BuildContext context,
     SellerNotificaionModel notification,
   ) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     Color iconColor;
-    Color backgroundColor;
     IconData icon;
 
     switch (notification.type) {
       case NotificationType.visits:
-        // white color in light mode and black color in dark mode
         iconColor = AppColors.extraLightGrey;
-        backgroundColor = colorScheme.primary.withOpacity(0.6);
         icon = Icons.assignment_turned_in_rounded;
         break;
       case NotificationType.contracts:
-        // white color in light mode and black color in dark mode
         iconColor = AppColors.extraLightGrey;
-        backgroundColor = colorScheme.primary.withOpacity(0.6);
         icon = Icons.control_camera_outlined;
         break;
       case NotificationType.unread:
         iconColor = AppColors.extraLightGrey;
-        backgroundColor = colorScheme.error.withOpacity(0.6);
         icon = Icons.mark_email_unread_rounded;
         break;
       default:
         iconColor = AppColors.extraLightGrey;
-        backgroundColor = colorScheme.primary.withOpacity(0.6);
         icon = Icons.notifications_rounded;
     }
 
     return Container(
-      width: 44,
-      height: 44,
+      width: context.w(44),
+      height: context.h(44),
       decoration: BoxDecoration(
         color: AppColors.primaryGradient.colors.first,
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, color: iconColor, size: 20),
+      child: Icon(icon, color: iconColor, size: context.sp(20)),
     );
   }
 }
 
-// Extension for string capitalization
 extension StringExtension on String {
   String capitalize() {
     return "${this[0].toUpperCase()}${substring(1).toLowerCase()}";

@@ -3,8 +3,8 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:wood_service/app/index.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_model.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/views/Seller/data/models/register_model.dart';
 
 // Global auth state - Now using unified system
 bool isUserLoggedIn = false;

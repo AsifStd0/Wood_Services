@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_model.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_provider.dart';
-import 'package:wood_service/chats/message_bubble.dart' show MessageBubble;
+import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
+import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
+import 'package:wood_service/chats_global/message_bubble.dart'
+    show MessageBubble;
+import 'package:wood_service/core/constants/app_strings.dart';
 
 class BuyerChatScreen extends StatefulWidget {
   final String sellerId;
@@ -58,7 +60,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       final buyerId = userInfo['userId'] as String?;
 
       if (buyerId == null) {
-        throw Exception('Buyer ID not found');
+        throw Exception(AppStrings.buyerIdNotFound);
       }
 
       print(
@@ -78,7 +80,10 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       print('Error initializing chat: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('${AppStrings.error}: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }

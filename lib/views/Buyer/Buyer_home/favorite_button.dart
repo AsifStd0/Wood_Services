@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Favorite_Screen/favorite_provider.dart';
 
 class FavoriteButton extends StatefulWidget {
@@ -48,8 +50,8 @@ class _FavoriteButtonState extends State<FavoriteButton> {
               ? null
               : () => _toggleFavorite(context, favoriteProvider, isFavorited),
           child: Container(
-            width: 22,
-            height: 22,
+            width: context.w(22),
+            height: context.h(22),
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
@@ -64,14 +66,14 @@ class _FavoriteButtonState extends State<FavoriteButton> {
             child: Center(
               child: isLoading
                   ? SizedBox(
-                      width: 16,
-                      height: 16,
+                      width: context.w(16),
+                      height: context.h(16),
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Icon(
                       isFavorited ? Icons.favorite : Icons.favorite_border,
                       color: isFavorited ? Colors.red : Colors.grey,
-                      size: 16,
+                      size: context.sp(16),
                     ),
             ),
           ),
@@ -100,18 +102,18 @@ class _FavoriteButtonState extends State<FavoriteButton> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            !currentStatus ? 'Added to favorites!' : 'Removed from favorites!',
+            !currentStatus ? AppStrings.addedToFavorites : AppStrings.removedFromFavorites,
           ),
           backgroundColor: Colors.green,
-          duration: Duration(seconds: 1),
+          duration: const Duration(seconds: 1),
         ),
       );
     } catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error: ${error.toString()}'),
+          content: Text('${AppStrings.error}: ${error.toString()}'),
           backgroundColor: Colors.red,
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
     } finally {

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:wood_service/app/config.dart';
 import 'package:wood_service/core/error/error_handler.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 
 /// Centralized HTTP Client using Dio
 /// All network requests should use this client
@@ -9,11 +9,10 @@ class DioClient {
   late final Dio _dio;
   final UnifiedLocalStorageServiceImpl _storage;
 
-  DioClient({
-    required UnifiedLocalStorageServiceImpl storage,
-    Dio? dio,
-  }) : _storage = storage {
-    _dio = dio ??
+  DioClient({required UnifiedLocalStorageServiceImpl storage, Dio? dio})
+    : _storage = storage {
+    _dio =
+        dio ??
         Dio(
           BaseOptions(
             baseUrl: Config.apiBaseUrl,
@@ -218,10 +217,7 @@ class DioClient {
         filePaths.map((path) => MultipartFile.fromFile(path)),
       );
 
-      final formData = FormData.fromMap({
-        ...?data,
-        fileKey: files,
-      });
+      final formData = FormData.fromMap({...?data, fileKey: files});
 
       return await _dio.post<T>(
         path,

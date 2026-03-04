@@ -1,8 +1,9 @@
 // widgets/uploaded_product_section.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/app/locator.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_model.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_provider.dart';
 
@@ -52,7 +53,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
           return Container(
             decoration: BoxDecoration(
               color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+              borderRadius: context.borderRadius(12),
               boxShadow: [
                 BoxShadow(
                   color: theme.shadowColor.withOpacity(0.06),
@@ -85,14 +86,14 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: EdgeInsets.all(ScreenUtils.space(16)),
+      padding: context.paddingAll(16),
       child: Row(
         children: [
-          Icon(Icons.inventory_2_rounded, color: colorScheme.primary, size: 24),
-          SizedBox(width: ScreenUtils.space(12)),
+          Icon(Icons.inventory_2_rounded, color: colorScheme.primary, size: context.r(24)),
+          SizedBox(width: context.w(12)),
           Expanded(
             child: Text(
-              'My Uploaded Products',
+              AppStrings.myUploadedProducts,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colorScheme.onSurface,
@@ -108,13 +109,13 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
-      padding: EdgeInsets.all(ScreenUtils.space(40)),
+      padding: context.paddingAll(40),
       child: Center(
         child: SizedBox(
-          width: 40,
-          height: 40,
+          width: context.w(40),
+          height: context.h(40),
           child: CircularProgressIndicator(
-            strokeWidth: 2,
+            strokeWidth: context.r(2),
             color: colorScheme.primary,
           ),
         ),
@@ -130,28 +131,28 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: EdgeInsets.all(ScreenUtils.space(40)),
+      padding: context.paddingAll(40),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.inventory_2_outlined,
-            size: 64,
+            size: context.r(64),
             color: colorScheme.onSurfaceVariant,
           ),
-          SizedBox(height: ScreenUtils.space(16)),
+          SizedBox(height: context.h(16)),
           Text(
-            'No products found',
+            AppStrings.noProductsFound,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w600,
               color: colorScheme.onSurface,
             ),
           ),
-          SizedBox(height: ScreenUtils.space(8)),
+          SizedBox(height: context.h(8)),
           Text(
             provider.statusFilter != null
-                ? 'Try changing the filter'
-                : 'Start by uploading your first product',
+                ? AppStrings.tryChangingFilter
+                : AppStrings.startByUploadingFirstProduct,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -168,7 +169,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
   ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final padding = ScreenUtils.space(8);
+    final padding = context.w(8);
 
     return Column(
       children: [
@@ -176,7 +177,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
           controller: _scrollController,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.all(padding),
+          padding: context.paddingAll(8),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             crossAxisSpacing: padding,
@@ -194,13 +195,13 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
         ),
         if (provider.isLoading && provider.products.isNotEmpty)
           Padding(
-            padding: EdgeInsets.all(ScreenUtils.space(16)),
+            padding: context.paddingAll(16),
             child: Center(
               child: SizedBox(
-                width: 32,
-                height: 32,
+                width: context.w(32),
+                height: context.h(32),
                 child: CircularProgressIndicator(
-                  strokeWidth: 2,
+                  strokeWidth: context.r(2),
                   color: colorScheme.primary,
                 ),
               ),
@@ -208,20 +209,22 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
           ),
         if (provider.hasMore && !provider.isLoading)
           Padding(
-            padding: EdgeInsets.all(ScreenUtils.space(16)),
+            padding: context.paddingAll(16),
             child: SizedBox(
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: () => provider.loadMore(),
-                child: const Text('Load More'),
+                child: Text(AppStrings.loadMore),
               ),
             ),
           ),
         if (provider.totalProducts > 0)
           Padding(
-            padding: EdgeInsets.all(ScreenUtils.space(16)),
+            padding: context.paddingAll(16),
             child: Text(
-              'Showing ${provider.products.length} of ${provider.totalProducts} products',
+              AppStrings.showingProductsCount
+                  .replaceFirst('%s', provider.products.length.toString())
+                  .replaceFirst('%s', provider.totalProducts.toString()),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -243,12 +246,12 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+        borderRadius: context.borderRadius(12),
         border: Border.all(color: colorScheme.outline.withOpacity(0.15)),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.06),
-            blurRadius: 6,
+            blurRadius: context.r(6),
             offset: const Offset(0, 2),
           ),
         ],
@@ -263,7 +266,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(ScreenUtils.r(12)),
+                    top: Radius.circular(context.r(12)),
                   ),
                   child: product.displayImage.isNotEmpty
                       ? Image.network(
@@ -276,7 +279,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
                               child: Icon(
                                 Icons.image_not_supported_rounded,
                                 color: colorScheme.onSurfaceVariant,
-                                size: 40,
+                                size: context.r(40),
                               ),
                             );
                           },
@@ -302,26 +305,26 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
                           child: Icon(
                             Icons.image_not_supported_rounded,
                             color: colorScheme.onSurfaceVariant,
-                            size: 40,
+                            size: context.r(40),
                           ),
                         ),
                 ),
                 Positioned(
-                  top: ScreenUtils.space(8),
-                  left: ScreenUtils.space(8),
+                  top: context.h(8),
+                  left: context.w(8),
                   child: GestureDetector(
                     onTap: () => _showDeleteDialog(context, product, provider),
                     child: Container(
-                      padding: EdgeInsets.all(ScreenUtils.space(6)),
+                      padding: context.paddingAll(6),
                       decoration: BoxDecoration(
                         color: colorScheme.error.withOpacity(0.9),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.delete_outline_rounded,
-                        color: colorScheme.onError,
-                        size: 16,
-                      ),
+                        child: Icon(
+                          Icons.delete_outline_rounded,
+                          color: colorScheme.onError,
+                          size: context.r(16),
+                        ),
                     ),
                   ),
                 ),
@@ -331,7 +334,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
           Expanded(
             flex: 2,
             child: Padding(
-              padding: EdgeInsets.all(ScreenUtils.space(8)),
+              padding: context.paddingAll(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -344,7 +347,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: ScreenUtils.space(4)),
+                  SizedBox(height: context.h(4)),
                   Text(
                     product.category,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -365,18 +368,16 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
                         ),
                       ),
                       Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: ScreenUtils.space(6),
-                          vertical: ScreenUtils.space(2),
-                        ),
+                        padding: context.paddingSym(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: product.stockQuantity > 0
                               ? colorScheme.tertiaryContainer.withOpacity(0.6)
                               : colorScheme.errorContainer.withOpacity(0.5),
-                          borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
+                          borderRadius: context.borderRadius(8),
                         ),
                         child: Text(
-                          '${product.stockQuantity} stock',
+                          AppStrings.stockLabel
+                              .replaceFirst('%s', product.stockQuantity.toString()),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: product.stockQuantity > 0
                                 ? colorScheme.tertiary
@@ -389,12 +390,13 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
                   ),
                   if (product.variants.isNotEmpty)
                     Padding(
-                      padding: EdgeInsets.only(top: ScreenUtils.space(4)),
+                      padding: context.paddingOnly(top: 4),
                       child: Text(
-                        '${product.variants.length} variants',
+                        AppStrings.variantsCount
+                            .replaceFirst('%s', product.variants.length.toString()),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
-                          fontSize: 10,
+                          fontSize: context.sp(10),
                         ),
                       ),
                     ),
@@ -420,13 +422,13 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
       builder: (ctx) => AlertDialog(
         backgroundColor: colorScheme.surface,
         title: Text(
-          'Delete Product',
+          AppStrings.deleteProductTitle,
           style: theme.textTheme.titleLarge?.copyWith(
             color: colorScheme.onSurface,
           ),
         ),
         content: Text(
-          'Are you sure you want to delete "${product.title}"?',
+          AppStrings.areYouSureDeleteProduct.replaceFirst('%s', product.title),
           style: theme.textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
@@ -434,7 +436,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: TextStyle(color: colorScheme.primary)),
+            child: Text(AppStrings.cancel, style: TextStyle(color: colorScheme.primary)),
           ),
           FilledButton(
             onPressed: () async {
@@ -443,7 +445,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
               if (success && context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: const Text('Product deleted successfully'),
+                    content: Text(AppStrings.productDeletedSuccessfully),
                     backgroundColor: colorScheme.tertiary,
                     behavior: SnackBarBehavior.floating,
                   ),
@@ -452,7 +454,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      provider.errorMessage ?? 'Failed to delete product',
+                      provider.errorMessage ?? AppStrings.failedToDeleteProduct,
                     ),
                     backgroundColor: colorScheme.error,
                     behavior: SnackBarBehavior.floating,
@@ -461,7 +463,7 @@ class _UploadedProductSectionState extends State<UploadedProductSection> {
               }
             },
             style: FilledButton.styleFrom(backgroundColor: colorScheme.error),
-            child: const Text('Delete'),
+            child: Text(AppStrings.delete),
           ),
         ],
       ),

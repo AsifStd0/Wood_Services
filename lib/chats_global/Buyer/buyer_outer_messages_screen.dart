@@ -2,9 +2,11 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_model.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_provider.dart';
-import 'package:wood_service/chats/Buyer/buyer_chating.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
+import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
+import 'package:wood_service/chats_global/Buyer/buyer_chating.dart';
 
 class BuyerOuterMessagesScreen extends StatefulWidget {
   const BuyerOuterMessagesScreen({super.key});
@@ -34,14 +36,18 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Messages',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          AppStrings.messages,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: context.sp(18),
+          ),
         ),
         centerTitle: true,
         actions: [
           IconButton(
-            icon: Icon(
+            icon:           Icon(
               Icons.refresh,
+              size: context.sp(24),
               color: Theme.of(context).colorScheme.onSurface,
             ),
             onPressed: () {
@@ -66,7 +72,6 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
             );
           }
 
-          // Handle error state
           if (chatProvider.error != null && chatProvider.chats.isEmpty) {
             return Center(
               child: Column(
@@ -74,22 +79,23 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                 children: [
                   Icon(
                     Icons.error,
-                    size: 60,
+                    size: context.w(60),
                     color: Theme.of(context).colorScheme.primary,
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
                   Text(
-                    'Error: ${chatProvider.error}',
+                    '${AppStrings.error}: ${chatProvider.error}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontSize: context.sp(14),
                       color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
                   ElevatedButton(
                     onPressed: () => chatProvider.loadChats(),
                     child: Text(
-                      'Retry',
+                      AppStrings.retry,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onPrimary,
                       ),
@@ -125,26 +131,26 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
             children: [
               Icon(
                 Icons.chat_bubble_outline,
-                size: 100,
+                size: context.w(100),
                 color: colorScheme.onSurface.withOpacity(0.4),
               ),
-              SizedBox(height: 16),
+              SizedBox(height: context.h(16)),
               Text(
-                'No conversations yet',
+                AppStrings.noConversationsYet,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: context.sp(16),
                   fontWeight: FontWeight.bold,
                   color: colorScheme.onSurface,
                 ),
               ),
-              SizedBox(height: 8),
+              SizedBox(height: context.h(8)),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 40),
+                padding: context.paddingSym(horizontal: 40),
                 child: Text(
-                  'Your conversations with sellers will appear here',
+                  AppStrings.conversationsHint,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: context.sp(12),
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -160,7 +166,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
     final chats = chatProvider.chats;
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: context.paddingSym(vertical: 8),
       itemCount: chats.length,
       itemBuilder: (context, index) {
         final chat = chats[index];
@@ -182,7 +188,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
         }
 
         return Card(
-          margin: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          margin: context.paddingSym(vertical: 4, horizontal: 8),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: Theme.of(context).colorScheme.primary,
@@ -200,7 +206,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                           : 'S',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onPrimary,
-                        fontSize: 16,
+                        fontSize: context.sp(16),
                         fontWeight: FontWeight.bold,
                       ),
                     )
@@ -209,13 +215,13 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
             title: Text(
               sellerParticipant.name,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.sp(16),
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             subtitle: Text(
-              chat.lastMessageText ?? 'Start conversation',
+              chat.lastMessageText ?? AppStrings.startConversation,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -231,22 +237,22 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                 Text(
                   _formatTime(chat.updatedAt),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: context.sp(12),
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (chat.orderDetails?['status'] != null) ...[
-                  SizedBox(height: 4),
+                  SizedBox(height: context.h(4)),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: context.paddingSym(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: _getStatusColor(chat.orderDetails!['status']),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: context.borderRadius(10),
                     ),
                     child: Text(
                       '${chat.orderDetails!['status']}'.toUpperCase(),
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: context.sp(10),
                         color: Theme.of(context).colorScheme.onPrimary,
                         fontWeight: FontWeight.bold,
                       ),
@@ -295,9 +301,9 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
     final chatDate = DateTime(time.year, time.month, time.day);
 
     if (chatDate == today) {
-      return 'Today';
+      return AppStrings.today;
     } else if (chatDate == yesterday) {
-      return 'Yesterday';
+      return AppStrings.yesterday;
     } else if (now.difference(time).inDays < 7) {
       final weekdays = [
         'Monday',

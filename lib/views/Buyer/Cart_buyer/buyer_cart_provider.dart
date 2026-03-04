@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_model.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_services.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_model.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_services.dart';
 
 class BuyerCartViewModel with ChangeNotifier {
   final BuyerCartService _cartService = BuyerCartService();

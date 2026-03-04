@@ -3,9 +3,10 @@ import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_model.dart';
-import 'package:wood_service/chats/Buyer/buyer_chat_service.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
+import 'package:wood_service/chats_global/Buyer/buyer_chat_service.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 
 class BuyerChatProvider extends ChangeNotifier {
   final BuyerChatService _chatService;
@@ -38,7 +39,7 @@ class BuyerChatProvider extends ChangeNotifier {
       await _loadCurrentUser();
       await loadChats();
     } catch (e) {
-      _error = 'Failed to initialize: $e';
+      _error = AppStrings.failedToInitialize.replaceAll('%s', e.toString());
       log('Error initializing chat: $e');
       notifyListeners();
     }
@@ -72,7 +73,7 @@ class BuyerChatProvider extends ChangeNotifier {
       _chats.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       log('Loaded ${_chats.length} chats');
     } catch (e) {
-      _error = 'Failed to load chats: $e';
+      _error = AppStrings.failedToLoadChats.replaceAll('%s', e.toString());
       log('Error loading chats: $e');
     } finally {
       _isLoading = false;
@@ -102,7 +103,7 @@ class BuyerChatProvider extends ChangeNotifier {
         '✅ Opened chat ${_currentChat?.id} with ${_currentMessages.length} messages',
       );
     } catch (e) {
-      _error = 'Failed to open chat: $e';
+      _error = AppStrings.failedToOpenChat.replaceAll('%s', e.toString());
       log('❌ Error opening chat: $e');
     } finally {
       _isLoading = false;

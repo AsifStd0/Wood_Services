@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
@@ -193,33 +195,36 @@ class _InventoryTabState extends State<InventoryTab> {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: context.paddingAll(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionHeader(
-            'Inventory Management',
-            'Manage stock levels, SKU, and inventory tracking',
+            context,
+            AppStrings.inventoryManagement,
+            AppStrings.manageStockLevelsSku,
           ),
 
           // SKU
           _buildTextFieldWithLabel(
+            context,
             _skuController,
             _skuFocusNode,
-            'SKU (Stock Keeping Unit)',
-            'Unique identifier for inventory tracking',
-            'e.g., PROD-001-2024',
+            AppStrings.skuStockKeepingUnit,
+            AppStrings.uniqueIdentifierInventory,
+            AppStrings.hintSkuExample,
             Icons.qr_code_rounded,
             (value) => productProvider.updateSku(value),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Stock Quantity
           _buildTextFieldWithLabel(
+            context,
             _stockQuantityController,
             _stockQuantityFocusNode,
-            'Stock Quantity',
-            'Current available stock for this product',
+            AppStrings.stockQuantity,
+            AppStrings.currentAvailableStock,
             '0',
             Icons.inventory_2_rounded,
             (value) {
@@ -233,14 +238,15 @@ class _InventoryTabState extends State<InventoryTab> {
               }
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Low Stock Alert
           _buildTextFieldWithLabel(
+            context,
             _lowStockAlertController,
             _lowStockAlertFocusNode,
-            'Low Stock Alert',
-            'Get notified when stock reaches this level',
+            AppStrings.lowStockAlert,
+            AppStrings.notifiedWhenStockReaches,
             '5',
             Icons.notifications_active_rounded,
             (value) {
@@ -254,22 +260,24 @@ class _InventoryTabState extends State<InventoryTab> {
               }
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Weight & Dimensions
           _buildSectionSubHeader(
-            'Weight & Dimensions',
-            'Shipping weight and package dimensions',
+            context,
+            AppStrings.weightAndDimensions,
+            AppStrings.shippingWeightAndPackageDimensions,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.h(12)),
 
           Row(
             children: [
               Expanded(
                 child: _buildDimensionField(
+                  context,
                   _weightController,
                   _weightFocusNode,
-                  'Weight (kg)',
+                  AppStrings.weightKg,
                   Icons.scale_rounded,
                   (value) {
                     if (value.isEmpty) {
@@ -283,12 +291,13 @@ class _InventoryTabState extends State<InventoryTab> {
                   },
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.w(12)),
               Expanded(
                 child: _buildDimensionField(
+                  context,
                   _lengthController,
                   _lengthFocusNode,
-                  'Length (cm)',
+                  AppStrings.lengthCm,
                   Icons.straighten_rounded,
                   (value) {
                     if (value.isEmpty) {
@@ -304,14 +313,15 @@ class _InventoryTabState extends State<InventoryTab> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.h(12)),
           Row(
             children: [
               Expanded(
                 child: _buildDimensionField(
+                  context,
                   _widthController,
                   _widthFocusNode,
-                  'Width (cm)',
+                  AppStrings.widthCm,
                   Icons.straighten_rounded,
                   (value) {
                     if (value.isEmpty) {
@@ -325,12 +335,13 @@ class _InventoryTabState extends State<InventoryTab> {
                   },
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.w(12)),
               Expanded(
                 child: _buildDimensionField(
+                  context,
                   _heightController,
                   _heightFocusNode,
-                  'Height (cm)',
+                  AppStrings.heightCm,
                   Icons.height_rounded,
                   (value) {
                     if (value.isEmpty) {
@@ -346,25 +357,27 @@ class _InventoryTabState extends State<InventoryTab> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Dimension Specification
           _buildTextFieldWithLabel(
+            context,
             _specificationController,
             _specificationFocusNode,
-            'Dimension Specification',
-            'Human-readable dimensions (e.g., 180cm x 90cm x 75cm)',
-            'Enter dimensions',
+            AppStrings.dimensionSpecification,
+            AppStrings.humanReadableDimensions,
+            AppStrings.hintEnterDimensions,
             Icons.aspect_ratio_rounded,
             (value) => productProvider.updateDimensions(specification: value),
           ),
-          const SizedBox(height: 70),
+          SizedBox(height: context.h(70)),
         ],
       ),
     );
   }
 
   Widget _buildTextFieldWithLabel(
+    BuildContext context,
     TextEditingController controller,
     FocusNode focusNode,
     String title,
@@ -377,9 +390,9 @@ class _InventoryTabState extends State<InventoryTab> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
-        const SizedBox(height: 4),
+        SizedBox(height: context.h(4)),
         Text(subtitle, style: _buildSubtitleStyle(context: context)),
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
         CustomTextFormField(
           controller: controller,
           focusNode: focusNode,
@@ -393,6 +406,7 @@ class _InventoryTabState extends State<InventoryTab> {
   }
 
   Widget _buildDimensionField(
+    BuildContext context,
     TextEditingController controller,
     FocusNode focusNode,
     String label,
@@ -405,12 +419,12 @@ class _InventoryTabState extends State<InventoryTab> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: context.sp(14),
             fontWeight: FontWeight.w500,
             color: Colors.grey[700],
           ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: context.h(4)),
         CustomTextFormField(
           controller: controller,
           focusNode: focusNode,
@@ -423,35 +437,41 @@ class _InventoryTabState extends State<InventoryTab> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String subtitle) {
+  Widget _buildSectionHeader(
+    BuildContext context,
+    String title,
+    String subtitle,
+  ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: context.paddingSym(vertical: 10),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.borderRadius(12),
         border: Border.all(color: colorScheme.outline.withOpacity(0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
-          const SizedBox(height: 4),
+          SizedBox(height: context.h(4)),
           Text(subtitle, style: _buildSubtitleStyle(context: context)),
         ],
       ),
     );
   }
 
-  Widget _buildSectionSubHeader(String title, String subtitle) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+  Widget _buildSectionSubHeader(
+    BuildContext context,
+    String title,
+    String subtitle,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
-        const SizedBox(height: 4),
+        SizedBox(height: context.h(4)),
         Text(subtitle, style: _buildSubtitleStyle(context: context)),
       ],
     );
@@ -465,7 +485,7 @@ class _InventoryTabState extends State<InventoryTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return TextStyle(
-      fontSize: fontSize,
+      fontSize: context.sp(fontSize),
       fontWeight: FontWeight.w600,
       color: color ?? colorScheme.onSurface,
     );
@@ -475,7 +495,7 @@ class _InventoryTabState extends State<InventoryTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return TextStyle(
-      fontSize: 14,
+      fontSize: context.sp(14),
       color: colorScheme.onSurface.withOpacity(0.7),
     );
   }

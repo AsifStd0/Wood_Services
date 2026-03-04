@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/set_password/set_new_password.dart';
 import 'package:wood_service/widgets/custom_button.dart';
@@ -23,8 +24,9 @@ class _ForgotPasswordState extends State<BuyerForgotPassword> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Forgot Password',
+          AppStrings.forgotPassword,
           style: theme.textTheme.titleLarge?.copyWith(
+            fontSize: context.sp(18),
             fontWeight: FontWeight.w600,
             color: colorScheme.onSurface,
           ),
@@ -50,16 +52,18 @@ class _ForgotPasswordState extends State<BuyerForgotPassword> {
                         bottom: context.h(5),
                       ),
                       child: Text(
-                        'Find Your Account',
+                        AppStrings.findYourAccount,
                         style: theme.textTheme.headlineSmall?.copyWith(
+                          fontSize: context.sp(20),
                           fontWeight: FontWeight.w600,
                           color: colorScheme.onSurface,
                         ),
                       ),
                     ),
                     Text(
-                      'Enter your email address or phone number to reset your password',
+                      AppStrings.enterEmailToReset,
                       style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: context.sp(14),
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -70,14 +74,14 @@ class _ForgotPasswordState extends State<BuyerForgotPassword> {
                       ),
                       child: CustomTextFormField(
                         controller: _emailController,
-                        hintText: 'Email address or phone number',
+                        hintText: AppStrings.emailOrPhone,
                         onChanged: (value) {},
                         focusNode: _emailFocusNode,
                       ),
                     ),
                     SizedBox(height: context.h(40)),
                     CustomButtonUtils.login(
-                      title: 'Send Reset Instructions',
+                      title: AppStrings.sendResetInstructions,
                       backgroundColor: colorScheme.primary,
                       onPressed: () {
                         Navigator.of(context).push(

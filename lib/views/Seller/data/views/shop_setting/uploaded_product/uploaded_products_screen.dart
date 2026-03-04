@@ -1,9 +1,7 @@
 // screens/uploaded_products_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/Responsive/responsive_config.dart';
-import 'package:wood_service/Responsive/responsive_extensions.dart';
-import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ads_screen.dart';
@@ -98,20 +96,22 @@ class _UploadedProductsScreenState extends State<UploadedProductsScreen> {
   }
 
   Widget _buildContent(BuildContext context, UploadedProductProvider provider) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final width = MediaQuery.of(context).size.width;
-    final screenType = ResponsiveConfig.getScreenType(width);
-    final crossAxisCount = screenType.columns.clamp(2, 4);
-    final padding = ScreenUtils.space(24).w;
+    final colorScheme = Theme.of(context).colorScheme;
+    final crossAxisCount = context.responsiveValue(
+      mobile: 2,
+      tablet: 3,
+      desktop: 4,
+    );
+    final pad = context.w(24);
+    final bottomPad = context.h(24) + context.h(32);
 
     if (provider.isLoading && provider.products.isEmpty) {
       return Center(
         child: SizedBox(
-          width: 48.w,
-          height: 48.h,
+          width: context.w(48),
+          height: context.h(48),
           child: CircularProgressIndicator(
-            strokeWidth: 2.5.w,
+            strokeWidth: context.r(2.5),
             color: colorScheme.primary,
           ),
         ),
@@ -122,20 +122,15 @@ class _UploadedProductsScreenState extends State<UploadedProductsScreen> {
       return buildEmptyState(context, provider);
     }
 
-    final spacing = ScreenUtils.space(12).w;
+    final spacing = context.w(12);
     return GridView.builder(
       controller: _scrollController,
-      padding: EdgeInsets.fromLTRB(
-        padding,
-        padding,
-        padding,
-        padding + ScreenUtils.space(32).h,
-      ),
+      padding: EdgeInsets.fromLTRB(pad, pad, pad, bottomPad),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
-        crossAxisSpacing: spacing.w,
-        mainAxisSpacing: spacing.w,
-        childAspectRatio: 0.62.w,
+        crossAxisSpacing: spacing,
+        mainAxisSpacing: spacing,
+        childAspectRatio: 0.62,
       ),
       itemCount: provider.products.length,
       itemBuilder: (context, index) {

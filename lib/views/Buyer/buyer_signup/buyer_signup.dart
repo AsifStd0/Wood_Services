@@ -2,8 +2,9 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -26,7 +27,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Buyer Signup',
+        title: AppStrings.buyerSignup,
         fontSize: context.sp(22),
         backgroundColor: colorScheme.surface,
         showBackButton: true,
@@ -107,7 +108,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
                           ),
                           SizedBox(height: context.h(16)),
                           Text(
-                            'Registering...',
+                            AppStrings.registering,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   color: Theme.of(
@@ -141,7 +142,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
             bottom: context.h(5),
           ),
           child: Text(
-            'Buyer Registration',
+            AppStrings.buyerRegistration,
             style: theme.textTheme.headlineSmall?.copyWith(
               color: colorScheme.primary,
               fontWeight: FontWeight.bold,
@@ -150,7 +151,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           ),
         ),
         Text(
-          'Complete your profile to start buying',
+          AppStrings.completeProfileToStart,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
             fontSize: context.sp(14),
@@ -167,7 +168,10 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CustomText('Profile Picture', type: CustomTextType.subtitleMedium),
+        CustomText(
+          AppStrings.profilePicture,
+          type: CustomTextType.subtitleMedium,
+        ),
         SizedBox(height: context.h(8)),
         Center(
           child: GestureDetector(
@@ -203,7 +207,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
         SizedBox(height: context.h(8)),
         Center(
           child: Text(
-            'Tap to upload profile picture',
+            AppStrings.tapToUploadProfilePicture,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: context.sp(12),
@@ -223,7 +227,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Personal Information',
+          AppStrings.personalInformation,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
             // color: Theme.of(context).colorScheme.primary,
@@ -234,7 +238,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
         SizedBox(height: context.h(15)),
 
         // Full Name Field - Using RegisterViewModel
-        CustomText('Full Name *', type: CustomTextType.subtitleMedium),
+        CustomText(AppStrings.fullName, type: CustomTextType.subtitleMedium),
         Padding(
           padding: context.paddingOnly(
             top: context.h(4),
@@ -242,13 +246,15 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           ),
           child: CustomTextFormField(
             controller: viewModel.nameController,
-            validator: (value) => value?.isEmpty == true ? 'Required' : null,
-            hintText: 'e.g. John Doe',
+            validator: (value) =>
+                value?.isEmpty == true ? AppStrings.requiredField : null,
+            hintText: AppStrings.hintFullName,
           ),
         ),
-
-        // Email Field - Using RegisterViewModel
-        CustomText('Email Address *', type: CustomTextType.subtitleMedium),
+        CustomText(
+          AppStrings.emailAddress,
+          type: CustomTextType.subtitleMedium,
+        ),
         Padding(
           padding: context.paddingOnly(
             top: context.h(4),
@@ -257,17 +263,19 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           child: CustomTextFormField(
             controller: viewModel.emailController,
             validator: (value) {
-              if (value?.isEmpty == true) return 'Required';
-              if (!value!.contains('@')) return 'Invalid email';
+              if (value?.isEmpty == true) return AppStrings.requiredField;
+              if (!value!.contains('@')) return AppStrings.invalidEmail;
               return null;
             },
-            hintText: 'e.g. john@example.com',
+            hintText: AppStrings.hintEmail,
             textInputType: TextInputType.emailAddress,
           ),
         ),
 
-        // Password Field - Using RegisterViewModel
-        CustomText('Password *', type: CustomTextType.subtitleMedium),
+        CustomText(
+          '${AppStrings.password} *',
+          type: CustomTextType.subtitleMedium,
+        ),
         Padding(
           padding: context.paddingOnly(
             top: context.h(4),
@@ -276,11 +284,11 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           child: CustomTextFormField(
             controller: viewModel.passwordController,
             validator: (value) {
-              if (value?.isEmpty == true) return 'Required';
-              if (value!.length < 6) return 'At least 6 characters';
+              if (value?.isEmpty == true) return AppStrings.requiredField;
+              if (value!.length < 6) return AppStrings.passwordTooShort;
               return null;
             },
-            hintText: 'Enter your password',
+            hintText: AppStrings.hintPassword,
             obscureText: viewModel.obscurePassword,
             suffixIcon: IconButton(
               icon: Icon(
@@ -294,8 +302,10 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           ),
         ),
 
-        // Confirm Password Field - Using RegisterViewModel
-        CustomText('Confirm Password *', type: CustomTextType.subtitleMedium),
+        CustomText(
+          '${AppStrings.confirmPassword} *',
+          type: CustomTextType.subtitleMedium,
+        ),
         Padding(
           padding: context.paddingOnly(
             top: context.h(4),
@@ -304,13 +314,13 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           child: CustomTextFormField(
             controller: viewModel.confirmPasswordController,
             validator: (value) {
-              if (value?.isEmpty == true) return 'Required';
+              if (value?.isEmpty == true) return AppStrings.requiredField;
               if (value != viewModel.passwordController.text) {
-                return 'Passwords do not match';
+                return AppStrings.passwordsDoNotMatch;
               }
               return null;
             },
-            hintText: 'Confirm your password',
+            hintText: AppStrings.hintConfirmPassword,
             obscureText: viewModel.obscureConfirmPassword,
             suffixIcon: IconButton(
               icon: Icon(
@@ -337,7 +347,10 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CustomText('Contact Number *', type: CustomTextType.subtitleMedium),
+            CustomText(
+              AppStrings.contactNumber,
+              type: CustomTextType.subtitleMedium,
+            ),
             Padding(
               padding: context.paddingOnly(
                 top: context.h(4),
@@ -364,14 +377,14 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
                   textStyle: TextStyle(fontSize: context.sp(14)),
                 ),
                 controller: viewModel.phoneController,
-                hintText: 'Enter your phone number',
+                hintText: AppStrings.hintPhone,
                 textInputType: TextInputType.phone,
               ),
             ),
           ],
         ),
         CustomText(
-          'Business Information (Optional)',
+          AppStrings.businessInformationOptional,
           fontSize: context.sp(18),
           fontWeight: FontWeight.bold,
           color: Theme.of(context).colorScheme.primary,
@@ -380,7 +393,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
 
         // Business Name Field - Optional for buyer
         CustomText(
-          'Business Name (Optional)',
+          AppStrings.businessNameOptional,
           type: CustomTextType.subtitleMedium,
         ),
         Padding(
@@ -390,12 +403,13 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           ),
           child: CustomTextFormField(
             controller: viewModel.businessNameController,
-            hintText: 'e.g. Modern Design Co.',
+            hintText: AppStrings.hintBusinessName,
           ),
         ),
-
-        // Address Field - Optional for buyer
-        CustomText('Address *', type: CustomTextType.subtitleMedium),
+        CustomText(
+          '${AppStrings.address}',
+          type: CustomTextType.subtitleMedium,
+        ),
         Padding(
           padding: context.paddingOnly(
             top: context.h(4),
@@ -403,17 +417,15 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           ),
           child: CustomTextFormField(
             controller: viewModel.businessAddressController,
-            hintText: 'Enter your full address',
-            validator: (value) => value?.isEmpty == true ? 'Required' : null,
+            hintText: AppStrings.hintAddress,
+            validator: (value) =>
+                value?.isEmpty == true ? AppStrings.requiredField : null,
           ),
         ),
-
-        // Description Field - Optional for buyer
         CustomText(
-          'Short Description (Optional)',
+          AppStrings.shortDescriptionOptional,
           type: CustomTextType.subtitleMedium,
         ),
-
         Padding(
           padding: context.paddingOnly(
             top: context.h(4),
@@ -423,7 +435,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
             controller: viewModel.businessDescriptionController,
             minline: 4,
             maxLines: 4,
-            hintText: 'A little about your business...',
+            hintText: AppStrings.hintDescription,
           ),
         ),
       ],
@@ -474,8 +486,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           child: IgnorePointer(
             ignoring: viewModel.isLoading,
             child: CustomButtonUtils.login(
-              title: 'Complete Registration',
+              title: AppStrings.reisterBuyer,
               backgroundColor: colorScheme.primary,
+              color: colorScheme.onPrimary,
               isLoading: false, // Never show button's loading indicator
               disabled: false, // Let opacity handle visual state
               onPressed: viewModel.isLoading

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/app/config.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_model.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_provider.dart';
-import 'package:wood_service/views/Buyer/Cart/cart_checkout_bottom_sheet.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_model.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/cart_checkout_bottom_sheet.dart';
 
 class QuantityStepper extends StatefulWidget {
   final int quantity;
@@ -67,7 +69,7 @@ class _QuantityStepperState extends State<QuantityStepper> {
     return Container(
       decoration: BoxDecoration(
         color: widget.disabled ? Colors.grey[100] : const Color(0xffF6DCC9),
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: context.borderRadius(25),
         border: Border.all(
           color: widget.disabled ? Colors.grey[300]! : Colors.grey[300]!,
         ),
@@ -75,32 +77,27 @@ class _QuantityStepperState extends State<QuantityStepper> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Decrement button
           _buildButton(
             icon: Icons.remove,
             isEnabled: _quantity > 1 && !widget.disabled,
             onTap: _decrement,
             isLeft: true,
           ),
-
-          // Quantity display
           Container(
-            width: 40,
-            height: 36,
+            width: context.w(40),
+            height: context.h(36),
             color: Colors.transparent,
             child: Center(
               child: Text(
                 '$_quantity',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: context.sp(14),
                   fontWeight: FontWeight.w600,
                   color: widget.disabled ? Colors.grey : Colors.black,
                 ),
               ),
             ),
           ),
-
-          // Increment button
           _buildButton(
             icon: Icons.add,
             isEnabled: _quantity < widget.maxQuantity && !widget.disabled,
@@ -118,35 +115,40 @@ class _QuantityStepperState extends State<QuantityStepper> {
     required VoidCallback onTap,
     required bool isLeft,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: isEnabled ? onTap : null,
-        borderRadius: BorderRadius.only(
-          topLeft: isLeft ? const Radius.circular(25) : Radius.zero,
-          bottomLeft: isLeft ? const Radius.circular(25) : Radius.zero,
-          topRight: !isLeft ? const Radius.circular(25) : Radius.zero,
-          bottomRight: !isLeft ? const Radius.circular(25) : Radius.zero,
-        ),
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: isEnabled ? Colors.white : Colors.grey[100],
+    return Builder(
+      builder: (context) {
+        final r = context.r(25);
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: isEnabled ? onTap : null,
             borderRadius: BorderRadius.only(
-              topLeft: isLeft ? const Radius.circular(25) : Radius.zero,
-              bottomLeft: isLeft ? const Radius.circular(25) : Radius.zero,
-              topRight: !isLeft ? const Radius.circular(25) : Radius.zero,
-              bottomRight: !isLeft ? const Radius.circular(25) : Radius.zero,
+              topLeft: isLeft ? Radius.circular(r) : Radius.zero,
+              bottomLeft: isLeft ? Radius.circular(r) : Radius.zero,
+              topRight: !isLeft ? Radius.circular(r) : Radius.zero,
+              bottomRight: !isLeft ? Radius.circular(r) : Radius.zero,
+            ),
+            child: Container(
+              width: context.w(36),
+              height: context.h(36),
+              decoration: BoxDecoration(
+                color: isEnabled ? Colors.white : Colors.grey[100],
+                borderRadius: BorderRadius.only(
+                  topLeft: isLeft ? Radius.circular(r) : Radius.zero,
+                  bottomLeft: isLeft ? Radius.circular(r) : Radius.zero,
+                  topRight: !isLeft ? Radius.circular(r) : Radius.zero,
+                  bottomRight: !isLeft ? Radius.circular(r) : Radius.zero,
+                ),
+              ),
+              child: Icon(
+                icon,
+                size: context.sp(18),
+                color: isEnabled ? Colors.brown : Colors.grey,
+              ),
             ),
           ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: isEnabled ? Colors.brown : Colors.grey,
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -175,26 +177,28 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
   return Dismissible(
     key: ValueKey('${item.id}_$index'),
     direction: DismissDirection.endToStart,
-    background: Container(
-      alignment: Alignment.centerRight,
-      decoration: BoxDecoration(
-        color: Colors.red.shade600,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(right: 20),
-        child: Icon(
-          Icons.delete_forever,
-          color: Theme.of(context).colorScheme.onPrimary,
+    background: Builder(
+      builder: (context) => Container(
+        alignment: Alignment.centerRight,
+        decoration: BoxDecoration(
+          color: Colors.red.shade600,
+          borderRadius: context.borderRadius(12),
+        ),
+        child: Padding(
+          padding: context.paddingOnly(right: 20),
+          child: Icon(
+            Icons.delete_forever,
+            color: Theme.of(context).colorScheme.onPrimary,
+          ),
         ),
       ),
     ),
     onDismissed: (_) => _removeItemWithUndo(context, item, index),
     child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      margin: context.paddingSym(horizontal: 16, vertical: 5),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: context.borderRadius(14),
         boxShadow: [
           BoxShadow(
             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.04),
@@ -207,22 +211,21 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
             : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: context.paddingAll(10),
         child: Row(
           children: [
-            // Product Image
             Stack(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.borderRadius(12),
                   child: Image.network(
                     _getProductImageUrl(product),
-                    width: 80,
-                    height: 80,
+                    width: context.w(80),
+                    height: context.h(80),
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(
-                      width: 80,
-                      height: 80,
+                      width: context.w(80),
+                      height: context.h(80),
                       color: Theme.of(
                         context,
                       ).colorScheme.onSurface.withOpacity(0.2),
@@ -234,25 +237,20 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                   Positioned.fill(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withOpacity(0.5),
-                        borderRadius: BorderRadius.circular(12),
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                        borderRadius: context.borderRadius(12),
                       ),
                       child: Center(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
+                          padding: context.paddingSym(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Theme.of(context).colorScheme.error,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: context.borderRadius(4),
                           ),
                           child: Text(
-                            'OUT OF STOCK',
+                            AppStrings.outOfStock,
                             style: TextStyle(
-                              fontSize: 8,
+                              fontSize: context.sp(8),
                               color: Theme.of(context).colorScheme.onPrimary,
                               fontWeight: FontWeight.bold,
                             ),
@@ -264,14 +262,11 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
               ],
             ),
 
-            const SizedBox(width: 12),
-
-            // Product Details
+            SizedBox(width: context.w(12)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title and Price
                   Row(
                     children: [
                       Expanded(
@@ -279,10 +274,10 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              product?.title ?? 'Unknown Product',
-                              style: const TextStyle(
+                              product?.title ?? AppStrings.unknownProduct,
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 15,
+                                fontSize: context.sp(15),
                               ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -294,10 +289,8 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface.withOpacity(0.6),
-                                  fontSize: 12,
+                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                  fontSize: context.sp(12),
                                 ),
                               ),
                           ],
@@ -309,12 +302,11 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                             context,
                             listen: false,
                           );
-
                           await cartVM.removeFromCart(item.id);
                         },
                         child: Icon(
                           Icons.delete_outline,
-                          size: 16,
+                          size: context.sp(16),
                           color: Theme.of(
                             context,
                           ).colorScheme.onSurface.withOpacity(0.5),
@@ -322,9 +314,7 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-
-                  // Price and Quantity
+                  SizedBox(height: context.h(8)),
                   Row(
                     children: [
                       Column(
@@ -334,24 +324,22 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                             '\$${item.subtotal.toStringAsFixed(2)}',
                             style: TextStyle(
                               fontWeight: FontWeight.w800,
-                              fontSize: 16,
+                              fontSize: context.sp(16),
                               color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                           Text(
                             '\$${item.price.toStringAsFixed(2)} × ${item.quantity}',
                             style: TextStyle(
-                              fontSize: 11,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withOpacity(0.6),
+                              fontSize: context.sp(11),
+                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                             ),
                           ),
                           if (isOutOfStock)
                             Text(
-                              'Only ${product?.stockQuantity ?? 0} available',
+                              '${AppStrings.onlyAvailable.replaceAll('%s', '${product?.stockQuantity ?? 0}')}',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: context.sp(10),
                                 color: Theme.of(context).colorScheme.error,
                               ),
                             ),
@@ -407,9 +395,9 @@ void _removeItemWithUndo(
     // Show undo snackbar
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final snackBar = SnackBar(
-      content: Text('$productTitle removed'),
+      content: Text('${AppStrings.itemRemoved.replaceAll('%s', productTitle)}'),
       action: SnackBarAction(
-        label: 'Undo',
+        label: AppStrings.undo,
         onPressed: () async {
           try {
             final productType =
@@ -424,7 +412,7 @@ void _removeItemWithUndo(
           } catch (error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Failed to undo: $error'),
+                content: Text('${AppStrings.failedToUndo}: $error'),
                 backgroundColor: Theme.of(context).colorScheme.error,
               ),
             );
@@ -440,7 +428,7 @@ void _removeItemWithUndo(
   } catch (error) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Failed to remove item: $error'),
+        content: Text('${AppStrings.failedToRemoveItem}: $error'),
         backgroundColor: Theme.of(context).colorScheme.error,
       ),
     );
@@ -461,7 +449,7 @@ void updateQuantity(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Failed to update quantity: $error',
+            '${AppStrings.failedToUpdateQuantity}: $error',
             style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
           ),
           backgroundColor: Theme.of(context).colorScheme.error,
@@ -479,7 +467,7 @@ Widget buildSummaryLine(String label, double amount, BuildContext context) {
         label,
         style: TextStyle(
           color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
-          fontSize: 12,
+          fontSize: context.sp(12),
         ),
       ),
       const Spacer(),
@@ -487,7 +475,7 @@ Widget buildSummaryLine(String label, double amount, BuildContext context) {
         '\$${amount.toStringAsFixed(2)}',
         style: TextStyle(
           color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 12,
+          fontSize: context.sp(12),
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -502,12 +490,16 @@ void clearCartConfirm(BuildContext context, BuyerCartViewModel cartViewModel) {
     context: context,
     builder: (context) => AlertDialog(
       title: Text(
-        'Clear Cart',
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        AppStrings.clearCart,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontSize: context.sp(18),
+        ),
       ),
       content: Text(
-        'Remove all items from your cart?',
+        AppStrings.removeAllItemsFromCart,
         style: TextStyle(
+          fontSize: context.sp(14),
           color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
         ),
       ),
@@ -515,7 +507,7 @@ void clearCartConfirm(BuildContext context, BuyerCartViewModel cartViewModel) {
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(
-            'Cancel',
+            AppStrings.cancel,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
             ),
@@ -529,7 +521,7 @@ void clearCartConfirm(BuildContext context, BuyerCartViewModel cartViewModel) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'Cart cleared successfully',
+                    AppStrings.cartClearedSuccessfully,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimary,
                     ),
@@ -541,7 +533,7 @@ void clearCartConfirm(BuildContext context, BuyerCartViewModel cartViewModel) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'Failed to clear cart: $error',
+                    '${AppStrings.failedToClearCart}: $error',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimary,
                     ),
@@ -552,8 +544,11 @@ void clearCartConfirm(BuildContext context, BuyerCartViewModel cartViewModel) {
             }
           },
           child: Text(
-            'Clear',
-            style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+            AppStrings.clear,
+            style: TextStyle(
+              fontSize: context.sp(14),
+              color: Theme.of(context).colorScheme.onPrimary,
+            ),
           ),
         ),
       ],
@@ -561,24 +556,24 @@ void clearCartConfirm(BuildContext context, BuyerCartViewModel cartViewModel) {
   );
 }
 
-Center emptyCart(context) {
+Center emptyCart(BuildContext context) {
   return Center(
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28.0),
+      padding: context.paddingSym(horizontal: 28),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.shopping_cart_outlined,
-            size: 86,
+            size: context.w(86),
             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: context.h(18)),
           Text(
-            'Your cart is empty',
+            AppStrings.cartEmpty,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface,
-              fontSize: 16,
+              fontSize: context.sp(16),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -588,28 +583,28 @@ Center emptyCart(context) {
   );
 }
 
-Widget buildHeaderBar(BuyerCartViewModel cartViewModel, context) {
+Widget buildHeaderBar(BuyerCartViewModel cartViewModel, BuildContext context) {
   return Container(
     color: Theme.of(context).colorScheme.surface,
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    padding: context.paddingSym(horizontal: 16, vertical: 8),
     child: Row(
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${cartViewModel.cartItems.length} ${cartViewModel.cartItems.length == 1 ? "product" : "products"} · ${cartViewModel.cartCount} ${cartViewModel.cartCount == 1 ? "item" : "items"}',
+              '${cartViewModel.cartItems.length} ${cartViewModel.cartItems.length == 1 ? AppStrings.productSingular : AppStrings.productPlural} · ${cartViewModel.cartCount} ${cartViewModel.cartCount == 1 ? AppStrings.item : AppStrings.items}',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                fontSize: 14,
+                fontSize: context.sp(14),
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             if (cartViewModel.outOfStockItems.isNotEmpty)
               Text(
-                '${cartViewModel.outOfStockItems.length} out of stock',
+                AppStrings.outOfStockCount.replaceAll('%s', '${cartViewModel.outOfStockItems.length}'),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: context.sp(11),
                   color: Theme.of(context).colorScheme.error,
                 ),
               ),
@@ -622,13 +617,13 @@ Widget buildHeaderBar(BuyerCartViewModel cartViewModel, context) {
               : () => clearCartConfirm(context, cartViewModel),
           icon: Icon(
             Icons.delete_outline,
-            size: 18,
+            size: context.sp(18),
             color: cartViewModel.cartItems.isEmpty
                 ? Theme.of(context).colorScheme.onSurface
                 : Theme.of(context).colorScheme.error,
           ),
           label: Text(
-            'Clear',
+            AppStrings.clear,
             style: TextStyle(
               color: cartViewModel.cartItems.isEmpty
                   ? Theme.of(context).colorScheme.onSurface

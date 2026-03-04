@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_images.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/splash/selection_screen.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 
@@ -15,11 +17,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
 
   final List<OnboardingItem> _onboardingItems = [
-    OnboardingItem(title: "GIGA Home", image: "assets/images/sofa.jpg"),
-    OnboardingItem(title: "Quality Furniture", image: "assets/images/sofa.jpg"),
+    OnboardingItem(title: AppStrings.gigaHome, image: AppImages.sofa),
+    OnboardingItem(title: AppStrings.qualityFurniture, image: AppImages.sofa),
     OnboardingItem(
-      title: "Explore Curated\nCollection",
-      image: "assets/images/sofa.jpg",
+      title: AppStrings.exploreCuratedCollection,
+      image: AppImages.sofa,
     ),
   ];
 
@@ -46,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       },
                       itemBuilder: (context, index) {
                         return ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: context.borderRadius(12),
                           child: Image.asset(
                             _onboardingItems[index].image,
                             fit: BoxFit.cover,
@@ -61,11 +63,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: TextButton(
                       onPressed: () {
                         Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => SelectionScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const SelectionScreen(),
+                          ),
                         );
                       },
                       child: Text(
-                        'Skip',
+                        AppStrings.skip,
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w500,
@@ -88,7 +92,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             SizedBox(height: context.h(4)),
             SizedBox(
-              height: 20,
+              height: context.h(20),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: _buildAnimatedPageIndicator(context),
@@ -104,14 +108,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               child: CustomButtonUtils.login(
                 backgroundColor: colorScheme.primary,
+                color: colorScheme.onPrimary,
                 onPressed: () {
-                  Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute(builder: (_) => SelectionScreen()));
-                  //     ),
-                  //   },
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SelectionScreen()),
+                  );
                 },
-                title: 'Get Started',
+                title: AppStrings.getStarted,
               ),
             ),
           ],
@@ -126,11 +129,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return List.generate(_onboardingItems.length, (i) {
       return AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        width: 25.0,
-        height: 6.0,
-        margin: const EdgeInsets.symmetric(horizontal: 4.0),
+        width: context.w(25),
+        height: context.h(6),
+        margin: context.paddingSym(horizontal: 4),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: context.borderRadius(4),
           color: _currentPage == i
               ? colorScheme.primary
               : colorScheme.outline.withOpacity(0.5),

@@ -5,10 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
-import 'package:wood_service/views/Seller/seller_login/seller_login.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/views/Seller/data/views/seller_login/seller_login.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
 // import 'package:wood_service/views/Seller/signup.dart/seller_signup_provider.dart';
-import 'package:wood_service/views/Seller/seller_signup/signup_widget.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/signup_widget.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 
@@ -22,7 +23,7 @@ class SellerSignupScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Seller Signup',
+        title: AppStrings.sellerSignup,
         fontSize: context.sp(22),
         backgroundColor: colorScheme.surface,
         showBackButton: true,
@@ -95,8 +96,9 @@ class SellerSignupScreen extends StatelessWidget {
     // final viewModel = context.watch<RegisterViewModel>();
 
     return CustomButtonUtils.login(
-      title: 'Register Seller',
+      title: AppStrings.registerSeller,
       backgroundColor: Theme.of(context).colorScheme.primary,
+      color: Theme.of(context).colorScheme.onPrimary,
       onPressed: viewModel.isLoading
           ? null
           : () {
@@ -116,8 +118,8 @@ class SellerSignupScreen extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(top: context.h(20)),
       child: AuthBottomTextData(
-        questionText: "Already have an account? ",
-        actionText: "Sign In",
+        questionText: '${AppStrings.alreadyHaveAccount} ',
+        actionText: AppStrings.signIn,
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute(

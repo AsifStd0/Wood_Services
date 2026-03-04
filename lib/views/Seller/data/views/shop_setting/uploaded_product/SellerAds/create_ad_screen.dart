@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/SellerAds/seller_ad_model.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/SellerAds/seller_ad_provider.dart';
@@ -74,7 +76,7 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error picking image: $e'),
+          content: Text(AppStrings.errorPickingImage.replaceFirst('%s', e.toString())),
           backgroundColor: AppColors.error,
         ),
       );
@@ -106,8 +108,8 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
             _endDate = picked;
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('End date must be after start date'),
+              SnackBar(
+                content: Text(AppStrings.endDateMustBeAfterStartDate),
                 backgroundColor: AppColors.error,
               ),
             );
@@ -140,7 +142,7 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Ad updated successfully'),
+            content: Text(AppStrings.adUpdatedSuccessfully),
             backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
           ),
@@ -165,7 +167,7 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Ad created successfully'),
+            content: Text(AppStrings.adCreatedSuccess),
             backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
           ),
@@ -179,36 +181,36 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomAppBar(
-        title: _isEditing ? 'Edit Ad' : 'Create Ad',
+        title: _isEditing ? AppStrings.editAd : AppStrings.createAd,
         showBackButton: true,
         backgroundColor: AppColors.white,
       ),
       body: Consumer<SellerAdProvider>(
         builder: (context, provider, child) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: context.paddingAll(16),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Ad Image Section
-                  _buildImageSection(),
+                  _buildImageSection(context),
                   const SizedBox(height: 24),
 
                   // Title
-                  _buildSectionTitle('Ad Title *'),
+                  _buildSectionTitle(context, AppStrings.adTitle),
                   const SizedBox(height: 8),
                   CustomTextFormField(
                     controller: _titleController,
-                    hintText: 'Enter ad title',
+                    hintText: AppStrings.enterAdTitle,
                     prefixIcon: Icon(
                       Icons.title_rounded,
                       color: AppColors.grey,
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter ad title';
+                        return AppStrings.pleaseEnterAdTitle;
                       }
                       return null;
                     },
@@ -216,11 +218,11 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                   const SizedBox(height: 20),
 
                   // Description
-                  _buildSectionTitle('Description *'),
+                  _buildSectionTitle(context, AppStrings.description),
                   const SizedBox(height: 8),
                   CustomTextFormField(
                     controller: _descriptionController,
-                    hintText: 'Enter ad description',
+                    hintText: AppStrings.enterAdDescription,
                     prefixIcon: Icon(
                       Icons.description_rounded,
                       color: AppColors.grey,
@@ -228,10 +230,10 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                     maxLines: 4,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter ad description';
+                        return AppStrings.pleaseEnterAdDescription;
                       }
                       if (value.length < 20) {
-                        return 'Description must be at least 20 characters';
+                        return AppStrings.descriptionMinLength;
                       }
                       return null;
                     },
@@ -245,7 +247,7 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildSectionTitle('Budget (USD)'),
+                            _buildSectionTitle(context, AppStrings.budgetUsd),
                             const SizedBox(height: 8),
                             CustomTextFormField(
                               controller: _budgetController,
@@ -262,7 +264,7 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                                 if (value != null && value.isNotEmpty) {
                                   final budget = double.tryParse(value);
                                   if (budget == null || budget <= 0) {
-                                    return 'Invalid amount';
+                                    return AppStrings.invalidAmount;
                                   }
                                 }
                                 return null;
@@ -276,11 +278,11 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildSectionTitle('Category'),
+                            _buildSectionTitle(context, AppStrings.categoryLabel),
                             const SizedBox(height: 8),
                             CustomTextFormField(
                               controller: _categoryController,
-                              hintText: 'e.g., Furniture',
+                              hintText: AppStrings.hintCategoryExample,
                               prefixIcon: Icon(
                                 Icons.category_rounded,
                                 color: AppColors.grey,
@@ -294,11 +296,11 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                   const SizedBox(height: 20),
 
                   // Target Audience
-                  _buildSectionTitle('Target Audience'),
+                  _buildSectionTitle(context, AppStrings.targetAudience),
                   const SizedBox(height: 8),
                   CustomTextFormField(
                     controller: _targetAudienceController,
-                    hintText: 'e.g., Homeowners, Interior Designers',
+                    hintText: AppStrings.hintTargetAudience,
                     prefixIcon: Icon(
                       Icons.people_rounded,
                       color: AppColors.grey,
@@ -307,13 +309,14 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                   const SizedBox(height: 20),
 
                   // Date Range
-                  _buildSectionTitle('Campaign Dates'),
+                  _buildSectionTitle(context, AppStrings.campaignDates),
                   const SizedBox(height: 8),
                   Row(
                     children: [
                       Expanded(
                         child: _buildDateField(
-                          label: 'Start Date',
+                          context: context,
+                          label: AppStrings.startDate,
                           date: _startDate,
                           onTap: () => _selectDate(context, isStartDate: true),
                         ),
@@ -321,7 +324,8 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                       const SizedBox(width: 16),
                       Expanded(
                         child: _buildDateField(
-                          label: 'End Date',
+                          context: context,
+                          label: AppStrings.endDate,
                           date: _endDate,
                           onTap: () => _selectDate(context, isStartDate: false),
                         ),
@@ -356,7 +360,7 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
                               ),
                             )
                           : Text(
-                              _isEditing ? 'Update Ad' : 'Create Ad',
+                              _isEditing ? AppStrings.updateAd : AppStrings.createAd,
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -374,20 +378,20 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
     );
   }
 
-  Widget _buildImageSection() {
+  Widget _buildImageSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle('Ad Image'),
+        _buildSectionTitle(context, AppStrings.adImage),
         const SizedBox(height: 8),
         GestureDetector(
           onTap: _pickImage,
           child: Container(
             width: double.infinity,
-            height: 200,
+            height: context.h(200),
             decoration: BoxDecoration(
               color: AppColors.extraLightGrey,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.borderRadius(12),
               border: Border.all(color: AppColors.border, width: 2),
             ),
             child: _selectedImage != null
@@ -424,14 +428,14 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Tap to add image',
+          AppStrings.tapToAddImage,
           style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
         ),
       ],
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(BuildContext context, String title) {
     return Text(
       title,
       style: const TextStyle(
@@ -443,6 +447,7 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
   }
 
   Widget _buildDateField({
+    required BuildContext context,
     required String label,
     required DateTime? date,
     required VoidCallback onTap,
@@ -453,7 +458,7 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: context.borderRadius(12),
           border: Border.all(color: AppColors.border),
         ),
         child: Row(
@@ -465,10 +470,10 @@ class _CreateAdScreenState extends State<CreateAdScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                date != null
-                    ? '${date.day}/${date.month}/${date.year}'
-                    : 'Select $label',
+                child: Text(
+                  date != null
+                      ? '${date.day}/${date.month}/${date.year}'
+                      : AppStrings.selectLabel.replaceFirst('%s', label),
                 style: TextStyle(
                   fontSize: 14,
                   color: date != null

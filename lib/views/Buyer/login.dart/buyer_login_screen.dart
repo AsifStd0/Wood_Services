@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/buyer_signup/buyer_signup.dart';
 import 'package:wood_service/views/Buyer/forgot_password/forgot_password.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 import 'package:wood_service/widgets/custom_text_style.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -182,8 +183,8 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: context.h(14)),
             child: AuthBottomText(
-              questionText: "Don't have an account? ",
-              actionText: "Sign Up",
+              questionText: AppStrings.dontHaveAccount,
+              actionText: AppStrings.signUp,
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -257,13 +258,13 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           CustomText(
-                            'Welcome Buyer',
+                            AppStrings.welcomeBuyer,
                             type: CustomTextType.headingLittleLarge,
                             color: colorScheme.primary,
                           ),
                           SizedBox(height: context.h(2)),
                           Text(
-                            'Login to continue your shopping journey',
+                            AppStrings.loginToContinue,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                               fontSize: context.sp(13),
@@ -284,13 +285,13 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       // Email Field
                       CustomTextFormField.email(
                         controller: viewModel.loginEmailController,
-                        hintText: 'Email Address',
+                        hintText: AppStrings.emailAddress,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Email is required';
+                            return AppStrings.emailRequired;
                           }
                           if (!value.contains('@')) {
-                            return 'Please enter a valid email';
+                            return AppStrings.invalidEmail;
                           }
                           return null;
                         },
@@ -301,14 +302,14 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       // Password Field
                       CustomTextFormField.password(
                         controller: viewModel.loginPasswordController,
-                        hintText: 'Password',
+                        hintText: AppStrings.password,
                         obscureText: viewModel.obscurePassword,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Password is required';
+                            return AppStrings.passwordRequired;
                           }
                           if (value.length < 6) {
-                            return 'Password must be at least 6 characters';
+                            return AppStrings.passwordTooShort;
                           }
                           return null;
                         },
@@ -340,7 +341,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                             );
                           },
                           child: Text(
-                            'Forgot Password?',
+                            AppStrings.forgotPassword,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.w600,
@@ -356,12 +357,14 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       SizedBox(
                         width: double.infinity,
                         child: CustomButtonUtils.login(
+                          // color: colorScheme.primary,
+                          color: colorScheme.onPrimary,
                           backgroundColor: Theme.of(
                             context,
                           ).colorScheme.primary,
                           title: viewModel.isLoginLoading
-                              ? 'Logging in...'
-                              : 'Login',
+                              ? AppStrings.loggingIn
+                              : AppStrings.login,
                           onPressed: viewModel.isLoginLoading
                               ? null
                               : () => _handleLogin(context, viewModel),
@@ -399,7 +402,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                               horizontal: context.w(12),
                             ),
                             child: Text(
-                              'Or continue with',
+                              AppStrings.orContinueWith,
                               style: AppCustomTextStyle.inputHint(context)
                                   .copyWith(
                                     color: Theme.of(
@@ -477,7 +480,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Login error: ${e.toString()}'),
+            content: Text('${AppStrings.loginError}: ${e.toString()}'),
             backgroundColor: Theme.of(context).colorScheme.error,
             duration: const Duration(seconds: 3),
             behavior: SnackBarBehavior.floating,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Model/buyer_order_model.dart';
 
 /// Common widget for displaying order cards across all order status tabs
@@ -31,10 +32,10 @@ class OrderCardWidget extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: context.paddingOnly(bottom: 16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.borderRadius(16),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.08),
@@ -47,9 +48,9 @@ class OrderCardWidget extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          Container(height: 4, color: order.statusColor),
+          Container(height: context.h(4), color: order.statusColor),
           Padding(
-            padding: const EdgeInsets.all(14),
+            padding: context.paddingAll(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_provider.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 
 class ProductTabsSection extends StatefulWidget {
   final BuyerProductModel product;
@@ -31,9 +33,11 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
       children: [
         Row(
           children: [
-            _buildTab(context, 'Description', 0),
-            _buildTab(context, 'Specifications', 1),
-            _buildTab(context, 'Variants', 2),
+            _buildTab(context, AppStrings.description, 0),
+            _buildTab(context, AppStrings.specifications, 1),
+            // TODO: Add product variants tab
+            // _buildTab(context, AppStrings.selectVariant, 2),
+            _buildTab(context, AppStrings.productVariants, 2),
           ],
         ),
         const SizedBox(height: 16),
@@ -55,7 +59,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
           });
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: context.paddingSym(vertical: 12),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -74,7 +78,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
               color: isSelected
                   ? colorScheme.primary
                   : colorScheme.onSurfaceVariant,
-              fontSize: 12,
+              fontSize: context.sp(12),
             ),
           ),
         ),
@@ -113,14 +117,14 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
 
     if (shortDescription.isEmpty && longDescription.isEmpty) {
       return Container(
-        padding: const EdgeInsets.all(16),
+        padding: context.paddingAll(16),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: context.borderRadius(8),
         ),
         child: Center(
           child: Text(
-            'No description available',
+            AppStrings.noDescriptionAvailable,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               fontStyle: FontStyle.italic,
@@ -131,7 +135,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
     }
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10),
+      padding: context.paddingSym(horizontal: 10),
       width: double.infinity,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
@@ -144,7 +148,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
           // Short Description
           if (shortDescription.isNotEmpty) ...[
             Text(
-              'Overview',
+              AppStrings.overview,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -154,18 +158,18 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
             Text(
               shortDescription,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: context.sp(14),
                 color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                 height: 1.6,
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: context.h(10)),
           ],
 
           // Long Description
           if (longDescription.isNotEmpty) ...[
             Text(
-              'Detailed Description',
+              AppStrings.detailedDescription,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -178,7 +182,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
           // Tags (if available)
           if (widget.product.tags.isNotEmpty) ...[
             Text(
-              'Tags',
+              AppStrings.tags,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -186,17 +190,14 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
               ),
             ),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: context.w(8),
+              runSpacing: context.h(8),
               children: widget.product.tags.map((tag) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
+                  padding: context.paddingSym(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: context.borderRadius(16),
                     border: Border.all(
                       color: Theme.of(
                         context,
@@ -206,7 +207,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
                   child: Text(
                     '#$tag',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: context.sp(12),
                       color: Theme.of(
                         context,
                       ).colorScheme.onSurface.withOpacity(0.7),
@@ -333,14 +334,14 @@ Widget _buildSpecificationsTab(BuildContext context, product) {
 
   if (!hasDimensions && !hasWeight && !hasDimensionSpec) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: context.borderRadius(8),
       ),
       child: Center(
         child: Text(
-          'No specifications available',
+          AppStrings.noSpecificationsAvailable,
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
             fontStyle: FontStyle.italic,
@@ -351,91 +352,108 @@ Widget _buildSpecificationsTab(BuildContext context, product) {
   }
 
   return Container(
-    padding: const EdgeInsets.all(16),
+    padding: context.paddingAll(16),
     decoration: BoxDecoration(
       color: Colors.grey[50],
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: context.borderRadius(8),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Product Specifications',
+          AppStrings.productSpecifications,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: context.sp(16),
             fontWeight: FontWeight.w600,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.h(16)),
 
         // Stock Information
         _buildSpecItem(
-          label: 'Stock Status',
+          context: context,
+          label: AppStrings.stockStatus,
           value: product.stockStatus,
           valueColor: product.isInStock ? Colors.green : Colors.red,
         ),
 
         _buildSpecItem(
-          label: 'Available Quantity',
-          value: '${product.stockQuantity} units',
+          context: context,
+          label: AppStrings.availableQuantity,
+          value: AppStrings.unitsCount.replaceFirst(
+            '%s',
+            '${product.stockQuantity}',
+          ),
         ),
 
         if (product.lowStockAlert != null) ...[
           _buildSpecItem(
-            label: 'Low Stock Alert',
-            value: '${product.lowStockAlert} units',
+            context: context,
+            label: AppStrings.lowStockAlertLabel,
+            value: AppStrings.unitsCount.replaceFirst(
+              '%s',
+              '${product.lowStockAlert}',
+            ),
           ),
         ],
 
         // SKU
         if (product.sku != null && product.sku!.isNotEmpty) ...[
-          _buildSpecItem(label: 'SKU', value: product.sku!),
+          _buildSpecItem(context: context, label: 'SKU', value: product.sku!),
         ],
 
         // Dimensions
         if (hasDimensions) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           Text(
-            'Dimensions',
+            AppStrings.dimensions,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.sp(14),
               fontWeight: FontWeight.w600,
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
 
           if (dimensions!.length != null) ...[
             _buildSpecItem(
-              label: 'Length',
+              context: context,
+              label: AppStrings.length,
               value: '${dimensions.length!.toStringAsFixed(1)} cm',
             ),
           ],
 
           if (dimensions.width != null) ...[
             _buildSpecItem(
-              label: 'Width',
+              context: context,
+              label: AppStrings.width,
               value: '${dimensions.width!.toStringAsFixed(1)} cm',
             ),
           ],
 
           if (dimensions.height != null) ...[
             _buildSpecItem(
-              label: 'Height',
+              context: context,
+              label: AppStrings.height,
               value: '${dimensions.height!.toStringAsFixed(1)} cm',
             ),
           ],
 
           if (dimensions.formatted != null) ...[
-            _buildSpecItem(label: 'Formatted', value: dimensions.formatted!),
+            _buildSpecItem(
+              context: context,
+              label: AppStrings.formatted,
+              value: dimensions.formatted!,
+            ),
           ],
         ],
 
         // Weight
         if (hasWeight) ...[
           _buildSpecItem(
-            label: 'Weight',
+            context: context,
+            label: AppStrings.weight,
             value: '${weight!.toStringAsFixed(2)} kg',
           ),
         ],
@@ -443,55 +461,74 @@ Widget _buildSpecificationsTab(BuildContext context, product) {
         // Dimension Spec (additional dimension info)
         if (hasDimensionSpec) ...[
           _buildSpecItem(
-            label: 'Dimension Specification',
+            context: context,
+            label: AppStrings.dimensionSpecification,
             value: dimensionSpec!,
           ),
         ],
 
         // Additional Product Info
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
         Text(
-          'Product Information',
+          AppStrings.productInformation,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.grey[700],
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
 
-        _buildSpecItem(label: 'Category', value: product.category),
+        _buildSpecItem(
+          context: context,
+          label: AppStrings.categoryLabel,
+          value: product.category,
+        ),
 
         if (product.currency.isNotEmpty) ...[
-          _buildSpecItem(label: 'Currency', value: product.currency),
+          _buildSpecItem(
+            context: context,
+            label: 'Currency',
+            value: product.currency,
+          ),
         ],
 
         if (product.taxRate != null && product.taxRate! > 0) ...[
           _buildSpecItem(
-            label: 'Tax Rate',
+            context: context,
+            label: AppStrings.taxRate,
             value: '${product.taxRate!.toStringAsFixed(2)}%',
           ),
         ],
 
         // Performance Metrics
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
         Text(
-          'Performance',
+          AppStrings.performance,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: Colors.grey[700],
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
 
-        _buildSpecItem(label: 'Views', value: '${product.views}'),
+        _buildSpecItem(
+          context: context,
+          label: AppStrings.views,
+          value: '${product.views}',
+        ),
 
-        _buildSpecItem(label: 'Total Sales', value: '${product.salesCount}'),
+        _buildSpecItem(
+          context: context,
+          label: AppStrings.totalSales,
+          value: '${product.salesCount}',
+        ),
 
         if (product.rating != null) ...[
           _buildSpecItem(
-            label: 'Average Rating',
+            context: context,
+            label: AppStrings.averageRating,
             value: '${product.rating!.toStringAsFixed(1)} / 5.0',
             valueColor: Colors.amber,
           ),
@@ -499,16 +536,22 @@ Widget _buildSpecificationsTab(BuildContext context, product) {
 
         if (product.reviewCount != null) ...[
           _buildSpecItem(
-            label: 'Total Reviews',
+            context: context,
+            label: AppStrings.totalReviews,
             value: '${product.reviewCount}',
           ),
         ],
 
-        _buildSpecItem(label: 'Created', value: _formatDate(product.createdAt)),
+        _buildSpecItem(
+          context: context,
+          label: AppStrings.created,
+          value: _formatDate(product.createdAt),
+        ),
 
         if (product.updatedAt != product.createdAt) ...[
           _buildSpecItem(
-            label: 'Last Updated',
+            context: context,
+            label: AppStrings.lastUpdated,
             value: _formatDate(product.updatedAt),
           ),
         ],
@@ -518,33 +561,34 @@ Widget _buildSpecificationsTab(BuildContext context, product) {
 }
 
 Widget _buildSpecItem({
+  required BuildContext context,
   required String label,
   required String value,
   Color? valueColor,
 }) {
   return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
+    padding: context.paddingSym(vertical: 6),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 140,
+          width: context.w(140),
           child: Text(
             '$label:',
             style: TextStyle(
               fontWeight: FontWeight.w500,
               color: Colors.grey[700],
-              fontSize: 14,
+              fontSize: context.sp(14),
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: context.w(12)),
         Expanded(
           child: Text(
             value,
             style: TextStyle(
               color: valueColor ?? Colors.grey[700],
-              fontSize: 14,
+              fontSize: context.sp(14),
             ),
           ),
         ),
@@ -581,24 +625,28 @@ Widget _buildVariantsTab(
 ) {
   if (product.variants.isEmpty) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: context.borderRadius(8),
       ),
       child: Center(
         child: Column(
           children: [
-            Icon(Icons.inventory_2_outlined, size: 48, color: Colors.grey[400]),
-            const SizedBox(height: 12),
+            Icon(
+              Icons.inventory_2_outlined,
+              size: context.r(48),
+              color: Colors.grey[400],
+            ),
+            SizedBox(height: context.h(12)),
             Text(
-              'No variants available',
+              AppStrings.noVariantsAvailable,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                 fontStyle: FontStyle.italic,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.h(8)),
             Text(
               'This product comes in standard configuration only',
               style: TextStyle(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_provider.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_widgets.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
@@ -24,7 +25,7 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
       create: (_) => SellerOwnAdProvider(),
       child: Scaffold(
         appBar: CustomAppBar(
-          title: 'My Product Ads',
+          title: AppStrings.myProductAds,
           showBackButton: true,
         ),
         body: Consumer<SellerOwnAdProvider>(
@@ -65,10 +66,10 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
     if (provider.isLoading && provider.ads.isEmpty) {
       return Center(
         child: SizedBox(
-          width: 48,
-          height: 48,
+          width: context.w(48),
+          height: context.h(48),
           child: CircularProgressIndicator(
-            strokeWidth: 2.5,
+            strokeWidth: context.r(2.5),
             color: colorScheme.primary,
           ),
         ),
@@ -77,7 +78,7 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
 
     if (provider.hasError && provider.ads.isEmpty) {
       return ProductAdsErrorState(
-        message: provider.errorMessage ?? 'An error occurred',
+        message: provider.errorMessage ?? AppStrings.anErrorOccurred,
         onRetry: () => provider.loadAds(),
       );
     }
@@ -91,9 +92,10 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
       );
     }
 
-    final padding = ScreenUtils.space(20);
+    final pad = context.w(20);
+    final bottomPad = context.h(20) + context.h(24);
     return ListView.builder(
-      padding: EdgeInsets.fromLTRB(padding, padding, padding, padding + ScreenUtils.space(24)),
+      padding: EdgeInsets.fromLTRB(pad, pad, pad, bottomPad),
       itemCount: provider.filteredAds.length + (provider.hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == provider.filteredAds.length) {
@@ -106,13 +108,13 @@ class _SellerOwnAdsScreenState extends State<SellerOwnAdsScreen> {
             }
           });
           return Padding(
-            padding: EdgeInsets.all(ScreenUtils.space(16)),
+            padding: context.paddingAll(16),
             child: Center(
               child: SizedBox(
-                width: 28,
-                height: 28,
+                width: context.w(28),
+                height: context.h(28),
                 child: CircularProgressIndicator(
-                  strokeWidth: 2,
+                  strokeWidth: context.r(2),
                   color: colorScheme.primary,
                 ),
               ),

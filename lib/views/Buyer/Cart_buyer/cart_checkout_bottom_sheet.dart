@@ -2,8 +2,10 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 import 'package:wood_service/widgets/app_input_decoration.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
@@ -167,7 +169,7 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Checkout',
+                      AppStrings.checkout,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,

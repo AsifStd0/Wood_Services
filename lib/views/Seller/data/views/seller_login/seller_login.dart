@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/forgot_password/forgot_password.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_viewmodel.dart';
-import 'package:wood_service/views/Seller/seller_signup/seller_signup.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/seller_signup.dart';
 import 'package:wood_service/widgets/custom_text_style.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
@@ -154,8 +155,8 @@ class _SellerLoginState extends State<SellerLogin>
                               vertical: context.h(14),
                             ),
                             child: AuthBottomTextData(
-                              questionText: "Don't have an account? ",
-                              actionText: "Sign Up",
+                              questionText: AppStrings.dontHaveAccount.trimRight(),
+                              actionText: AppStrings.signUp,
                               onPressed: () {
                                 Navigator.of(context).pushReplacement(
                                   MaterialPageRoute(
@@ -268,13 +269,13 @@ class _SellerLoginState extends State<SellerLogin>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           CustomText(
-                            'Welcome Seller',
+                            AppStrings.welcomeSeller,
                             type: CustomTextType.headingLittleLarge,
                             color: colorScheme.primary,
                           ),
                           SizedBox(height: context.h(2)),
                           Text(
-                            'Login to continue your future journey',
+                            AppStrings.loginToContinueJourney,
                             style: AppCustomTextStyle.appSubtitle(context)
                                 .copyWith(
                                   fontSize: context.sp(13),
@@ -296,7 +297,7 @@ class _SellerLoginState extends State<SellerLogin>
                       // Email
                       CustomTextFormField(
                         controller: viewModel.loginEmailController,
-                        hintText: 'Email Address',
+                        hintText: AppStrings.emailAddress.replaceAll(' *', ''),
                         prefixIcon: Icon(
                           Icons.email,
                           color: colorScheme.onSurfaceVariant,
@@ -304,20 +305,18 @@ class _SellerLoginState extends State<SellerLogin>
                         textInputType: TextInputType.emailAddress,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Email is required';
+                            return AppStrings.emailRequired;
                           }
                           if (!value.contains('@')) {
-                            return 'Please enter a valid email';
+                            return AppStrings.validEmail;
                           }
                           return null;
                         },
                       ),
                       SizedBox(height: context.h(14)),
-
-                      // Password
                       CustomTextFormField(
                         controller: viewModel.loginPasswordController,
-                        hintText: 'Password',
+                        hintText: AppStrings.password,
                         prefixIcon: Icon(
                           Icons.lock,
                           color: colorScheme.onSurfaceVariant,
@@ -325,10 +324,10 @@ class _SellerLoginState extends State<SellerLogin>
                         obscureText: viewModel.obscurePassword,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Password is required';
+                            return AppStrings.passwordRequired;
                           }
                           if (value.length < 6) {
-                            return 'Password must be at least 6 characters';
+                            return AppStrings.passwordMinLength;
                           }
                           return null;
                         },
@@ -359,7 +358,7 @@ class _SellerLoginState extends State<SellerLogin>
                             );
                           },
                           child: Text(
-                            'Forgot Password?',
+                            AppStrings.forgotPassword,
                             style: TextStyle(
                               color: colorScheme.primary,
                               fontSize: context.sp(14),
@@ -397,7 +396,7 @@ class _SellerLoginState extends State<SellerLogin>
                                   ),
                                 )
                               : Text(
-                                  'Login',
+                                  AppStrings.login,
                                   style: TextStyle(
                                     fontSize: context.sp(16),
                                     fontWeight: FontWeight.w600,
@@ -435,7 +434,7 @@ class _SellerLoginState extends State<SellerLogin>
                               horizontal: context.w(12),
                             ),
                             child: Text(
-                              'Or continue with',
+                              AppStrings.orContinueWith,
                               style: TextStyle(
                                 color: colorScheme.onSurfaceVariant,
                                 fontSize: context.sp(12),

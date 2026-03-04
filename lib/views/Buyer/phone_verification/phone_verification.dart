@@ -1,6 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Buyer/buyer_main/buyer_main.dart';
 import 'package:wood_service/widgets/custom_button.dart';
@@ -61,25 +64,32 @@ class _VerificationScreenState extends State<PhoneVerificationScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.black87),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          "Verification",
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600),
+        title: Text(
+          AppStrings.verification,
+          style: TextStyle(
+            color: Colors.black87,
+            fontWeight: FontWeight.w600,
+            fontSize: context.sp(18),
+          ),
         ),
         centerTitle: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+        padding: context.paddingSym(horizontal: 24, vertical: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              "Enter the code",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+            Text(
+              AppStrings.enterTheCode,
+              style: TextStyle(
+                fontSize: context.sp(20),
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              "We sent a verification code to",
-              style: TextStyle(fontSize: 14, color: Colors.black54),
+            SizedBox(height: context.h(8)),
+            Text(
+              AppStrings.weSentVerificationCodeTo,
+              style: TextStyle(fontSize: context.sp(14), color: Colors.black54),
             ),
             const Text(
               "elena.garcia@email.com",
@@ -89,7 +99,7 @@ class _VerificationScreenState extends State<PhoneVerificationScreen> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: context.h(32)),
 
             // PIN input boxes
             PinCodeTextField(
@@ -111,30 +121,36 @@ class _VerificationScreenState extends State<PhoneVerificationScreen> {
               ),
               onChanged: (value) {},
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
 
             // Resend section
             Center(
               child: Column(
                 children: [
-                  const Text(
+                  Text(
                     "Didn’t receive code?",
-                    style: TextStyle(fontSize: 14, color: Colors.black54),
+                    style: TextStyle(
+                      fontSize: context.sp(14),
+                      color: Colors.black54,
+                    ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: context.h(4)),
                   GestureDetector(
                     onTap: _isResendAvailable ? _startTimer : null,
                     child: RichText(
                       text: TextSpan(
-                        style: TextStyle(fontSize: 14, color: Colors.black87),
+                        style: TextStyle(
+                          fontSize: context.sp(14),
+                          color: Colors.black87,
+                        ),
                         children: [
                           TextSpan(
-                            text: "Resend in ",
+                            text: AppStrings.resendIn,
                             style: const TextStyle(color: Colors.black54),
                           ),
                           TextSpan(
                             text: _isResendAvailable
-                                ? "Resend Now"
+                                ? AppStrings.resendNow
                                 : '$_seconds',
                             style: TextStyle(
                               color: accentColor,
@@ -145,11 +161,11 @@ class _VerificationScreenState extends State<PhoneVerificationScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: context.h(12)),
                   TextButton(
                     onPressed: () {},
-                    child: const Text(
-                      "Change phone/email",
+                    child: Text(
+                      AppStrings.changePhoneEmail,
                       style: TextStyle(
                         color: Colors.black54,
                         decoration: TextDecoration.underline,
@@ -164,7 +180,7 @@ class _VerificationScreenState extends State<PhoneVerificationScreen> {
             // Verify button
             // Verify button
             CustomButtonUtils.login(
-              title: 'Verify',
+              title: AppStrings.verify,
               backgroundColor: AppColors.brightOrange,
               onPressed: () {
                 // context.push('/main_buyer');

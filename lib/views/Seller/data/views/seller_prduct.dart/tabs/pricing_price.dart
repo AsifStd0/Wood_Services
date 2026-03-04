@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_model.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -129,22 +131,24 @@ class _PricingTabState extends State<PricingTab> {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: context.paddingAll(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSectionHeader(
-            'Pricing Details',
-            'Set your product pricing, discounts, and offers',
+            context,
+            AppStrings.pricingDetails,
+            AppStrings.setProductPricingDiscounts,
           ),
 
           // Base Price
           _buildPriceField(
+            context,
             _priceController,
             _priceFocusNode,
-            'Base Price *',
-            'Set the regular price for your product',
-            '0.00',
+            AppStrings.basePrice,
+            AppStrings.setRegularPrice,
+            AppStrings.hintPrice,
             Icons.attach_money_rounded,
             (value) {
               // Only update if value is valid or empty
@@ -158,15 +162,16 @@ class _PricingTabState extends State<PricingTab> {
               }
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Sale Price
           _buildPriceField(
+            context,
             _salePriceController,
             _salePriceFocusNode,
-            'Sale Price (Optional)',
-            'Discounted price for promotions',
-            '0.00',
+            AppStrings.salePriceOptional,
+            AppStrings.discountedPriceForPromotions,
+            AppStrings.hintPrice,
             Icons.local_offer_rounded,
             (value) {
               if (value.isEmpty) {
@@ -179,15 +184,16 @@ class _PricingTabState extends State<PricingTab> {
               }
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Cost Price
           _buildPriceField(
+            context,
             _costPriceController,
             _costPriceFocusNode,
-            'Cost Price (Optional)',
-            'Your cost price for profit calculation',
-            '0.00',
+            AppStrings.costPriceOptional,
+            AppStrings.costPriceForProfitCalculation,
+            AppStrings.hintPrice,
             Icons.account_balance_wallet_rounded,
             (value) {
               if (value.isEmpty) {
@@ -200,12 +206,13 @@ class _PricingTabState extends State<PricingTab> {
               }
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Tax Rate
           _buildDropdownField(
-            'Tax Rate',
-            'Configure tax rates for this product',
+            context,
+            AppStrings.taxRate,
+            AppStrings.configureTaxRates,
             Icons.receipt_rounded,
             _taxRate,
             const ['0', '5', '10', '12', '15', '18', '20'],
@@ -216,12 +223,13 @@ class _PricingTabState extends State<PricingTab> {
               }
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Currency
           _buildDropdownField(
-            'Currency *',
-            'Select the currency for pricing (Required)',
+            context,
+            AppStrings.currencyRequired,
+            AppStrings.selectCurrencyForPricing,
             Icons.currency_exchange_rounded,
             _currency,
             const ['USD', 'EUR', 'GBP', 'INR', 'PKR', 'CAD', 'AUD'],
@@ -231,17 +239,18 @@ class _PricingTabState extends State<PricingTab> {
               }
             },
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Price Summary
-          _buildPriceSummary(product),
-          const SizedBox(height: 80),
+          _buildPriceSummary(context, product),
+          SizedBox(height: context.h(80)),
         ],
       ),
     );
   }
 
   Widget _buildPriceField(
+    BuildContext context,
     TextEditingController controller,
     FocusNode focusNode,
     String title,
@@ -254,9 +263,9 @@ class _PricingTabState extends State<PricingTab> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: _buildLabelStyle(context: context)),
-        const SizedBox(height: 4),
+        SizedBox(height: context.h(4)),
         Text(subtitle, style: _buildSubtitleStyle(context: context)),
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
         CustomTextFormField(
           controller: controller,
           focusNode: focusNode,
@@ -270,6 +279,7 @@ class _PricingTabState extends State<PricingTab> {
   }
 
   Widget _buildDropdownField(
+    BuildContext context,
     String title,
     String subtitle,
     IconData icon,
@@ -283,36 +293,33 @@ class _PricingTabState extends State<PricingTab> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: _buildLabelStyle(context: context)),
-        const SizedBox(height: 4),
+        SizedBox(height: context.h(4)),
         Text(subtitle, style: _buildSubtitleStyle(context: context)),
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
 
         Container(
           key: ValueKey('${title}_$currentValue'),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: context.borderRadius(10),
             border: Border.all(color: Colors.grey.withOpacity(0.5)),
           ),
           child: DropdownButtonFormField<String>(
             value: currentValue.isNotEmpty ? currentValue : null,
             decoration: InputDecoration(
-              hintText: 'Select',
+              hintText: AppStrings.select,
               prefixIcon: Icon(icon, color: Colors.grey[400]),
               fillColor: colorScheme.surface,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: context.borderRadius(8),
                 borderSide: BorderSide(color: colorScheme.outline),
               ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 16,
-              ),
+              contentPadding: context.paddingSym(horizontal: 12, vertical: 16),
             ),
             items: options.map((option) {
               String displayText;
               switch (option) {
                 case '0':
-                  displayText = '0% - No Tax';
+                  displayText = AppStrings.taxPercent0;
                   break;
                 case '5':
                   displayText = '5%';
@@ -347,7 +354,7 @@ class _PricingTabState extends State<PricingTab> {
     );
   }
 
-  Widget _buildPriceSummary(SellerProduct product) {
+  Widget _buildPriceSummary(BuildContext context, SellerProduct product) {
     final sellingPrice =
         product.salePrice ?? product.price; // ✅ FIXED: product.price
     final taxAmount = sellingPrice * (product.taxRate / 100);
@@ -357,10 +364,10 @@ class _PricingTabState extends State<PricingTab> {
         : null;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
         color: Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.borderRadius(12),
         border: Border.all(color: Color(0xFF667EEA).withOpacity(0.2)),
       ),
       child: Column(
@@ -368,10 +375,10 @@ class _PricingTabState extends State<PricingTab> {
         children: [
           Row(
             children: [
-              Icon(Icons.calculate_rounded, color: Color(0xFF667EEA), size: 20),
-              const SizedBox(width: 8),
+              Icon(Icons.calculate_rounded, color: Color(0xFF667EEA), size: context.r(20)),
+              SizedBox(width: context.w(8)),
               Text(
-                'Price Summary',
+                AppStrings.priceSummary,
                 style: _buildLabelStyle(
                   context: context,
                   color: Color(0xFF667EEA),
@@ -379,30 +386,35 @@ class _PricingTabState extends State<PricingTab> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.h(12)),
           _buildSummaryRow(
-            'Base Price',
+            context,
+            AppStrings.basePriceLabel,
             '\$${product.price.toStringAsFixed(2)}', // ✅ FIXED: product.price
           ),
           if (product.salePrice != null)
             _buildSummaryRow(
-              'Sale Price',
+              context,
+              AppStrings.salePriceLabel,
               '\$${product.salePrice!.toStringAsFixed(2)}',
             ),
           _buildSummaryRow(
-            'Tax (${product.taxRate}%)',
+            context,
+            AppStrings.taxLabel.replaceFirst('%s', product.taxRate.toString()),
             '\$${taxAmount.toStringAsFixed(2)}',
           ),
-          const Divider(height: 20),
+          Divider(height: context.h(20)),
           _buildSummaryRow(
-            'Final Price',
+            context,
+            AppStrings.finalPrice,
             '\$${finalPrice.toStringAsFixed(2)}',
             isBold: true,
             color: Color(0xFF667EEA),
           ),
           if (profit != null)
             _buildSummaryRow(
-              'Profit',
+              context,
+              AppStrings.profit,
               '\$${profit.toStringAsFixed(2)}',
               isBold: true,
               color: profit >= 0 ? Colors.green : Colors.red,
@@ -413,20 +425,21 @@ class _PricingTabState extends State<PricingTab> {
   }
 
   Widget _buildSummaryRow(
+    BuildContext context,
     String label,
     String value, {
     bool isBold = false,
     Color? color,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: context.paddingSym(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.sp(14),
               color: Colors.grey[700],
               fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
             ),
@@ -434,7 +447,7 @@ class _PricingTabState extends State<PricingTab> {
           Text(
             value,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.sp(14),
               color: color ?? Colors.grey[800],
               fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
             ),
@@ -444,20 +457,24 @@ class _PricingTabState extends State<PricingTab> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String subtitle) {
+  Widget _buildSectionHeader(
+    BuildContext context,
+    String title,
+    String subtitle,
+  ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: context.paddingSym(vertical: 10),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.borderRadius(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
-          const SizedBox(height: 4),
+          SizedBox(height: context.h(4)),
           Text(subtitle, style: _buildSubtitleStyle(context: context)),
         ],
       ),
@@ -472,7 +489,7 @@ class _PricingTabState extends State<PricingTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return TextStyle(
-      fontSize: fontSize,
+      fontSize: context.sp(fontSize),
       fontWeight: FontWeight.w600,
       color: color ?? colorScheme.onSurface,
     );
@@ -482,7 +499,7 @@ class _PricingTabState extends State<PricingTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return TextStyle(
-      fontSize: 14,
+      fontSize: context.sp(14),
       color: colorScheme.onSurface.withOpacity(0.7),
     );
   }

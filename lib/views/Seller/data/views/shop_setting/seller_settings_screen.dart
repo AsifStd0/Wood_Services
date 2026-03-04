@@ -6,6 +6,7 @@ import 'package:wood_service/app/app_theme_provider.dart';
 import 'package:wood_service/app/index.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/selller_setting_provider.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/setting_data/seller_settings_repository.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/status/seller_stats_screen.dart';
@@ -42,14 +43,14 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           return AlertDialog(
             backgroundColor: colorScheme.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: context.borderRadius(20),
             ),
             title: Row(
               children: [
-                Icon(Icons.logout_rounded, color: colorScheme.error, size: 26),
-                const SizedBox(width: 12),
+                Icon(Icons.logout_rounded, color: colorScheme.error, size: context.sp(26)),
+                SizedBox(width: context.w(12)),
                 Text(
-                  'Confirm Logout',
+                  AppStrings.confirmLogout,
                   style: theme.textTheme.titleLarge?.copyWith(
                     color: colorScheme.onSurface,
                   ),
@@ -57,7 +58,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
               ],
             ),
             content: Text(
-              'Are you sure you want to logout? You will need to sign in again to access your account.',
+              AppStrings.areYouSureLogout,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -87,7 +88,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                         } else if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: const Text('Logout failed'),
+                              content: Text(AppStrings.logoutFailed),
                               backgroundColor: colorScheme.error,
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -98,13 +99,13 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                   backgroundColor: colorScheme.error,
                   foregroundColor: colorScheme.onError,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: context.borderRadius(12),
                   ),
                 ),
                 child: provider.isLoading
                     ? SizedBox(
-                        width: 22,
-                        height: 22,
+                        width: context.w(22),
+                        height: context.h(22),
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: colorScheme.onError,
@@ -134,7 +135,7 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                 provider.isEditing ? Icons.close_rounded : Icons.edit_rounded,
                 color: colorScheme.onSurface,
               ),
-              tooltip: provider.isEditing ? 'Cancel' : 'Edit profile',
+              tooltip: provider.isEditing ? AppStrings.cancel : AppStrings.editProfile,
               onPressed: () {
                 if (provider.isEditing) {
                   provider.setEditing(false);
@@ -178,56 +179,56 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+            padding: EdgeInsets.fromLTRB(context.w(20), context.h(16), context.w(20), context.h(32)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildShopHeaderCard(context, provider),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 _buildQuickActionsSection(context, provider),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 _buildMyAdsSection(context),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 _buildMainInfoContainer(context, provider),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 _buildSectionCard(
                   context,
-                  title: 'Shop Branding',
+                  title: AppStrings.shopBranding,
                   icon: Icons.palette_rounded,
                   child: _buildShopBrandingSection(context, provider),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 _buildSectionCard(
                   context,
-                  title: 'Bank Details',
+                  title: AppStrings.bankDetailsForPayouts,
                   icon: Icons.account_balance_rounded,
                   child: _buildBankDetailsSection(context, provider),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 _buildSectionCard(
                   context,
-                  title: 'Business Documents',
+                  title: AppStrings.businessDocumentsRequired,
                   icon: Icons.description_rounded,
                   child: _buildDocumentsSection(context, provider),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 if (provider.isEditing) ...[
                   _buildSaveButton(context, provider),
-                  const SizedBox(height: 24),
+                  SizedBox(height: context.h(24)),
                 ],
 
                 _buildPreferencesSection(context),
-                const SizedBox(height: 24),
+                SizedBox(height: context.h(24)),
 
                 _buildLogoutSection(context, provider),
-                const SizedBox(height: 32),
+                SizedBox(height: context.h(32)),
               ],
             ),
           );

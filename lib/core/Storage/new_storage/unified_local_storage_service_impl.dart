@@ -1,8 +1,9 @@
 // unified_local_storage_service_impl.dart
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:wood_service/core/services/new_storage/base_local_storage_service.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_model.dart';
+import 'package:wood_service/core/Storage/new_storage/base_local_storage_service.dart';
+import 'package:wood_service/views/Seller/data/models/register_model.dart';
 
 class UnifiedLocalStorageServiceImpl implements BaseLocalStorageService {
   static const String _userDataKey = 'user_data';
@@ -172,47 +173,45 @@ class UnifiedLocalStorageServiceImpl implements BaseLocalStorageService {
   }
 
   // Generic string storage methods
-  @override
+
   Future<void> saveString(String key, String value) async {
     await _prefs.setString(key, value);
   }
 
-  @override
   Future<String?> getString(String key) async {
     return _prefs.getString(key);
   }
 
   // Generic boolean storage methods
-  @override
+
   Future<void> saveBool(String key, bool value) async {
     await _prefs.setBool(key, value);
   }
 
-  @override
   Future<bool?> getBool(String key) async {
     return _prefs.getBool(key);
   }
 
   // Generic delete method
-  @override
+
   Future<void> delete(String key) async {
     await _prefs.remove(key);
   }
 
   // Generic clear all method
-  @override
+
   Future<void> clearAll() async {
     await _prefs.clear();
   }
 
   // Check if key exists
-  @override
+
   Future<bool> containsKey(String key) async {
     return _prefs.containsKey(key);
   }
 
   // Get all keys
-  @override
+
   Future<Set<String>> getAllKeys() async {
     return _prefs.getKeys();
   }

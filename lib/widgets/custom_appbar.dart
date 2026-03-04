@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -53,8 +55,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: showBackButton ? _buildBackButton(context) : null,
       title: showSearch ? _buildSearchBar(context) : _buildTitle(context),
       actions: [
-        if (showNotification) _buildNotificationButton(),
-        ...?_buildActionButtons(),
+        if (showNotification) _buildNotificationButton(context),
+        ...?_buildActionButtons(context),
       ],
     );
   }
@@ -66,7 +68,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     return Text(
       title,
       style: TextStyle(
-        fontSize: fontSize ?? 18,
+        fontSize: fontSize ?? context.sp(18),
         fontWeight: FontWeight.w700,
         color: color,
         letterSpacing: -0.5,
@@ -101,10 +103,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         // Search field
         Expanded(
           child: Container(
-            height: 35,
+            height: context.h(35),
             decoration: BoxDecoration(
               color: surface,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: context.borderRadius(10),
               border: Border.all(color: borderColor, width: 0.5),
               boxShadow: [
                 BoxShadow(
@@ -122,30 +124,30 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                     controller: searchController,
                     onChanged: onSearchChanged,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: context.sp(14),
                       height: 1.0,
                       color: colorScheme.onSurface,
                     ),
                     decoration: InputDecoration(
-                      hintText: "Search products...",
-                      hintStyle: TextStyle(fontSize: 14, color: hintColor),
+                      hintText: AppStrings.searchProducts,
+                      hintStyle: TextStyle(fontSize: context.sp(14), color: hintColor),
                       border: InputBorder.none,
                       fillColor: surface,
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.only(
-                        left: 12,
-                        right: 8,
-                        bottom: 5,
+                      contentPadding: EdgeInsets.only(
+                        left: context.w(12),
+                        right: context.w(8),
+                        bottom: context.h(5),
                       ),
                       isDense: true,
                     ),
                   ),
                 ),
                 Container(
-                  margin: const EdgeInsets.only(right: 10),
+                  margin: EdgeInsets.only(right: context.w(10)),
                   alignment: Alignment.center,
-                  child: Icon(Icons.search, color: hintColor, size: 18),
+                  child: Icon(Icons.search, color: hintColor, size: context.sp(18)),
                 ),
               ],
             ),
@@ -159,7 +161,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(left: 12),
+      padding: EdgeInsets.only(left: context.w(12)),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -167,8 +169,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           customBorder: const CircleBorder(),
           splashColor: colorScheme.onSurface.withOpacity(0.12),
           child: Container(
-            width: 30,
-            height: 30,
+            width: context.w(30),
+            height: context.h(30),
             decoration: BoxDecoration(
               color: colorScheme.surface,
               shape: BoxShape.circle,
@@ -184,7 +186,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             alignment: Alignment.center,
             child: Icon(
               Icons.arrow_back,
-              size: 20,
+              size: context.sp(20),
               color: colorScheme.onSurface,
             ),
           ),
@@ -193,29 +195,29 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget _buildNotificationButton() {
+  Widget _buildNotificationButton(BuildContext context) {
     return Stack(
       children: [
         IconButton(
-          icon: const Icon(Icons.notifications_none_rounded, size: 24),
+          icon: Icon(Icons.notifications_none_rounded, size: context.sp(24)),
           onPressed: () {},
         ),
         if (notificationCount != null && notificationCount! > 0)
           Positioned(
-            right: 8,
-            top: 8,
+            right: context.w(8),
+            top: context.h(8),
             child: Container(
-              padding: const EdgeInsets.all(2),
+              padding: context.paddingAll(2),
               decoration: const BoxDecoration(
                 color: Colors.red,
                 shape: BoxShape.circle,
               ),
-              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+              constraints: BoxConstraints(minWidth: context.w(16), minHeight: context.h(16)),
               child: Text(
                 notificationCount! > 9 ? '9+' : notificationCount.toString(),
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
-                  fontSize: 10,
+                  fontSize: context.sp(10),
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
@@ -226,12 +228,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  List<Widget>? _buildActionButtons() {
+  List<Widget>? _buildActionButtons(BuildContext context) {
     if (actions == null) return null;
     return actions!
         .map(
           (action) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: context.paddingSym(horizontal: 4),
             child: action,
           ),
         )

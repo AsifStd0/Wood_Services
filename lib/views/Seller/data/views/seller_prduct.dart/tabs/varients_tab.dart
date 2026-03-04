@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_model.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -32,13 +34,13 @@ class _VariantsTabState extends State<VariantsTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header
           Text(
-            'Product Variants',
+            AppStrings.productVariants,
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w600,
@@ -47,17 +49,17 @@ class _VariantsTabState extends State<VariantsTab> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Add different options like sizes, colors, or materials',
+            AppStrings.addVariantOptions,
             style: TextStyle(color: colorScheme.onSurface.withOpacity(0.7)),
           ),
           const SizedBox(height: 24),
 
           // Add Variant Form
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: context.paddingAll(16),
             decoration: BoxDecoration(
               color: colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.borderRadius(12),
               border: Border.all(color: colorScheme.outline),
             ),
             child: Column(
@@ -73,8 +75,8 @@ class _VariantsTabState extends State<VariantsTab> {
                   child: DropdownButtonFormField<String>(
                     value: _selectedType,
                     decoration: InputDecoration(
-                      labelText: 'Variant Type',
-                      hintText: 'Select a category',
+                    labelText: AppStrings.variantType,
+                    hintText: AppStrings.selectCategory,
                       fillColor: colorScheme.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Model/buyer_order_model.dart';
 import 'package:wood_service/views/Buyer/order_screen/buyer_order_provider.dart';
 import 'package:wood_service/views/Buyer/order_screen/order_status/comman_widget.dart';
@@ -12,14 +14,14 @@ class CompletedOrdersTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (orders.isEmpty) {
-      return const OrderEmptyState(
-        message: 'No completed orders',
+      return OrderEmptyState(
+        message: AppStrings.noCompletedOrders,
         icon: Icons.verified_outlined,
       );
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: EdgeInsets.fromLTRB(context.w(16), context.h(16), context.w(16), context.h(24)),
       itemCount: orders.length,
       itemBuilder: (context, index) {
         return _buildOrderCard(context, orders[index]);
@@ -38,7 +40,7 @@ class CompletedOrdersTab extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => _reorder(context, order),
             icon: const Icon(Icons.shopping_cart_outlined, size: 18),
-            label: const Text('Reorder'),
+            label: Text(AppStrings.reorder),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
@@ -49,7 +51,7 @@ class CompletedOrdersTab extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => _downloadInvoice(context, order),
             icon: const Icon(Icons.download_outlined, size: 18),
-            label: const Text('Invoice'),
+            label: Text(AppStrings.invoice),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
@@ -70,7 +72,7 @@ class CompletedOrdersTab extends StatelessWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text('Rate Your Order'),
+            title: Text(AppStrings.rateYourOrder),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

@@ -1,10 +1,10 @@
-// screens/seller/seller_stats_screen.dart
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/status/seller_stats_provider.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
@@ -50,26 +50,26 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           return Scaffold(
             backgroundColor: colorScheme.surface,
             appBar: CustomAppBar(
-              title: 'Seller Dashboard',
+              title: AppStrings.sellerDashboard,
               showBackButton: true,
             ),
-            body: _buildBody(statsProvider),
+            body: _buildBody(context, statsProvider),
           );
         },
       ),
     );
   }
 
-  Widget _buildBody(SellerStatsProvider statsProvider) {
+  Widget _buildBody(BuildContext context, SellerStatsProvider statsProvider) {
     // Show loading only on initial load
     if (statsProvider.isLoading && !statsProvider.hasStats) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Loading statistics...'),
+            const CircularProgressIndicator(),
+            SizedBox(height: context.h(16)),
+            Text(AppStrings.loadingStatistics),
           ],
         ),
       );
@@ -79,12 +79,12 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     if (statsProvider.errorMessage != null && !statsProvider.hasStats) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: context.paddingAll(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline, size: 60, color: Colors.red.shade300),
-              const SizedBox(height: 16),
+              Icon(Icons.error_outline, size: context.sp(60), color: Colors.red.shade300),
+              SizedBox(height: context.h(16)),
               Text(
                 statsProvider.errorMessage!,
                 style: TextStyle(color: Colors.red.shade700),
@@ -104,18 +104,18 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           children: [
             Icon(
               Icons.bar_chart_outlined,
-              size: 80,
+              size: context.sp(80),
               color: Colors.grey.shade300,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
             Text(
-              'No statistics available',
-              style: TextStyle(fontSize: 18, color: Colors.grey.shade600),
+              AppStrings.noStatisticsAvailable,
+              style: TextStyle(fontSize: context.sp(18), color: Colors.grey.shade600),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.h(8)),
             Text(
-              'Start selling to see your statistics',
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+              AppStrings.startSellingToSeeStats,
+              style: TextStyle(fontSize: context.sp(14), color: Colors.grey.shade500),
             ),
           ],
         ),
@@ -132,29 +132,29 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header Card
-            _buildHeaderCard(statsProvider),
-            const SizedBox(height: 20),
+            _buildHeaderCard(context, statsProvider),
+            SizedBox(height: context.h(20)),
 
             // Orders Section
-            _buildOrdersSection(statsProvider),
-            const SizedBox(height: 20),
+            _buildOrdersSection(context, statsProvider),
+            SizedBox(height: context.h(20)),
 
             // Revenue & Rating Section
-            _buildRevenueRatingSection(statsProvider),
-            const SizedBox(height: 20),
+            _buildRevenueRatingSection(context, statsProvider),
+            SizedBox(height: context.h(20)),
 
             // Stats Summary
-            _buildStatsSummary(statsProvider),
-            const SizedBox(height: 40),
+            _buildStatsSummary(context, statsProvider),
+            SizedBox(height: context.h(40)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeaderCard(SellerStatsProvider statsProvider) {
+  Widget _buildHeaderCard(BuildContext context, SellerStatsProvider statsProvider) {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: context.paddingAll(24),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -165,7 +165,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             Colors.purple.shade600,
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.borderRadius(20),
         boxShadow: [
           BoxShadow(
             color: Colors.blue.withOpacity(0.4),
@@ -193,8 +193,8 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Performance Overview',
+                    Text(
+                      AppStrings.performanceOverview,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -221,19 +221,22 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildStatTile(
-                'Total Services',
+                context,
+                AppStrings.totalServices,
                 statsProvider.totalServices.toString(),
                 Icons.widgets_rounded,
                 Colors.white.withOpacity(0.9),
               ),
               _buildStatTile(
-                'Active Orders',
+                context,
+                AppStrings.activeOrders,
                 statsProvider.pendingOrders.toString(),
                 Icons.shopping_cart_rounded,
                 Colors.white.withOpacity(0.9),
               ),
               _buildStatTile(
-                'Revenue',
+                context,
+                AppStrings.revenue,
                 '\$${statsProvider.totalRevenue.toStringAsFixed(2)}',
                 Icons.attach_money_rounded,
                 Colors.white.withOpacity(0.9),
@@ -245,7 +248,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     );
   }
 
-  Widget _buildOrdersSection(SellerStatsProvider statsProvider) {
+  Widget _buildOrdersSection(BuildContext context, SellerStatsProvider statsProvider) {
     final orderStats = [
       {
         'title': 'Total Orders',
@@ -274,7 +277,8 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     ];
 
     return _buildSection(
-      title: 'Orders',
+      context,
+      title: AppStrings.orders,
       icon: Icons.shopping_cart_rounded,
       color: Colors.purple,
       children: [
@@ -285,6 +289,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               children: [
                 Expanded(
                   child: _buildOrderStatCard(
+                    context,
                     orderStats[0]['title'] as String,
                     orderStats[0]['value'] as String,
                     orderStats[0]['icon']! as IconData,
@@ -294,6 +299,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildOrderStatCard(
+                    context,
                     orderStats[1]['title'] as String,
                     orderStats[1]['value'] as String,
                     orderStats[1]['icon']! as IconData,
@@ -307,6 +313,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               children: [
                 Expanded(
                   child: _buildOrderStatCard(
+                    context,
                     orderStats[2]['title'] as String,
                     orderStats[2]['value'] as String,
                     orderStats[2]['icon']! as IconData,
@@ -316,6 +323,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildOrderStatCard(
+                    context,
                     orderStats[3]['title'] as String,
                     orderStats[3]['value'] as String,
                     orderStats[3]['icon']! as IconData,
@@ -374,7 +382,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
         //       // ),
         //       //       const SizedBox(height: 12),
         //       //       ClipRRect(
-        //       //         borderRadius: BorderRadius.circular(8),
+        //       //         borderRadius: BorderRadius.circulacontext.r(8),
         //       //         child: LinearProgressIndicator(
         //       //           value: statsProvider.totalOrders > 0
         //       //               ? statsProvider.completedOrders /
@@ -416,13 +424,11 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     );
   }
 
-  Widget _buildRevenueRatingSection(SellerStatsProvider statsProvider) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+  Widget _buildRevenueRatingSection(BuildContext context, SellerStatsProvider statsProvider) {
     return ConstrainedBox(
       // ✅ ADD CONSTRAINT
       constraints: BoxConstraints(
-        minHeight: ScreenUtils.r(200),
+        minHeight: context.r(200),
         maxWidth: double.infinity,
       ),
       child: IntrinsicHeight(
@@ -430,20 +436,20 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch, // ✅ ADD THIS
           children: [
-            Expanded(child: _buildRevenueCard(statsProvider)),
-            const SizedBox(width: 12),
-            Expanded(child: _buildRatingCard(statsProvider)),
+            Expanded(child: _buildRevenueCard(context, statsProvider)),
+            SizedBox(width: context.w(12)),
+            Expanded(child: _buildRatingCard(context, statsProvider)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildRevenueCard(SellerStatsProvider statsProvider) {
+  Widget _buildRevenueCard(BuildContext context, SellerStatsProvider statsProvider) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: ScreenUtils.paddingAll(20),
+      padding: context.paddingAll(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -453,7 +459,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             Colors.green.shade50.withOpacity(0.5),
           ],
         ),
-        borderRadius: ScreenUtils.borderRadius(16),
+        borderRadius: context.borderRadius(16),
         border: Border.all(
           color: theme.colorScheme.primary.withOpacity(0.5),
           width: 1.1,
@@ -461,7 +467,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
         boxShadow: [
           BoxShadow(
             color: theme.colorScheme.primary.withOpacity(0.15),
-            blurRadius: ScreenUtils.r(12),
+            blurRadius: context.r(12),
             offset: const Offset(0, 4),
           ),
         ],
@@ -505,11 +511,11 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     );
   }
 
-  Widget _buildRatingCard(SellerStatsProvider statsProvider) {
+  Widget _buildRatingCard(BuildContext context, SellerStatsProvider statsProvider) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: ScreenUtils.paddingAll(20),
+      padding: context.paddingAll(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -519,7 +525,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             Colors.amber.shade50.withOpacity(0.5),
           ],
         ),
-        borderRadius: ScreenUtils.borderRadius(16),
+        borderRadius: context.borderRadius(16),
         border: Border.all(
           color: theme.colorScheme.primary.withOpacity(0.5),
           width: 1.5,
@@ -540,7 +546,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               Icon(
                 Icons.star_rounded,
                 color: theme.colorScheme.primary,
-                size: ScreenUtils.r(15),
+                size: context.sp(15),
               ),
               Text(
                 'Average Rating',
@@ -567,7 +573,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               Icon(
                 Icons.star_rounded,
                 color: theme.colorScheme.primary,
-                size: ScreenUtils.r(20),
+                size: context.sp(20),
               ),
               Icon(
                 Icons.star_rounded,
@@ -603,7 +609,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           Text(
             'Based on customer reviews',
             style: TextStyle(
-              fontSize: ScreenUtils.r(12),
+              fontSize: context.sp(12),
               color: colorScheme.onSurfaceVariant,
             ),
           ),
@@ -612,11 +618,11 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     );
   }
 
-  Widget _buildStatsSummary(SellerStatsProvider statsProvider) {
+  Widget _buildStatsSummary(BuildContext context, SellerStatsProvider statsProvider) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: ScreenUtils.paddingAll(20),
+      padding: context.paddingAll(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -626,10 +632,10 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             colorScheme.surfaceContainerHighest.withOpacity(0.1),
           ],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.borderRadius(16),
         border: Border.all(
           color: colorScheme.primary.withOpacity(0.1),
-          width: ScreenUtils.r(1.5),
+          width: context.r(1.5),
         ),
         boxShadow: [
           BoxShadow(
@@ -645,10 +651,10 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           Row(
             children: [
               Container(
-                padding: ScreenUtils.paddingAll(8),
+                padding: context.paddingAll(8),
                 decoration: BoxDecoration(
                   color: colorScheme.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: context.borderRadius(10),
                 ),
                 child: Icon(
                   Icons.insights_rounded,
@@ -660,7 +666,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               Text(
                 'Performance Summary',
                 style: TextStyle(
-                  fontSize: ScreenUtils.r(18),
+                  fontSize: context.sp(18),
                   fontWeight: FontWeight.w700,
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -669,6 +675,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           ),
           const SizedBox(height: 12),
           _buildSummaryItem(
+            context,
             'Order Completion Rate',
             statsProvider.totalOrders > 0
                 ? '${((statsProvider.completedOrders / statsProvider.totalOrders) * 100).toStringAsFixed(1)}%'
@@ -676,6 +683,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             colorScheme.primary,
           ),
           _buildSummaryItem(
+            context,
             'Service Activation Rate',
             statsProvider.totalServices > 0
                 ? '${((statsProvider.activeServices / statsProvider.totalServices) * 100).toStringAsFixed(1)}%'
@@ -683,6 +691,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
             colorScheme.primary,
           ),
           _buildSummaryItem(
+            context,
             'Average Order Value',
             statsProvider.completedOrders > 0
                 ? '\$${(statsProvider.totalRevenue / statsProvider.completedOrders).toStringAsFixed(2)}'
@@ -695,7 +704,8 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
   }
 
   // Helper Widgets
-  Widget _buildSection({
+  Widget _buildSection(
+    BuildContext context, {
     required String title,
     required IconData icon,
     required Color color,
@@ -728,6 +738,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
   }
 
   Widget _buildStatTile(
+    BuildContext context,
     String title,
     String value,
     IconData icon,
@@ -737,19 +748,19 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     return Column(
       children: [
         Container(
-          padding: ScreenUtils.paddingAll(8),
+          padding: context.paddingAll(8),
           decoration: BoxDecoration(
             color: theme.colorScheme.onSurfaceVariant.withOpacity(0.2),
-            borderRadius: ScreenUtils.borderRadius(10),
+            borderRadius: context.borderRadius(10),
           ),
-          child: Icon(icon, color: color, size: ScreenUtils.r(20)),
+          child: Icon(icon, color: color, size: context.sp(20)),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
         Text(
           value,
           style: TextStyle(
             color: theme.colorScheme.onSurfaceVariant,
-            fontSize: ScreenUtils.r(16),
+            fontSize: context.sp(16),
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -757,7 +768,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
           title,
           style: TextStyle(
             color: theme.colorScheme.onSurfaceVariant.withOpacity(0.8),
-            fontSize: ScreenUtils.r(12),
+            fontSize: context.sp(12),
           ),
         ),
       ],
@@ -796,7 +807,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
   //           padding: const EdgeInsets.all(12),
   //           decoration: BoxDecoration(
   //             color: iconColor.withOpacity(0.2),
-  //             borderRadius: BorderRadius.circular(12),
+  //             borderRadius: BorderRadius.circulacontext.sp(12),
   //           ),
   //           child: Icon(icon, color: iconColor, size: 28),
   //         ),
@@ -827,6 +838,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
   // }
 
   Widget _buildOrderStatCard(
+    BuildContext context,
     String title,
     String value,
     IconData icon,
@@ -840,15 +852,15 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: colorScheme.surface,
-          borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+          borderRadius: context.borderRadius(16),
           border: Border.all(
             color: color.withOpacity(0.2),
-            width: ScreenUtils.r(1.5),
+            width: context.r(1.5),
           ),
           boxShadow: [
             BoxShadow(
               color: color.withOpacity(0.1),
-              blurRadius: ScreenUtils.r(8),
+              blurRadius: context.r(8),
               offset: const Offset(0, 2),
             ),
           ],
@@ -862,9 +874,9 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: color.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                borderRadius: context.borderRadius(12),
               ),
-              child: Icon(icon, color: color, size: ScreenUtils.r(24)),
+              child: Icon(icon, color: color, size: context.sp(24)),
             ),
             const SizedBox(height: 12),
             FittedBox(
@@ -872,7 +884,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               child: Text(
                 value,
                 style: TextStyle(
-                  fontSize: ScreenUtils.r(24),
+                  fontSize: context.sp(24),
                   fontWeight: FontWeight.w700,
                   color: color,
                 ),
@@ -883,7 +895,7 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: ScreenUtils.r(12),
+                fontSize: context.sp(12),
                 fontWeight: FontWeight.w500,
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -896,25 +908,25 @@ class _SellerStatsScreenState extends State<SellerStatsScreen> {
     );
   }
 
-  Widget _buildSummaryItem(String label, String value, Color color) {
+  Widget _buildSummaryItem(BuildContext context, String label, String value, Color color) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Padding(
-      padding: ScreenUtils.paddingSym(v: 8),
+      padding: context.paddingSym(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
             style: TextStyle(
-              fontSize: ScreenUtils.r(14),
+              fontSize: context.sp(14),
               color: colorScheme.onSurfaceVariant,
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontSize: ScreenUtils.r(14),
+              fontSize: context.sp(14),
               fontWeight: FontWeight.w700,
               color: colorScheme.onSurfaceVariant,
             ),

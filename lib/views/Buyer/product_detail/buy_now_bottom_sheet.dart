@@ -2,9 +2,11 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_provider.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 import 'package:wood_service/widgets/app_input_decoration.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
@@ -199,7 +201,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(result['message'] ?? 'Failed to place order'),
+              content: Text(result['message'] ?? AppStrings.failedToPlaceOrder),
               backgroundColor: Colors.red,
               duration: const Duration(seconds: 3),
             ),
@@ -215,7 +217,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to place order: $error'),
+            content: Text('${AppStrings.failedToPlaceOrder}: $error'),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 3),
           ),
@@ -228,12 +230,11 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      height: MediaQuery.of(context).size.height * 0.9,
+      height: context.screenHeight * 0.9,
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(context.r(20)),
         ),
       ),
       child: SafeArea(
@@ -245,36 +246,36 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
             // Content
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: context.paddingAll(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Product Details
                     _buildProductDetails(),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: context.h(20)),
 
                     // Variants Summary
                     if (widget.selectedSize != null ||
                         widget.selectedVariant != null)
                       _buildVariantsSummary(),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: context.h(20)),
 
                     // Order Details Form
                     _buildOrderDetailsForm(),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: context.h(20)),
 
                     // Payment Options
                     _buildPaymentOptions(),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: context.h(20)),
 
                     // Price Breakdown
                     _buildPriceBreakdown(),
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: context.h(20)),
                   ],
                 ),
               ),
@@ -291,7 +292,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
   Widget _buildHeader() {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         // color: AppColors.brightOrange,
@@ -302,7 +303,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
       child: Row(
         children: [
           Text(
-            'Place Order',
+            AppStrings.placeOrder,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: theme.colorScheme.onSurface,
@@ -320,35 +321,35 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
 
   Widget _buildProductDetails() {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: context.paddingAll(12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.borderRadius(12),
       ),
       child: Row(
         children: [
           // Product Image
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.borderRadius(8),
             child: Image.network(
               widget.product.featuredImage ??
                   widget.product.imageGallery.firstOrNull ??
                   'https://via.placeholder.com/80',
-              width: 80,
-              height: 80,
+              width: context.w(80),
+              height: context.h(80),
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 final cs = Theme.of(context).colorScheme;
                 return Container(
-                  width: 80,
-                  height: 80,
+                  width: context.w(80),
+                  height: context.h(80),
                   color: cs.surfaceContainerHighest,
                   child: Icon(Icons.image, color: cs.onSurfaceVariant),
                 );
               },
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: context.w(12)),
 
           // Product Info
           Expanded(
@@ -359,25 +360,28 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
                   widget.product.title,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 15,
+                    fontSize: context.sp(15),
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: context.h(4)),
                 Text(
-                  'Quantity: ${widget.quantity}',
+                  AppStrings.quantityWithValue.replaceFirst(
+                    '%s',
+                    '${widget.quantity}',
+                  ),
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: context.sp(14),
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: context.h(4)),
                 Text(
-                  '\$${unitPrice.toStringAsFixed(2)} each',
+                  '\$${unitPrice.toStringAsFixed(2)} ${AppStrings.eachLabel}',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.sp(16),
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -392,26 +396,27 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
 
   Widget _buildVariantsSummary() {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: context.paddingAll(12),
       decoration: BoxDecoration(
         color: Colors.blue.shade50,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.borderRadius(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Selected Options',
+            AppStrings.selectedOptions,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.sp(14),
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
-          if (widget.selectedSize != null) Text('Size: ${widget.selectedSize}'),
+          SizedBox(height: context.h(8)),
+          if (widget.selectedSize != null)
+            Text('${AppStrings.sizeLabel}: ${widget.selectedSize}'),
           if (widget.selectedVariant != null)
-            Text('Variant: ${widget.selectedVariant}'),
+            Text('${AppStrings.variantLabel}: ${widget.selectedVariant}'),
         ],
       ),
     );
@@ -422,20 +427,21 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Order Details',
+          AppStrings.orderDetails,
           style: TextStyle(
-            fontSize: 18,
+            fontSize: context.sp(18),
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.h(12)),
 
         CustomTextFormField(
           controller: _descriptionController,
-          hintText: 'Describe your order requirements...',
+          hintText: AppStrings.describeOrderRequirements,
           maxLines: 3,
-          validator: (value) => value?.isEmpty == true ? 'Required' : null,
+          validator: (value) =>
+              value?.isEmpty == true ? AppStrings.requiredField : null,
           prefixIcon: Icon(Icons.description),
           textInputType: TextInputType.multiline,
           textInputAction: TextInputAction.newline,
@@ -448,7 +454,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
 
         CustomTextFormField(
           controller: _locationController,
-          hintText: '123 Main St, New York, NY',
+          hintText: AppStrings.hintLocation,
           prefixIcon: Icon(Icons.location_on),
           textInputType: TextInputType.streetAddress,
           textInputAction: TextInputAction.next,
@@ -478,8 +484,8 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
           child: InputDecorator(
             decoration: AppInputDecoration.outlined(
               context: context,
-              labelText: 'Preferred Date',
-              hintText: 'Preferred Date',
+              labelText: AppStrings.preferredDate,
+              hintText: AppStrings.preferredDate,
             ),
             child: Text(
               _selectedDate ??
@@ -499,7 +505,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
         // Estimated Duration
         CustomTextFormField(
           controller: _estimatedDurationController,
-          hintText: 'e.g., 2 weeks, 1 month',
+          hintText: AppStrings.hintEstimatedDuration,
           prefixIcon: Icon(Icons.schedule),
           textInputType: TextInputType.text,
           textInputAction: TextInputAction.next,
@@ -511,7 +517,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
 
         CustomTextFormField(
           controller: _specialRequirementsController,
-          hintText: 'Any special instructions or requirements...',
+          hintText: AppStrings.specialInstructions,
           maxLines: 2,
           prefixIcon: Icon(Icons.info),
           textInputType: TextInputType.multiline,
@@ -528,9 +534,9 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Payment Options',
+          AppStrings.paymentOptions,
           style: TextStyle(
-            fontSize: 18,
+            fontSize: context.sp(18),
             fontWeight: FontWeight.bold,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -540,13 +546,13 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
         // Use Sale Price
         CheckboxListTile(
           title: Text(
-            'Use Sale Price',
+            AppStrings.useSalePrice,
             style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           ),
           subtitle: Text(
             _useSalePrice && widget.product.salePrice != null
-                ? 'Sale Price: \$${widget.product.salePrice!.toStringAsFixed(2)}'
-                : 'Base Price: \$${widget.product.basePrice.toStringAsFixed(2)}',
+                ? '${AppStrings.salePriceLabel}: \$${widget.product.salePrice!.toStringAsFixed(2)}'
+                : '${AppStrings.basePriceLabel}: \$${widget.product.basePrice.toStringAsFixed(2)}',
           ),
           value: _useSalePrice,
           onChanged: widget.product.salePrice != null
@@ -563,20 +569,20 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
 
         // Payment Method
         Text(
-          'Payment Method:',
+          '${AppStrings.paymentMethodLabel}:',
           style: TextStyle(
-            fontSize: 14,
+            fontSize: context.sp(14),
             fontWeight: FontWeight.w600,
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
         Row(
           children: [
             Expanded(
               child: RadioListTile<String>(
                 title: Text(
-                  'Card',
+                  AppStrings.card,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
@@ -612,10 +618,10 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
 
   Widget _buildPriceBreakdown() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.borderRadius(12),
         border: Border.all(
           color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
         ),
@@ -624,24 +630,30 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Price Summary',
+            AppStrings.priceSummary,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 12),
-          _buildPriceRow('Unit Price', '\$${unitPrice.toStringAsFixed(2)}'),
-          _buildPriceRow('Quantity', '${widget.quantity}'),
-          _buildPriceRow('Subtotal', '\$${subtotal.toStringAsFixed(2)}'),
+          SizedBox(height: context.h(12)),
+          _buildPriceRow(
+            AppStrings.unitPrice,
+            '\$${unitPrice.toStringAsFixed(2)}',
+          ),
+          _buildPriceRow(AppStrings.quantity, '${widget.quantity}'),
+          _buildPriceRow(
+            AppStrings.subtotal,
+            '\$${subtotal.toStringAsFixed(2)}',
+          ),
           _buildPriceRow(
             'Tax (${widget.product.taxRate ?? 0}%)',
             '\$${tax.toStringAsFixed(2)}',
           ),
           const Divider(),
           _buildPriceRow(
-            'Total',
+            AppStrings.total,
             '\$${total.toStringAsFixed(2)}',
             isTotal: true,
           ),
@@ -652,14 +664,14 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
 
   Widget _buildPriceRow(String label, String value, {bool isTotal = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: context.paddingSym(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
             style: TextStyle(
-              fontSize: isTotal ? 18 : 14,
+              fontSize: context.sp(isTotal ? 18 : 14),
               fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
               color: isTotal
                   ? Theme.of(context).colorScheme.primary
@@ -669,7 +681,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
           Text(
             value,
             style: TextStyle(
-              fontSize: isTotal ? 18 : 14,
+              fontSize: context.sp(isTotal ? 18 : 14),
               fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
               color: isTotal
                   ? Theme.of(context).colorScheme.primary
@@ -685,7 +697,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border(
@@ -706,7 +718,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Total:',
+                '${AppStrings.total}:',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: colorScheme.onSurface,
@@ -721,10 +733,10 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.h(12)),
           SizedBox(
             width: double.infinity,
-            height: 50,
+            height: context.h(50),
             child: ElevatedButton(
               onPressed:
                   (_descriptionController.text.isNotEmpty &&
@@ -736,7 +748,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
                 backgroundColor: AppColors.brightOrange,
                 foregroundColor: colorScheme.onPrimary,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.borderRadius(12),
                 ),
                 elevation: 2,
               ),
@@ -752,7 +764,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
                       ),
                     )
                   : Text(
-                      'Buy Now',
+                      '',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.white,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 
 import '../../../app/index.dart';
@@ -93,7 +95,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     return Column(
       children: [
         _buildMainSlider(context),
-        const SizedBox(height: 16),
+        SizedBox(height: context.h(16)),
         _buildThumbnailStrip(context),
       ],
     );
@@ -101,7 +103,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
 
   Widget _buildMainSlider(BuildContext context) {
     return SizedBox(
-      height: 200,
+      height: context.h(200),
       child: Stack(
         children: [
           // Main PageView Slider
@@ -119,9 +121,9 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
               final surfaceContainer = colorScheme.surfaceContainerHighest;
               final onSurfaceVariant = colorScheme.onSurfaceVariant;
               return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 8),
+                margin: context.paddingSym(horizontal: 8),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: context.borderRadius(16),
                   color: surfaceContainer.withOpacity(0.5),
                   boxShadow: [
                     BoxShadow(
@@ -132,7 +134,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: context.borderRadius(16),
                   child: productImages[index] == 'placeholder'
                       ? Container(
                           color: surfaceContainer,
@@ -227,14 +229,14 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
           return GestureDetector(
             onTap: () => _onThumbnailTap(index),
             child: Container(
-              width: 70,
-              height: 70,
+              width: context.w(70),
+              height: context.h(70),
               margin: EdgeInsets.only(
-                right: 12,
-                left: index == 0 ? 16 : 0,
+                right: context.w(12),
+                left: index == 0 ? context.w(16) : 0,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.borderRadius(12),
                 border: Border.all(
                   color: _currentPage == index
                       ? colorScheme.primary
