@@ -12,7 +12,6 @@ import 'package:path_provider/path_provider.dart' as path_provider;
 import 'package:provider/provider.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/core/notifications/notification_bootstrap.dart';
 import 'package:wood_service/views/Buyer/buyer_main/buyer_main.dart';
 import 'package:wood_service/views/Seller/data/models/register_model.dart';
 import 'package:wood_service/views/Seller/data/services/auth_service.dart';
@@ -565,8 +564,8 @@ class RegisterViewModel extends ChangeNotifier {
       }
       await _saveUserData(response, submittedUser: user);
 
-      // Register FCM token for push notifications
-      registerFcmTokenIfLoggedIn();
+      // !!!!!!!!!!!!!!!!Register FCM token for push notifications
+      // registerFcmTokenIfLoggedIn();
 
       if (kDebugMode) {
         log('✅ UserModel created:');
@@ -1119,8 +1118,8 @@ class RegisterViewModel extends ChangeNotifier {
         ),
       );
 
-      // Register FCM token for push notifications
-      registerFcmTokenIfLoggedIn();
+      // !!!!!Register FCM token for push notifications
+      // registerFcmTokenIfLoggedIn();
 
       await Future.delayed(const Duration(seconds: 1));
 

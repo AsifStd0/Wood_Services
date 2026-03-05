@@ -4,15 +4,20 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/app/helper.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
 import 'package:wood_service/chats_global/message_bubble.dart'
     show MessageBubble;
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 
 class BuyerChatScreen extends StatefulWidget {
   final String sellerId;
   final String sellerName;
+  final String? buyerId;
+  final String? buyerName;
   final String? productId;
   final String? productName;
   final String? orderId;
@@ -21,10 +26,18 @@ class BuyerChatScreen extends StatefulWidget {
     super.key,
     required this.sellerId,
     required this.sellerName,
+    this.buyerId,
+    this.buyerName,
     this.productId,
     this.productName,
     this.orderId,
   });
+
+  /// Other participant ID (seller when buyer, buyer when seller)
+  String get otherParticipantId =>
+      userRole == 'seller' ? (buyerId ?? '') : sellerId;
+  String get otherParticipantName =>
+      userRole == 'seller' ? (buyerName ?? '') : sellerName;
 
   @override
   State<BuyerChatScreen> createState() => _BuyerChatScreenState();
@@ -69,19 +82,22 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
   Future<void> _initializeChat() async {
     try {
       final userInfo = await _chatProvider.getCurrentUserInfo();
-      final buyerId = userInfo['userId'] as String?;
+      final currentUserId = userInfo['userId'] as String?;
 
-      if (buyerId == null) {
+      if (currentUserId == null) {
         throw Exception(AppStrings.buyerIdNotFound);
       }
 
+      final orderId = widget.orderId ?? '';
+      final otherId = widget.otherParticipantId;
+
       print(
-        'Opening chat - Buyer: $buyerId, Seller: ${widget.sellerId}, Order: ${widget.orderId}',
+        'Opening chat - User: $currentUserId, Other: $otherId, Order: $orderId, Role: $userRole',
       );
 
       await _chatProvider.openChat(
-        sellerId: widget.sellerId,
-        orderId: widget.orderId ?? '',
+        otherParticipantId: otherId,
+        orderId: orderId,
       );
 
       // Scroll to bottom AFTER messages load
@@ -94,7 +110,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${AppStrings.error}: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -142,7 +158,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       await _chatProvider.sendMessage(
         message,
         orderId: widget.orderId,
-        sellerId: widget.sellerId, // PASS SELLER ID HERE
+        otherParticipantId: widget.otherParticipantId,
         attachments: attachments,
       );
 
@@ -164,8 +180,8 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send: $e'),
-            backgroundColor: Colors.red,
+            content: Text('${AppStrings.failedToSendMessage}: $e'),
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -210,8 +226,8 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to pick image: $e'),
-            backgroundColor: Colors.red,
+            content: Text('${AppStrings.failedToPickImage}: $e'),
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -267,8 +283,8 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to take photo: $e'),
-            backgroundColor: Colors.red,
+            content: Text('${AppStrings.failedToTakePhoto}: $e'),
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -279,10 +295,12 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
     if (mounted && _selectedFileName != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('File selected: $_selectedFileName'),
+          content: Text(
+            AppStrings.fileSelected.replaceAll('%s', _selectedFileName!),
+          ),
           duration: const Duration(seconds: 2),
           action: SnackBarAction(
-            label: 'Remove',
+            label: AppStrings.remove,
             onPressed: () {
               setState(() {
                 _selectedFile = null;
@@ -330,21 +348,27 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
 
   Widget _buildFilePreview() {
     final fileType = _getFileType(_selectedFile!.path);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: context.paddingSym(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLowest,
-        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+        color: colorScheme.surfaceContainerLowest,
+        border: Border(
+          bottom: BorderSide(
+            color: colorScheme.outline.withOpacity(0.3),
+          ),
+        ),
       ),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: context.w(40),
+            height: context.h(40),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(8),
+              color: colorScheme.surfaceContainerLowest,
+              borderRadius: context.borderRadius(8),
             ),
             child: Icon(
               fileType == 'image'
@@ -354,29 +378,30 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                   : fileType == 'document'
                   ? Icons.description
                   : Icons.insert_drive_file,
-              color: Theme.of(context).colorScheme.primary,
-              size: 20,
+              color: colorScheme.primary,
+              size: context.sp(20),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: context.w(12)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _selectedFileName ?? 'File',
-                  style: const TextStyle(
-                    fontSize: 14,
+                  _selectedFileName ?? AppStrings.fileLabel,
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w500,
                     overflow: TextOverflow.ellipsis,
                   ),
                   maxLines: 1,
                 ),
                 Text(
-                  '${(_selectedFile!.lengthSync() / 1024).toStringAsFixed(1)} KB',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  AppStrings.fileSizeKb.replaceAll(
+                    '%s',
+                    (_selectedFile!.lengthSync() / 1024).toStringAsFixed(1),
+                  ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -385,8 +410,8 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
           IconButton(
             icon: Icon(
               Icons.close,
-              size: 20,
-              color: Theme.of(context).colorScheme.onSurface,
+              size: context.sp(20),
+              color: colorScheme.onSurface,
             ),
             onPressed: () {
               setState(() {
@@ -401,13 +426,16 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
   }
 
   Widget _buildOrderInfo(ChatRoom chat) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: context.paddingAll(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLowest,
+        color: colorScheme.surfaceContainerLowest,
         border: Border(
           bottom: BorderSide(
-            color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+            color: colorScheme.outline.withOpacity(0.3),
           ),
         ),
       ),
@@ -415,32 +443,33 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
         children: [
           Icon(
             Icons.shopping_bag_rounded,
-            color: Theme.of(context).colorScheme.primary,
-            size: 20,
+            color: colorScheme.primary,
+            size: context.sp(20),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: context.w(8)),
           Expanded(
             child: Text(
-              'Order: ${chat.orderId ?? 'Unknown'}',
-              style: TextStyle(
-                fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurface,
+              AppStrings.orderLabel.replaceAll(
+                '%s',
+                chat.orderId ?? AppStrings.unknown,
+              ),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface,
                 fontWeight: FontWeight.w500,
               ),
             ),
           ),
           if (chat.orderDetails?['status'] != null)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: context.paddingSym(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: _getStatusColor(chat.orderDetails!['status']),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.borderRadius(12),
               ),
               child: Text(
                 '${chat.orderDetails!['status']}'.toUpperCase(),
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Theme.of(context).colorScheme.onSurface,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -451,15 +480,14 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
   }
 
   Color _getStatusColor(String status) {
+    final colorScheme = Theme.of(context).colorScheme;
     switch (status.toLowerCase()) {
       case 'completed':
-        return Theme.of(context).colorScheme.primary;
       case 'pending':
-        return Theme.of(context).colorScheme.primary;
       case 'cancelled':
-        return Theme.of(context).colorScheme.primary;
+        return colorScheme.primary;
       default:
-        return Theme.of(context).colorScheme.onSurfaceVariant;
+        return colorScheme.onSurfaceVariant;
     }
   }
 
@@ -467,30 +495,29 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
     final messages = chatProvider.currentMessages;
 
     if (messages.isEmpty) {
+      final theme = Theme.of(context);
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               Icons.chat_bubble_outline,
-              size: 60,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              size: context.w(60),
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
             Text(
-              'No messages yet',
-              style: TextStyle(
-                fontSize: 16,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              AppStrings.noMessages,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.h(8)),
             Text(
-              'Start the conversation',
-              style: TextStyle(
-                fontSize: 14,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              AppStrings.startConversation,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -499,10 +526,10 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.only(bottom: 80),
+      padding: context.paddingOnly(bottom: 80),
       child: ListView.builder(
         controller: _scrollController,
-        padding: const EdgeInsets.all(16),
+        padding: context.paddingAll(16),
         reverse: true,
         itemCount: messages.length,
         itemBuilder: (context, index) {
@@ -510,7 +537,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
           final message = messages[messageIndex];
 
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: context.paddingSym(vertical: 8),
             child: MessageBubble(
               message: message,
               isSentByMe: message.isSentByMe,
@@ -524,10 +551,12 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
   Widget _buildMessageInput(BuyerChatProvider chatProvider) {
     final hasContent =
         _messageController.text.trim().isNotEmpty || _selectedFile != null;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: Theme.of(context).colorScheme.surfaceContainerLowest,
+      padding: context.paddingSym(horizontal: 16, vertical: 8),
+      color: colorScheme.surfaceContainerLowest,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -536,14 +565,12 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
             children: [
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: context.paddingSym(horizontal: 12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerLowest,
-                    borderRadius: BorderRadius.circular(15),
+                    color: colorScheme.surfaceContainerLowest,
+                    borderRadius: context.borderRadius(15),
                     border: Border.all(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.outline.withOpacity(0.3),
+                      color: colorScheme.outline.withOpacity(0.3),
                     ),
                   ),
                   child: Row(
@@ -561,18 +588,12 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                             focusedBorder: InputBorder.none,
                             errorBorder: InputBorder.none,
                             focusedErrorBorder: InputBorder.none,
-                            hintText: 'Type a message...',
-                            hintStyle: TextStyle(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
-                              fontSize: 14,
+                            hintText: AppStrings.typeMessage,
+                            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
                             ),
-
                             filled: true,
-                            fillColor: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainerLowest,
+                            fillColor: colorScheme.surfaceContainerLowest,
                           ),
                           maxLines: null,
                           onChanged: (value) {
@@ -584,22 +605,20 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                       IconButton(
                         icon: Icon(
                           Icons.attach_file,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                         onPressed: _showAttachmentOptions,
                       ),
                       if (_selectedFile != null)
                         Container(
-                          margin: const EdgeInsets.only(right: 4),
+                          margin: context.marginOnly(right: 4),
                           child: CircleAvatar(
-                            radius: 12,
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.primary,
+                            radius: context.r(12),
+                            backgroundColor: colorScheme.primary,
                             child: Icon(
                               Icons.attachment,
-                              size: 14,
-                              color: Colors.white,
+                              size: context.sp(14),
+                              color: AppColors.white,
                             ),
                           ),
                         ),
@@ -607,10 +626,10 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: context.w(8)),
               Container(
-                width: 50,
-                height: 50,
+                width: context.w(50),
+                height: context.h(50),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: hasContent
@@ -619,7 +638,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                 ),
                 child: _isUploading
                     ? Padding(
-                        padding: EdgeInsets.all(12),
+                        padding: context.paddingAll(12),
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation(
@@ -645,23 +664,23 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
   }
 
   Widget _buildUploadingIndicator() {
+    final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: context.paddingSym(vertical: 8),
       child: Row(
         children: [
-          const SizedBox(width: 8),
+          SizedBox(width: context.w(8)),
           CircularProgressIndicator(
             strokeWidth: 2,
             valueColor: AlwaysStoppedAnimation(
-              Theme.of(context).colorScheme.primary,
+              theme.colorScheme.primary,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: context.w(12)),
           Text(
-            'Uploading...',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 14,
+            AppStrings.uploading,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -671,14 +690,16 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
 
   AppBar _buildAppBar(BuildContext context, BuyerChatProvider chatProvider) {
     final currentChat = chatProvider.currentChat;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return AppBar(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+      backgroundColor: colorScheme.surfaceContainerLowest,
       elevation: 1,
       leading: IconButton(
         icon: Icon(
           Icons.arrow_back,
-          color: Theme.of(context).colorScheme.onSurface,
+          color: colorScheme.onSurface,
         ),
         onPressed: () {
           chatProvider.clearCurrentChat();
@@ -688,32 +709,31 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       title: Row(
         children: [
           CircleAvatar(
-            backgroundColor: Theme.of(context).colorScheme.primary,
+            backgroundColor: colorScheme.primary,
             child: Text(
-              (currentChat?.otherUserName ?? widget.sellerName).isNotEmpty
-                  ? (currentChat?.otherUserName ?? widget.sellerName)[0]
-                        .toUpperCase()
+              (currentChat?.otherUserName ?? widget.otherParticipantName)
+                      .isNotEmpty
+                  ? (currentChat?.otherUserName ?? widget.otherParticipantName)[0]
+                      .toUpperCase()
                   : 'S',
-              style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+              style: TextStyle(color: colorScheme.onPrimary),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: context.w(12)),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                currentChat?.otherUserName ?? widget.sellerName,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 16,
+                currentChat?.otherUserName ?? widget.otherParticipantName,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                'Online',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontSize: 12,
+                AppStrings.online,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.primary,
                 ),
               ),
             ],
@@ -724,31 +744,33 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
   }
 
   void _showAttachmentOptions() {
+    final theme = Theme.of(context);
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(context.r(16)),
+        ),
       ),
       builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
+        padding: context.paddingAll(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Send File',
-              style: TextStyle(
-                fontSize: 18,
+              AppStrings.sendFile,
+              style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface,
+                color: theme.colorScheme.onSurface,
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: context.h(20)),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _buildAttachmentOption(
                   icon: Icons.image,
-                  label: 'Gallery',
+                  label: AppStrings.gallery,
                   onTap: () {
                     Navigator.pop(context);
                     _pickImageFromGallery();
@@ -764,7 +786,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                 // ),
                 _buildAttachmentOption(
                   icon: Icons.camera_alt,
-                  label: 'Camera',
+                  label: AppStrings.camera,
                   onTap: () {
                     Navigator.pop(context);
                     _takePhoto();
@@ -772,7 +794,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: context.h(20)),
             if (_selectedFile != null)
               ElevatedButton(
                 onPressed: () {
@@ -783,13 +805,13 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                   });
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: AppColors.white,
                 ),
                 child: Text(
-                  'Clear Selected File',
+                  AppStrings.clearSelectedFile,
                   style: TextStyle(
-                    color: Theme.of(context).colorScheme.onPrimary,
+                    color: theme.colorScheme.onPrimary,
                   ),
                 ),
               ),
@@ -804,29 +826,30 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
     required String label,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return InkWell(
       onTap: onTap,
       child: Column(
         children: [
           Container(
-            width: 60,
-            height: 60,
+            width: context.w(60),
+            height: context.h(60),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+              color: colorScheme.primary.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
-              size: 30,
-              color: Theme.of(context).colorScheme.primary,
+              size: context.sp(30),
+              color: colorScheme.primary,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 12,
-              color: Theme.of(context).colorScheme.onSurface,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurface,
             ),
           ),
         ],

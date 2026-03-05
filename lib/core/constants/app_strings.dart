@@ -107,6 +107,41 @@ class AppStrings {
   static const String andMoreItems = '...and %s more items';
   static const String rateYourOrder = 'Rate Your Order';
   static const String submitReview = 'Submit Review';
+  static const String submitting = 'Submitting...';
+  static const String pleaseSelectRating = 'Please select a rating';
+  static const String pleaseWriteReviewComment =
+      'Please write a review comment';
+  static const String uploadImagesOptional = 'Upload Images (Optional)';
+  static const String addPhotosToReview =
+      'Add photos to your review (up to 5 images)';
+  static const String onlyUploadMaxImages =
+      'You can only upload up to 5 images';
+  static const String onlyNImagesAdded =
+      'Only %s image(s) added (max 5 allowed)';
+  static const String addImagesCount = 'Add Images (%s/5)';
+  static const String howWasYourOrder = 'How was your order?';
+  static const String shareExperienceToImprove =
+      'Share your experience to help us improve';
+  static const String orderItemsLabel = 'Items';
+  static const String overallRating = 'Overall Rating';
+  static const String shareYourExperience = 'Share Your Experience';
+  static const String tellUsAboutExperience =
+      'Tell us more about your experience with this order';
+  static const String reviewHintDetailed =
+      'What did you like? What could be improved?\n\nYou can write about:\n• Product quality\n• Delivery experience\n• Seller communication\n• Overall satisfaction';
+  static const String reviewHelpBuyers =
+      'Your review will help other buyers make better decisions';
+  static const String thankYou = 'Thank You!';
+  static const String reviewSubmittedSuccessfully =
+      'Your review has been submitted successfully.';
+  static const String feedbackHelpsImprove =
+      'Your feedback helps us improve our service!';
+  static const String orderReview = 'Order Review';
+  static const String veryDissatisfied = 'Very Dissatisfied';
+  static const String dissatisfied = 'Dissatisfied';
+  static const String neutral = 'Neutral';
+  static const String satisfied = 'Satisfied';
+  static const String verySatisfied = 'Very Satisfied';
 
   // ========== NAVIGATION ==========
   static const String home = 'Home';
@@ -160,6 +195,24 @@ class AppStrings {
   static const String beFirstToReview = 'Be the first to review this product';
   static const String overview = 'Overview';
   static const String detailedDescription = 'Detailed Description';
+  static const String longDescriptionRequired = 'Long Description *';
+  static const String detailedProductInfo = 'Detailed product information';
+  static const String hintShortDescription = 'Enter short description...';
+  static const String hintDetailedDescription = 'Enter detailed description...';
+  static const String productTypeRequired = 'Product Type *';
+  static const String selectProductType = 'Select a Product Type';
+  static const String readyProduct = 'Ready Product';
+  static const String customizeProduct = 'Customize Product';
+  static const String categoryRequired = 'Category *';
+  static const String addTagsHint =
+      'Add keywords to help customers find your product';
+  static const String hintTagExample = 'e.g., handmade, organic, premium';
+  static const String addLabel = 'Add';
+  static const String uploadOneImageRequired =
+      'Please upload at least one product image before %s';
+  static const String updating = 'updating';
+  static const String publishing = 'publishing';
+  static const String variantExampleHint = 'e.g., Small, Red, Wood';
   static const String noDescriptionAvailable = 'No description available';
   static const String noSpecificationsAvailable = 'No specifications available';
   static const String productSpecifications = 'Product Specifications';
@@ -187,6 +240,16 @@ class AppStrings {
   static const String basePriceLabel = 'Base Price';
   static const String orderPlacedSuccessfully = 'Order placed successfully!';
   static const String failedToPlaceOrder = 'Failed to place order';
+  static const String pleaseFillDescriptionAndLocation =
+      'Please fill description and location';
+  static const String checkoutSuccessful = 'Checkout successful';
+  static const String checkoutFailed = 'Checkout failed';
+  static const String descriptionLabel = 'Description';
+  static const String locationLabel = 'Location';
+  static const String estimatedDurationOptional =
+      'Estimated Duration (optional)';
+  static const String specialRequirementsOptional =
+      'Special Requirements (optional)';
   static const String unableToLoadReviews = 'Unable to load reviews';
   static const String reviewsCountFormat = '(%s review)';
   static const String reviewsCountPluralFormat = '(%s reviews)';
@@ -205,6 +268,12 @@ class AppStrings {
   static const String totalSales = 'Total Sales';
   static const String formatted = 'Formatted';
   static const String verified = 'Verified';
+  static const String anonymous = 'Anonymous';
+  static const String foundHelpfulFormat = '%s %s found this helpful';
+  static const String personFoundHelpful = 'person';
+  static const String peopleFoundHelpful = 'people';
+  static const String purchasedLabel = 'Purchased: %s';
+  static const String discountPercentOff = '%s% OFF';
   static const String productsCount = '%s products';
 
   // ========== CART ==========
@@ -322,7 +391,6 @@ class AppStrings {
       'Product published successfully';
   static const String failedToPublishProduct = 'Failed to publish product';
   static const String unknownBuyer = 'Unknown Buyer';
-  static const String customizeProduct = 'Customize Product';
   static const String method = 'Method';
   static const String statusLabel = 'Status';
   //   static const String unitPrice = 'Unit Price';
@@ -353,7 +421,7 @@ class AppStrings {
   static const String areYouSureSignOut = 'Are you sure you want to sign out?';
   static const String selectLanguage = 'Select Language';
   static const String profileUpdatedSuccessfully =
-      'Profile updated successfully';
+      'Profile updated successfully!';
   static const String failedToUpdateProfile = 'Failed to update profile';
   static const String notProvided = 'Not provided';
   static const String enabled = 'Enabled';
@@ -398,6 +466,19 @@ class AppStrings {
   static const String online = 'Online';
   static const String offline = 'Offline';
   static const String lastSeen = 'Last seen';
+  static const String fileSelected = 'File selected: %s';
+  static const String failedToPickImage = 'Failed to pick image';
+  static const String failedToTakePhoto = 'Failed to take photo';
+  static const String failedToSendMessage = 'Failed to send';
+  static const String uploading = 'Uploading...';
+  static const String sendFile = 'Send File';
+  static const String gallery = 'Gallery';
+  static const String camera = 'Camera';
+  static const String clearSelectedFile = 'Clear Selected File';
+  static const String orderLabel = 'Order: %s';
+  static const String unknown = 'Unknown';
+  static const String fileSizeKb = '%s KB';
+  static const String fileLabel = 'File';
 
   // ========== ERRORS ==========
   static const String error = 'Error';
@@ -515,7 +596,16 @@ class AppStrings {
   static const String businessDescriptionRequired = 'Business Description *';
   static const String describeBusinessAndProducts =
       'Describe your business and products';
+  static const String bankDetails = 'Bank Details';
   static const String bankDetailsForPayouts = 'Bank Details for Payouts';
+  static const String yourShopName = 'Your Shop Name';
+  static const String businessNamePlaceholder = 'Business Name';
+  static const String editMode = 'Edit Mode';
+  static const String uploadBanner = 'Upload Banner';
+  static const String uploadBannerImage = 'Upload Banner Image';
+  static const String phoneNumber = 'Phone number';
+  static const String hintEmailPlaceholder = 'email@example.com';
+  static const String iban = 'IBAN';
   static const String yourInfoEncrypted =
       'Your information is encrypted and secure';
   static const String bankNameRequired = 'Bank Name *';
@@ -635,7 +725,51 @@ class AppStrings {
   static const String noAcceptedOrders = 'No accepted orders';
   static const String noPendingOrders = 'No pending orders';
   static const String noCompletedOrders = 'No completed orders';
+  static const String noDeclinedOrders = 'No declined orders';
   static const String track = 'Track';
+  static const String trackOrderFormat = 'Track Order #%s';
+  static const String acceptedStatusLabel = 'Accepted';
+  static const String startedLabel = 'Started';
+  static const String processingLabel = 'Processing';
+  static const String shippedLabel = 'Shipped';
+  static const String deliveredLabel = 'Delivered';
+  static const String estimatedDeliveryDays =
+      'Estimated delivery in 3-5 business days';
+  static const String contactSeller = 'Contact Seller';
+  static const String contactNow = 'Contact Now';
+  static const String youCanContactSellerRegarding =
+      'You can contact the seller regarding:';
+  static const String orderUpdates = 'Order updates';
+  static const String deliveryInquiries = 'Delivery inquiries';
+  static const String productQuestions = 'Product questions';
+  static const String howWouldYouRateOrder = 'How would you rate this order?';
+  static const String addReviewOptional = 'Add a review (optional):';
+  static const String shareExperienceHint = 'Share your experience...';
+  static const String thankYouForReview = 'Thank you for your review!';
+  static const String addItemsFromOrderToCart =
+      'Add %s item(s) from order #%s to cart?';
+  static const String itemsAddedToCart = 'Items added to cart';
+  static const String downloadInvoice = 'Download Invoice';
+  static const String invoiceWillBeDownloaded =
+      'Invoice will be downloaded as PDF';
+  static const String invoiceDownloadedSuccessfully =
+      'Invoice downloaded successfully';
+  static const String download = 'Download';
+  static const String areYouSureCancelOrder =
+      'Are you sure you want to cancel this order? This action cannot be undone.';
+  static const String keepOrder = 'Keep Order';
+  static const String cancellingOrder = 'Cancelling order...';
+  static const String orderCancelledSuccessfully =
+      'Order cancelled successfully';
+  static const String failedToCancelOrder = 'Failed to cancel order';
+  static const String cannotCancelOrderStatus =
+      'Cannot cancel order with status: %s';
+  static const String orderFormat = 'Order #%s';
+  static const String orderDetailsLabel = 'Order details';
+  static const String totalAmount = 'Total amount';
+  static const String paymentStatus = 'Payment status';
+  static const String sellerLabelSimple = 'Seller';
+  static const String qtyFormat = 'Qty: %s × %s';
   static const String chatWithSeller = 'Chat with seller';
   static const String reorder = 'Reorder';
   static const String invoice = 'Invoice';
@@ -828,7 +962,6 @@ class AppStrings {
   static const String yesterday = 'Yesterday';
   static const String tomorrow = 'Tomorrow';
   static const String ago = 'ago';
-  static const String justNow = 'Just now';
   static const String minutesAgo = 'minutes ago';
   static const String hoursAgo = 'hours ago';
   static const String daysAgo = 'days ago';

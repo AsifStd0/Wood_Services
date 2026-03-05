@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/utils/debouncer.dart';
 
@@ -218,14 +219,11 @@ class CustomTextFormField extends StatelessWidget {
 
     // FIXED: Proper padding calculation
     final EdgeInsetsGeometry effectiveContentPadding = isDialogField
-        ? const EdgeInsets.symmetric(
-            vertical: 12,
-            horizontal: 12,
-          ) // Compact for dialogs
+        ? context.paddingSym(vertical: 12, horizontal: 12)
         : contentPadding ??
               (isCompact
-                  ? const EdgeInsets.symmetric(vertical: 12, horizontal: 16)
-                  : const EdgeInsets.symmetric(vertical: 16, horizontal: 16));
+                  ? context.paddingSym(vertical: 12, horizontal: 16)
+                  : context.paddingSym(vertical: 16, horizontal: 16));
 
     // FIXED: For dialog fields, use simple TextFormField without wrappers
     if (isDialogField) {
@@ -239,7 +237,7 @@ class CustomTextFormField extends StatelessWidget {
         textAlign: textAlign ?? TextAlign.left,
         obscureText: obscureText ?? false,
         style: theme.textTheme.bodyMedium?.copyWith(
-          fontSize: 14,
+          fontSize: context.sp(14),
           color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w400,
         ),
@@ -262,39 +260,39 @@ class CustomTextFormField extends StatelessWidget {
           contentPadding: effectiveContentPadding,
           hintText: hintText,
           hintStyle: theme.textTheme.bodyMedium!.copyWith(
-            fontSize: 14,
+            fontSize: context.sp(14),
             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.borderRadius(8),
             borderSide: BorderSide(
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               width: 1,
             ),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.borderRadius(8),
             borderSide: BorderSide(
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               width: 1,
             ),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.borderRadius(8),
             borderSide: BorderSide(
               color: Theme.of(context).colorScheme.error,
               width: 1.0,
             ),
           ),
           focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.borderRadius(8),
             borderSide: BorderSide(
               color: Theme.of(context).colorScheme.error,
               width: 1.5,
             ),
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: context.borderRadius(8),
             borderSide: BorderSide(
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               width: 1,
@@ -327,7 +325,7 @@ class CustomTextFormField extends StatelessWidget {
               textAlign: textAlign ?? TextAlign.left,
               obscureText: obscureText ?? false,
               style: theme.textTheme.bodyMedium?.copyWith(
-                fontSize: isCompact ? 14 : 15,
+                fontSize: context.sp(isCompact ? 14 : 15),
                 color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w400,
               ),
@@ -345,38 +343,32 @@ class CustomTextFormField extends StatelessWidget {
                 contentPadding: effectiveContentPadding,
                 hintText: hintText,
                 hintStyle: theme.textTheme.bodyMedium!.copyWith(
-                  fontSize: isCompact ? 14 : 15,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withOpacity(0.5),
+                  fontSize: context.sp(isCompact ? 14 : 15),
+                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(isCompact ? 10 : 12),
+                  borderRadius: context.borderRadius(isCompact ? 10 : 12),
                   borderSide: BorderSide(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withOpacity(0.6),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     width: 1,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(isCompact ? 10 : 12),
+                  borderRadius: context.borderRadius(isCompact ? 10 : 12),
                   borderSide: BorderSide(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withOpacity(0.6),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     width: 1,
                   ),
                 ),
                 errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(isCompact ? 10 : 12),
+                  borderRadius: context.borderRadius(isCompact ? 10 : 12),
                   borderSide: BorderSide(
                     color: Theme.of(context).colorScheme.error,
                     width: 1.0,
                   ),
                 ),
                 focusedErrorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(isCompact ? 10 : 12),
+                  borderRadius: context.borderRadius(isCompact ? 10 : 12),
                   borderSide: BorderSide(
                     color: Theme.of(context).colorScheme.error,
                     width: 1.5,
@@ -384,7 +376,7 @@ class CustomTextFormField extends StatelessWidget {
                 ),
                 prefixIcon: prefixIcon != null
                     ? Padding(
-                        padding: EdgeInsets.only(
+                        padding: context.paddingOnly(
                           left: isCompact ? 12 : 16,
                           right: isCompact ? 8 : 12,
                         ),
@@ -409,11 +401,9 @@ class CustomTextFormField extends StatelessWidget {
                   minWidth: isCompact ? 20 : 24,
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(isCompact ? 10 : 12),
+                  borderRadius: context.borderRadius(isCompact ? 10 : 12),
                   borderSide: BorderSide(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withOpacity(0.6),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     width: 1,
                   ),
                 ),

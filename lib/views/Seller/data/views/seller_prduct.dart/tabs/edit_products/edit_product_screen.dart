@@ -1,9 +1,11 @@
 // lib/views/Seller/data/views/seller_prduct.dart/edit_product_screen.dart
 
 import 'package:flutter/material.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/tabs/edit_products/edit_product_content.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_model.dart';
@@ -56,11 +58,11 @@ class _EditProductScreenState extends State<EditProductScreen> {
     return ChangeNotifierProvider.value(
       value: _provider,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
         appBar: CustomAppBar(
           title: AppStrings.editProduct,
           showBackButton: true,
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).colorScheme.surface,
         ),
         body: Consumer<SellerProductProvider>(
           builder: (context, viewModel, child) {
@@ -79,21 +81,21 @@ class _EditProductScreenState extends State<EditProductScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline,
-                      size: 60,
-                      color: Colors.red,
+                      size: context.sp(60),
+                      color: AppColors.error,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: context.h(16)),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      padding: context.paddingSym(horizontal: 20),
                       child: Text(
                         viewModel.errorMessage!,
-                        style: const TextStyle(color: Colors.red),
+                        style: TextStyle(color: AppColors.error, fontSize: context.sp(14)),
                         textAlign: TextAlign.center,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: context.h(16)),
                     ElevatedButton(
                       onPressed: () {
                         viewModel.loadProductForEditing(widget.productId);

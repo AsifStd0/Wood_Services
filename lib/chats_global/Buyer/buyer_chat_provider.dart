@@ -5,9 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_service.dart';
-import 'package:wood_service/core/constants/app_strings.dart';
-import 'package:wood_service/core/notifications/sound_service.dart';
 import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 
 class BuyerChatProvider extends ChangeNotifier {
   final BuyerChatService _chatService;
@@ -83,17 +82,17 @@ class BuyerChatProvider extends ChangeNotifier {
   }
 
   Future<void> openChat({
-    required String sellerId,
+    required String otherParticipantId,
     required String orderId,
   }) async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      log('🔄 Opening chat - Seller: $sellerId, Order: $orderId');
+      log('🔄 Opening chat - Other: $otherParticipantId, Order: $orderId');
 
       final session = await _chatService.openChat(
-        sellerId: sellerId,
+        otherParticipantId: otherParticipantId,
         orderId: orderId,
       );
 
@@ -115,7 +114,7 @@ class BuyerChatProvider extends ChangeNotifier {
   Future<void> sendMessage(
     String message, {
     String? orderId,
-    String? sellerId, // Add sellerId parameter
+    String? otherParticipantId,
     List<Map<String, dynamic>>? attachments,
   }) async {
     if (message.trim().isEmpty &&
@@ -130,10 +129,10 @@ class BuyerChatProvider extends ChangeNotifier {
       return;
     }
 
-    // Get sellerId from current chat or parameter
-    final targetSellerId = _getSellerIdFromChat() ?? sellerId;
-    if (targetSellerId == null) {
-      _error = 'No sellerId available for sending message';
+    // Get other participant ID from current chat or parameter
+    final targetOtherId = _getOtherParticipantId() ?? otherParticipantId;
+    if (targetOtherId == null || targetOtherId.isEmpty) {
+      _error = 'No chat participant available for sending message';
       notifyListeners();
       return;
     }
@@ -144,7 +143,7 @@ class BuyerChatProvider extends ChangeNotifier {
     try {
       final sentMessage = await _chatService.sendMessage(
         orderId: targetOrderId,
-        sellerId: targetSellerId, // Pass sellerId
+        otherParticipantId: targetOtherId,
         message: message.trim(),
         attachments: attachments,
       );
@@ -164,19 +163,25 @@ class BuyerChatProvider extends ChangeNotifier {
     }
   }
 
-  // Helper method to extract sellerId from current chat
-  String? _getSellerIdFromChat() {
+  /// Get the "other" participant ID (seller when we're buyer, buyer when we're seller)
+  String? _getOtherParticipantId() {
     if (_currentChat == null || _currentChat!.participants.isEmpty) {
       return null;
     }
-
-    // Find seller participant
-    final seller = _currentChat!.participants.firstWhere(
-      (p) => p.userType == 'Seller',
-      orElse: () => _currentChat!.participants.first,
-    );
-
-    return seller.userId;
+    final storage = locator<UnifiedLocalStorageServiceImpl>();
+    final currentUserId =
+        storage.getUserData()?['_id']?.toString() ??
+        storage.getUserData()?['id']?.toString();
+    if (currentUserId == null) return null;
+    try {
+      final other = _currentChat!.participants.firstWhere(
+        (p) => p.userId != currentUserId,
+        orElse: () => _currentChat!.participants.first,
+      );
+      return other.userId;
+    } catch (_) {
+      return _currentChat!.participants.first.userId;
+    }
   }
 
   void _updateChatList(String lastMessage) {
@@ -228,7 +233,7 @@ class BuyerChatProvider extends ChangeNotifier {
 
     try {
       final session = await _chatService.openChat(
-        sellerId: _getSellerIdFromChat() ?? '',
+        otherParticipantId: _getOtherParticipantId() ?? '',
         orderId: orderId,
       );
 
@@ -239,9 +244,10 @@ class BuyerChatProvider extends ChangeNotifier {
       if (newMessages.length <= prevCount) return false;
 
       final newlyAdded = newMessages.sublist(prevCount);
-      final fromSeller = newlyAdded.any((m) => !m.isSentByMe);
-      if (fromSeller) {
-        SoundService().playChatTone();
+      final fromOther = newlyAdded.any((m) => !m.isSentByMe);
+      if (fromOther) {
+        // ! for Notification sound i will enable it later
+        // SoundService().playChatTone();
       }
 
       _currentMessages.clear();

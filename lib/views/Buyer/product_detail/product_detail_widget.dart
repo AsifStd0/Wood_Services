@@ -43,7 +43,7 @@ class ProductBasicInfo extends StatelessWidget {
               fontSize: context.sp(18),
             ),
             if (product.hasDiscount) ...[
-              const SizedBox(width: 10),
+              SizedBox(width: context.w(10)),
               CustomText(
                 '${product.currency} ${product.basePrice.toStringAsFixed(2)}',
                 type: CustomTextType.headingMedium,
@@ -60,7 +60,7 @@ class ProductBasicInfo extends StatelessWidget {
           Padding(
             padding: context.paddingOnly(top: 4),
             child: Text(
-              '${product.discountPercentage.toStringAsFixed(0)}% OFF',
+              AppStrings.discountPercentOff.replaceFirst('%s', '${product.discountPercentage.toStringAsFixed(0)}'),
               style: TextStyle(
                 fontSize: context.sp(10),
                 color: Theme.of(context).colorScheme.error,

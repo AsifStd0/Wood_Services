@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 
@@ -40,7 +41,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
             _buildTab(context, AppStrings.productVariants, 2),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.h(16)),
 
         // Tab Content with REAL DATA from your model
         _buildTabContent(cartViewModel, selectedVariant),
@@ -106,7 +107,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
         );
 
       default:
-        return const SizedBox();
+        return const SizedBox.shrink();
     }
   }
 
@@ -150,7 +151,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
             Text(
               AppStrings.overview,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.sp(16),
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
@@ -171,7 +172,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
             Text(
               AppStrings.detailedDescription,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.sp(16),
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
@@ -184,7 +185,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
             Text(
               AppStrings.tags,
               style: TextStyle(
-                fontSize: 16,
+                fontSize: context.sp(16),
                 fontWeight: FontWeight.w600,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
@@ -199,18 +200,14 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
                     color: Theme.of(context).colorScheme.surfaceContainerLow,
                     borderRadius: context.borderRadius(16),
                     border: Border.all(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withOpacity(0.1),
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
                     ),
                   ),
                   child: Text(
                     '#$tag',
                     style: TextStyle(
                       fontSize: context.sp(12),
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withOpacity(0.7),
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                     ),
                   ),
                 );
@@ -231,7 +228,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
         final trimmedLine = line.trim();
 
         if (trimmedLine.isEmpty) {
-          return const SizedBox(height: 12);
+          return SizedBox(height: context.h(12));
         }
 
         // Check for bullet points
@@ -246,15 +243,13 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
                 size: 6,
                 color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.w(12)),
               Expanded(
                 child: Text(
                   trimmedLine.substring(2).trim(),
                   style: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withOpacity(0.6),
+                    fontSize: context.sp(14),
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     height: 1.6,
                   ),
                 ),
@@ -267,7 +262,7 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
           final match = RegExp(r'^(\d+)\.\s+(.*)').firstMatch(trimmedLine);
           if (match != null) {
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: context.paddingSym(vertical: 4),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -275,20 +270,16 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
                     '${match.group(1)}.',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withOpacity(0.6),
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: context.w(12)),
                   Expanded(
                     child: Text(
                       match.group(2)!,
                       style: TextStyle(
-                        fontSize: 14,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withOpacity(0.6),
+                        fontSize: context.sp(14),
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                         height: 1.6,
                       ),
                     ),
@@ -301,11 +292,11 @@ class _ProductTabsSectionState extends State<ProductTabsSection> {
 
         // Regular paragraph
         return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: context.paddingOnly(bottom: 12),
           child: Text(
             trimmedLine,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.sp(14),
               color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               height: 1.6,
             ),
@@ -354,7 +345,7 @@ Widget _buildSpecificationsTab(BuildContext context, product) {
   return Container(
     padding: context.paddingAll(16),
     decoration: BoxDecoration(
-      color: Colors.grey[50],
+      color: Theme.of(context).colorScheme.surfaceContainerLowest,
       borderRadius: context.borderRadius(8),
     ),
     child: Column(
@@ -375,7 +366,7 @@ Widget _buildSpecificationsTab(BuildContext context, product) {
           context: context,
           label: AppStrings.stockStatus,
           value: product.stockStatus,
-          valueColor: product.isInStock ? Colors.green : Colors.red,
+          valueColor: product.isInStock ? AppColors.success : AppColors.error,
         ),
 
         _buildSpecItem(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
@@ -39,21 +40,27 @@ class CompletedOrdersTab extends StatelessWidget {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: () => _reorder(context, order),
-            icon: const Icon(Icons.shopping_cart_outlined, size: 18),
+            icon: Icon(Icons.shopping_cart_outlined, size: context.sp(18)),
             label: Text(AppStrings.reorder),
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.w(12),
+                vertical: context.h(10),
+              ),
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: context.w(8)),
         Expanded(
           child: OutlinedButton.icon(
             onPressed: () => _downloadInvoice(context, order),
-            icon: const Icon(Icons.download_outlined, size: 18),
+            icon: Icon(Icons.download_outlined, size: context.sp(18)),
             label: Text(AppStrings.invoice),
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.w(12),
+                vertical: context.h(10),
+              ),
             ),
           ),
         ),
@@ -65,11 +72,11 @@ class CompletedOrdersTab extends StatelessWidget {
     int selectedRating = 0;
     final reviewTextController = TextEditingController();
 
+    final theme = Theme.of(context);
     showDialog(
-      // remove  padding etc rating star overflow to roght
       context: context,
       barrierDismissible: false,
-      builder: (context) => StatefulBuilder(
+      builder: (ctx) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
             title: Text(AppStrings.rateYourOrder),
@@ -79,22 +86,20 @@ class CompletedOrdersTab extends StatelessWidget {
                 children: [
                   Text(
                     '#${order.orderId}',
-                    style: const TextStyle(
-                      fontSize: 15,
+                    style: theme.textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.h(8)),
                   if (order.items.isNotEmpty)
                     Text(
                       order.items.first.productName,
                       textAlign: TextAlign.center,
                     ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
 
-                  // Star Rating
-                  const Text('How would you rate this order?'),
-                  const SizedBox(height: 8),
+                  Text(AppStrings.howWouldYouRateOrder),
+                  SizedBox(height: context.h(8)),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
@@ -106,21 +111,20 @@ class CompletedOrdersTab extends StatelessWidget {
                           });
                         },
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          padding: EdgeInsets.symmetric(horizontal: context.w(4)),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.easeInOut,
                             child: Icon(
-                              Icons
-                                  .star_rounded, // Use rounded star for modern look
-                              size: 32,
+                              Icons.star_rounded,
+                              size: context.sp(32),
                               color: index < selectedRating
-                                  ? Colors.amber.shade600
-                                  : Colors.grey,
+                                  ? AppColors.warning
+                                  : theme.colorScheme.onSurfaceVariant,
                               shadows: index < selectedRating
                                   ? [
                                       BoxShadow(
-                                        color: Colors.amber.withOpacity(0.4),
+                                        color: AppColors.warning.withOpacity(0.4),
                                         blurRadius: 8,
                                         spreadRadius: 0,
                                       ),
@@ -132,16 +136,15 @@ class CompletedOrdersTab extends StatelessWidget {
                       );
                     }),
                   ),
-                  // Review Text
-                  const SizedBox(height: 16),
-                  const Text('Add a review (optional):'),
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.h(16)),
+                  Text(AppStrings.addReviewOptional),
+                  SizedBox(height: context.h(8)),
                   TextField(
                     controller: reviewTextController,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      hintText: 'Share your experience...',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      hintText: AppStrings.shareExperienceHint,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ],
@@ -149,14 +152,13 @@ class CompletedOrdersTab extends StatelessWidget {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(AppStrings.cancel),
               ),
               ElevatedButton(
                 onPressed: selectedRating > 0
                     ? () {
-                        // Submit review
-                        final provider = context.read<BuyerOrderProvider>();
+                        final provider = ctx.read<BuyerOrderProvider>();
                         provider.submitReview(
                           order.orderId,
                           rating: selectedRating,
@@ -164,16 +166,16 @@ class CompletedOrdersTab extends StatelessWidget {
                               ? reviewTextController.text
                               : null,
                         );
-                        Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Thank you for your review!'),
-                            backgroundColor: Colors.green,
+                        Navigator.pop(ctx);
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          SnackBar(
+                            content: Text(AppStrings.thankYouForReview),
+                            backgroundColor: AppColors.success,
                           ),
                         );
                       }
                     : null,
-                child: const Text('Submit Review'),
+                child: Text(AppStrings.submitReview),
               ),
             ],
           );
@@ -185,27 +187,29 @@ class CompletedOrdersTab extends StatelessWidget {
   void _reorder(BuildContext context, BuyerOrder order) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Reorder'),
+      builder: (ctx) => AlertDialog(
+        title: Text(AppStrings.reorder),
         content: Text(
-          'Add ${order.itemsCount} item${order.itemsCount != 1 ? 's' : ''} from order #${order.orderId} to cart?',
+          AppStrings.addItemsFromOrderToCart
+              .replaceFirst('%s', '${order.itemsCount}')
+              .replaceFirst('%s', order.orderId),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppStrings.cancel),
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Items added to cart'),
-                  backgroundColor: Colors.green,
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(ctx).showSnackBar(
+                SnackBar(
+                  content: Text(AppStrings.itemsAddedToCart),
+                  backgroundColor: AppColors.success,
                 ),
               );
             },
-            child: const Text('Add to Cart'),
+            child: Text(AppStrings.addToCart),
           ),
         ],
       ),
@@ -215,25 +219,25 @@ class CompletedOrdersTab extends StatelessWidget {
   void _downloadInvoice(BuildContext context, BuyerOrder order) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Download Invoice'),
-        content: const Text('Invoice will be downloaded as PDF'),
+      builder: (ctx) => AlertDialog(
+        title: Text(AppStrings.downloadInvoice),
+        content: Text(AppStrings.invoiceWillBeDownloaded),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppStrings.cancel),
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Invoice downloaded successfully'),
-                  backgroundColor: Colors.green,
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(ctx).showSnackBar(
+                SnackBar(
+                  content: Text(AppStrings.invoiceDownloadedSuccessfully),
+                  backgroundColor: AppColors.success,
                 ),
               );
             },
-            child: const Text('Download'),
+            child: Text(AppStrings.download),
           ),
         ],
       ),

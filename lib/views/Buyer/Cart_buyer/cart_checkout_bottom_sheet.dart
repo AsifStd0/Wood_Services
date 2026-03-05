@@ -87,9 +87,9 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
     if (_descriptionController.text.trim().isEmpty ||
         _locationController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill description and location'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: Text(AppStrings.pleaseFillDescriptionAndLocation),
+          backgroundColor: AppColors.warning,
         ),
       );
       return;
@@ -120,13 +120,13 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
       final ok = result['success'] == true;
       final msg =
           (result['message'] ??
-                  (ok ? 'Checkout successful' : 'Checkout failed'))
+                  (ok ? AppStrings.checkoutSuccessful : AppStrings.checkoutFailed))
               .toString();
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(msg),
-          backgroundColor: ok ? Colors.green : Colors.red,
+          backgroundColor: ok ? AppColors.success : AppColors.error,
           duration: const Duration(seconds: 3),
         ),
       );
@@ -137,10 +137,10 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to place order: $e'),
-          backgroundColor: Colors.red,
+          content: Text('${AppStrings.failedToPlaceOrder}: $e'),
+          backgroundColor: AppColors.error,
           duration: const Duration(seconds: 3),
         ),
       );
@@ -153,7 +153,7 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(
+        padding: context.paddingOnly(
           left: 16,
           right: 16,
           top: 16,
@@ -170,8 +170,7 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                   Expanded(
                     child: Text(
                       AppStrings.checkout,
-                      style: TextStyle(
-                        fontSize: 18,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -188,16 +187,16 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
               ),
 
               Text(
-                'Order Details',
-                style: TextStyle(
+                AppStrings.orderDetails,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: context.h(8)),
               CustomTextFormField(
                 controller: _descriptionController,
-                hintText: 'Description ',
+                hintText: AppStrings.descriptionLabel,
                 prefixIcon: Icon(
                   Icons.description,
                   color: Theme.of(context).colorScheme.onSurface,
@@ -208,10 +207,10 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                 maxLines: 4,
               ),
 
-              const SizedBox(height: 10),
+              SizedBox(height: context.h(10)),
               CustomTextFormField(
                 controller: _locationController,
-                hintText: 'Location ',
+                hintText: AppStrings.locationLabel,
                 prefixIcon: Icon(
                   Icons.location_on,
                   color: Theme.of(context).colorScheme.onSurface,
@@ -220,15 +219,15 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                 onChanged: (_) => setState(() {}),
               ),
 
-              const SizedBox(height: 10),
+              SizedBox(height: context.h(10)),
 
               InkWell(
                 onTap: _isLoading ? null : _pickPreferredDate,
                 child: InputDecorator(
                   decoration: AppInputDecoration.outlined(
                     context: context,
-                    labelText: 'Preferred Date',
-                    hintText: 'Preferred Date',
+                    labelText: AppStrings.preferredDate,
+                    hintText: AppStrings.preferredDate,
                   ),
 
                   child: Row(
@@ -244,14 +243,14 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                       ),
                       Icon(
                         Icons.calendar_today,
-                        size: 18,
+                        size: context.sp(18),
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: context.h(10)),
 
               // TextField(
               //   controller: _estimatedDurationController,
@@ -263,7 +262,7 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
               // ),
               CustomTextFormField(
                 controller: _estimatedDurationController,
-                hintText: 'Estimated Duration (optional)',
+                hintText: AppStrings.estimatedDurationOptional,
                 prefixIcon: Icon(
                   Icons.schedule,
                   color: Theme.of(context).colorScheme.onSurface,
@@ -273,10 +272,10 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                 minline: 1,
                 maxLines: 3,
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: context.h(10)),
               CustomTextFormField(
                 controller: _specialRequirementsController,
-                hintText: 'Special Requirements (optional)',
+                hintText: AppStrings.specialRequirementsOptional,
                 prefixIcon: Icon(
                   Icons.info,
                   color: Theme.of(context).colorScheme.onSurface,
@@ -286,23 +285,23 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                 minline: 1,
                 maxLines: 3,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.h(12)),
 
               Text(
-                'Payment Method',
-                style: TextStyle(
+                AppStrings.paymentMethod,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: context.h(8)),
               DropdownButtonFormField<String>(
                 value: _paymentMethod,
                 items: [
                   DropdownMenuItem(
                     value: 'card',
                     child: Text(
-                      'Card',
+                      AppStrings.card,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
@@ -317,15 +316,15 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                     : (v) => setState(() => _paymentMethod = v ?? 'card'),
                 decoration: AppInputDecoration.outlined(
                   context: context,
-                  labelText: 'Payment Method',
-                  hintText: 'Payment Method',
+                  labelText: AppStrings.paymentMethod,
+                  hintText: AppStrings.paymentMethod,
                 ),
               ),
 
-              SizedBox(height: 14),
+              SizedBox(height: context.h(14)),
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: context.h(48),
                 child: ElevatedButton(
                   onPressed:
                       (_descriptionController.text.trim().isNotEmpty &&
@@ -336,13 +335,13 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.brightOrange,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(context.r(12)),
                     ),
                   ),
                   child: _isLoading
                       ? SizedBox(
-                          height: 20,
-                          width: 20,
+                          height: context.h(20),
+                          width: context.w(20),
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
@@ -351,9 +350,8 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                           ),
                         )
                       : Text(
-                          'Place Order',
-                          style: TextStyle(
-                            fontSize: 16,
+                          AppStrings.placeOrder,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.onPrimary,
                           ),

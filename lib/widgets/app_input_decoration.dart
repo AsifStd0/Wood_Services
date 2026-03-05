@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 
 class AppInputDecoration {
@@ -21,35 +22,35 @@ class AppInputDecoration {
       suffixIcon: suffixIcon,
       contentPadding:
           contentPadding ??
-          const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          context.paddingSym(vertical: 14, horizontal: 16),
       hintStyle: Theme.of(context).textTheme.bodyMedium!.copyWith(
-        fontSize: 14,
+        fontSize: context.sp(14),
         color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: context.borderRadius(radius),
         borderSide: BorderSide(
           color: AppColors.grey.withOpacity(0.6),
           width: 1,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: context.borderRadius(radius),
         borderSide: BorderSide(
           color: AppColors.grey.withOpacity(0.6),
           width: 1,
         ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: context.borderRadius(radius),
         borderSide: const BorderSide(color: AppColors.error, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: context.borderRadius(radius),
         borderSide: const BorderSide(color: AppColors.error, width: 1.5),
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: context.borderRadius(radius),
         borderSide: BorderSide(
           color: AppColors.grey.withOpacity(0.6),
           width: 1,

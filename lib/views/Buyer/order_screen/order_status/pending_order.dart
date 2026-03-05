@@ -87,7 +87,9 @@ class PendingOrdersTab extends StatelessWidget {
     if (!order.canCancel) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Cannot cancel order with status: ${order.statusText}'),
+          content: Text(
+            AppStrings.cannotCancelOrderStatus.replaceAll('%s', order.statusText),
+          ),
           backgroundColor: Theme.of(context).colorScheme.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -99,14 +101,12 @@ class PendingOrdersTab extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Cancel Order'),
-        content: const Text(
-          'Are you sure you want to cancel this order? This action cannot be undone.',
-        ),
+        title: Text(AppStrings.cancelOrder),
+        content: Text(AppStrings.areYouSureCancelOrder),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Keep Order'),
+            child: Text(AppStrings.keepOrder),
           ),
           FilledButton(
             onPressed: () => _confirmCancelOrder(context, order),
@@ -114,7 +114,7 @@ class PendingOrdersTab extends StatelessWidget {
               backgroundColor: colorScheme.error,
               foregroundColor: colorScheme.onError,
             ),
-            child: const Text('Cancel Order'),
+            child: Text(AppStrings.cancelOrder),
           ),
         ],
       ),
@@ -135,15 +135,15 @@ class PendingOrdersTab extends StatelessWidget {
           content: Row(
             children: [
               SizedBox(
-                width: 20,
-                height: 20,
+                width: context.w(20),
+                height: context.h(20),
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: colorScheme.onPrimary,
                 ),
               ),
-              const SizedBox(width: 12),
-              const Text('Cancelling order...'),
+              SizedBox(width: context.w(12)),
+              Text(AppStrings.cancellingOrder),
             ],
           ),
           backgroundColor: colorScheme.primary,
@@ -161,7 +161,7 @@ class PendingOrdersTab extends StatelessWidget {
         final colorScheme = Theme.of(context).colorScheme;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Order cancelled successfully'),
+            content: Text(AppStrings.orderCancelledSuccessfully),
             backgroundColor: colorScheme.tertiary,
             behavior: SnackBarBehavior.floating,
           ),
@@ -173,7 +173,7 @@ class PendingOrdersTab extends StatelessWidget {
         final colorScheme = Theme.of(context).colorScheme;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Failed to cancel order'),
+            content: Text(AppStrings.failedToCancelOrder),
             backgroundColor: colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -214,32 +214,32 @@ class OrderDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Order #${order.orderId}'),
+        title: Text(AppStrings.orderFormat.replaceAll('%s', order.orderId)),
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: context.paddingAll(16),
         children: [
           _buildSectionCard(
             context,
-            title: 'Order details',
+            title: AppStrings.orderDetailsLabel,
             icon: Icons.receipt_long_rounded,
             child: Column(
               children: [
-                _buildDetailRow(context, 'Order ID', order.orderId),
-                _buildDetailRow(context, 'Status', order.statusText),
-                _buildDetailRow(context, 'Order date', order.formattedDate),
-                _buildDetailRow(context, 'Total amount', order.formattedTotal),
-                _buildDetailRow(context, 'Payment method', order.paymentMethod),
-                _buildDetailRow(context, 'Payment status', order.paymentStatus),
+                _buildDetailRow(context, AppStrings.orderId, order.orderId),
+                _buildDetailRow(context, AppStrings.statusLabel, order.statusText),
+                _buildDetailRow(context, AppStrings.orderDate, order.formattedDate),
+                _buildDetailRow(context, AppStrings.totalAmount, order.formattedTotal),
+                _buildDetailRow(context, AppStrings.paymentMethod, order.paymentMethod),
+                _buildDetailRow(context, AppStrings.paymentStatus, order.paymentStatus),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.h(16)),
           _buildSectionCard(
             context,
-            title: 'Items',
+            title: AppStrings.itemsLabel,
             icon: Icons.shopping_bag_outlined,
             child: Column(
               children: order.items.map((item) => _buildOrderItem(context, item)).toList(),
@@ -262,7 +262,7 @@ class OrderDetailsScreen extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(context.r(16)),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.06),
@@ -272,14 +272,14 @@ class OrderDetailsScreen extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.paddingAll(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 20, color: colorScheme.primary),
-                const SizedBox(width: 8),
+                Icon(icon, size: context.sp(20), color: colorScheme.primary),
+                SizedBox(width: context.w(8)),
                 Text(
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
@@ -289,7 +289,7 @@ class OrderDetailsScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
             child,
           ],
         ),
@@ -302,7 +302,7 @@ class OrderDetailsScreen extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: context.paddingSym(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,7 +313,7 @@ class OrderDetailsScreen extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: context.w(12)),
           Flexible(
             child: Text(
               value,
@@ -334,23 +334,24 @@ class OrderDetailsScreen extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: context.paddingOnly(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(context.r(10)),
             child: item.productImage != null
                 ? Image.network(
                     item.productImage!,
-                    width: 56,
-                    height: 56,
+                    width: context.w(56),
+                    height: context.h(56),
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _placeholderIcon(colorScheme),
+                    errorBuilder: (_, __, ___) =>
+                        _placeholderIcon(context, colorScheme),
                   )
-                : _placeholderIcon(colorScheme),
+                : _placeholderIcon(context, colorScheme),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: context.w(12)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,15 +363,17 @@ class OrderDetailsScreen extends StatelessWidget {
                     color: colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: context.h(4)),
                 Text(
-                  'Seller: ${item.sellerName}',
+                  '${AppStrings.sellerLabelSimple}: ${item.sellerName}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 Text(
-                  'Qty: ${item.quantity} × ${item.formattedUnitPrice}',
+                  AppStrings.qtyFormat
+                      .replaceFirst('%s', '${item.quantity}')
+                      .replaceFirst('%s', item.formattedUnitPrice),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -390,10 +393,10 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _placeholderIcon(ColorScheme colorScheme) {
+  Widget _placeholderIcon(BuildContext context, ColorScheme colorScheme) {
     return Container(
-      width: 56,
-      height: 56,
+      width: context.w(56),
+      height: context.h(56),
       color: colorScheme.surfaceContainerHighest,
       child: Icon(Icons.image_outlined, color: colorScheme.onSurfaceVariant),
     );

@@ -2,11 +2,12 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/app/helper.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chating.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 
 class BuyerOuterMessagesScreen extends StatefulWidget {
   const BuyerOuterMessagesScreen({super.key});
@@ -45,7 +46,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon:           Icon(
+            icon: Icon(
               Icons.refresh,
               size: context.sp(24),
               color: Theme.of(context).colorScheme.onSurface,
@@ -164,6 +165,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
 
   Widget _buildChatList(BuyerChatProvider chatProvider) {
     final chats = chatProvider.chats;
+    final isSeller = userRole == 'seller';
 
     return ListView.builder(
       padding: context.paddingSym(vertical: 8),
@@ -171,19 +173,19 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
       itemBuilder: (context, index) {
         final chat = chats[index];
 
-        // Find seller participant
-        ChatParticipant? sellerParticipant;
+        // Find the OTHER participant: buyer sees seller, seller sees buyer
+        ChatParticipant? otherParticipant;
         try {
-          sellerParticipant = chat.participants.firstWhere(
-            (p) => p.userType == 'Seller',
+          otherParticipant = chat.participants.firstWhere(
+            (p) => p.userType == (isSeller ? 'Buyer' : 'Seller'),
           );
         } catch (e) {
-          sellerParticipant = chat.participants.isNotEmpty
+          otherParticipant = chat.participants.isNotEmpty
               ? chat.participants.first
               : null;
         }
 
-        if (sellerParticipant == null) {
+        if (otherParticipant == null) {
           return const SizedBox();
         }
 
@@ -193,17 +195,17 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
             leading: CircleAvatar(
               backgroundColor: Theme.of(context).colorScheme.primary,
               backgroundImage:
-                  sellerParticipant.profileImage != null &&
-                      sellerParticipant.profileImage!.isNotEmpty
-                  ? NetworkImage(sellerParticipant.profileImage!)
+                  otherParticipant.profileImage != null &&
+                      otherParticipant.profileImage!.isNotEmpty
+                  ? NetworkImage(otherParticipant.profileImage!)
                   : null,
               child:
-                  sellerParticipant.profileImage == null ||
-                      sellerParticipant.profileImage!.isEmpty
+                  otherParticipant.profileImage == null ||
+                      otherParticipant.profileImage!.isEmpty
                   ? Text(
-                      sellerParticipant.name.isNotEmpty
-                          ? sellerParticipant.name[0].toUpperCase()
-                          : 'S',
+                      otherParticipant.name.isNotEmpty
+                          ? otherParticipant.name[0].toUpperCase()
+                          : (isSeller ? 'B' : 'S'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onPrimary,
                         fontSize: context.sp(16),
@@ -213,7 +215,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                   : null,
             ),
             title: Text(
-              sellerParticipant.name,
+              otherParticipant.name,
               style: TextStyle(
                 fontSize: context.sp(16),
                 fontWeight: FontWeight.bold,
@@ -266,8 +268,10 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (context) => BuyerChatScreen(
-                    sellerId: sellerParticipant!.userId,
-                    sellerName: sellerParticipant.name,
+                    sellerId: isSeller ? otherParticipant!.userId : '',
+                    sellerName: otherParticipant?.name ?? '',
+                    buyerId: isSeller ? otherParticipant!.userId : null,
+                    buyerName: isSeller ? otherParticipant!.name : null,
                     orderId: chat.orderId,
                   ),
                 ),

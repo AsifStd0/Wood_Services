@@ -42,21 +42,27 @@ class AcceptedOrdersTab extends StatelessWidget {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: () => _trackOrder(context, order),
-            icon: const Icon(Icons.track_changes_rounded, size: 18),
+            icon: Icon(Icons.track_changes_rounded, size: context.sp(18)),
             label: Text(AppStrings.track),
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.w(14),
+                vertical: context.h(10),
+              ),
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: context.w(8)),
         Expanded(
           child: FilledButton.icon(
             onPressed: () => provider.startChat(context, order),
-            icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+            icon: Icon(Icons.chat_bubble_outline_rounded, size: context.sp(18)),
             label: Text(AppStrings.chat),
             style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: EdgeInsets.symmetric(
+                horizontal: context.w(14),
+                vertical: context.h(10),
+              ),
             ),
           ),
         ),
@@ -67,39 +73,39 @@ class AcceptedOrdersTab extends StatelessWidget {
   void _trackOrder(BuildContext context, BuyerOrder order) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Track Order #${order.orderId}'),
+      builder: (ctx) => AlertDialog(
+        title: Text(AppStrings.trackOrderFormat.replaceAll('%s', order.orderId)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Status: ${order.statusText}'),
+            Text('${AppStrings.statusLabel}: ${order.statusText}'),
             if (order.acceptedAt != null)
               Text(
-                'Accepted: ${DateFormat('MMM dd, yyyy').format(order.acceptedAt!)}',
+                '${AppStrings.acceptedStatusLabel}: ${DateFormat('MMM dd, yyyy').format(order.acceptedAt!)}',
               ),
             if (order.processedAt != null)
               Text(
                 order.deliveredAt == null
-                    ? 'Started: ${DateFormat('MMM dd, yyyy').format(order.processedAt!)}'
-                    : 'Processing: ${DateFormat('MMM dd, yyyy').format(order.processedAt!)}',
+                    ? '${AppStrings.startedLabel}: ${DateFormat('MMM dd, yyyy').format(order.processedAt!)}'
+                    : '${AppStrings.processingLabel}: ${DateFormat('MMM dd, yyyy').format(order.processedAt!)}',
               ),
             if (order.shippedAt != null)
               Text(
-                'Shipped: ${DateFormat('MMM dd, yyyy').format(order.shippedAt!)}',
+                '${AppStrings.shippedLabel}: ${DateFormat('MMM dd, yyyy').format(order.shippedAt!)}',
               ),
             if (order.deliveredAt != null)
               Text(
-                'Delivered: ${DateFormat('MMM dd, yyyy').format(order.deliveredAt!)}',
+                '${AppStrings.deliveredLabel}: ${DateFormat('MMM dd, yyyy').format(order.deliveredAt!)}',
               ),
-            const SizedBox(height: 16),
-            const Text('Estimated delivery in 3-5 business days'),
+            SizedBox(height: context.h(16)),
+            Text(AppStrings.estimatedDeliveryDays),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppStrings.close),
           ),
         ],
       ),
@@ -111,35 +117,34 @@ class AcceptedOrdersTab extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Contact Seller'),
+      builder: (ctx) => AlertDialog(
+        title: Text(AppStrings.contactSeller),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Seller: ${order.items.first.sellerName}'),
+            Text('${AppStrings.sellerLabelSimple}: ${order.items.first.sellerName}'),
             if (order.items.first.sellerEmail != null)
-              Text('Email: ${order.items.first.sellerEmail}'),
+              Text('${AppStrings.email}: ${order.items.first.sellerEmail}'),
             if (order.items.first.sellerPhone != null)
-              Text('Phone: ${order.items.first.sellerPhone}'),
-            const SizedBox(height: 16),
-            const Text('You can contact the seller regarding:'),
-            const Text('• Order updates'),
-            const Text('• Delivery inquiries'),
-            const Text('• Product questions'),
+              Text('${AppStrings.phone}: ${order.items.first.sellerPhone}'),
+            SizedBox(height: context.h(16)),
+            Text(AppStrings.youCanContactSellerRegarding),
+            Text('• ${AppStrings.orderUpdates}'),
+            Text('• ${AppStrings.deliveryInquiries}'),
+            Text('• ${AppStrings.productQuestions}'),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppStrings.close),
           ),
           ElevatedButton(
             onPressed: () {
-              // Implement contact functionality
-              Navigator.pop(context);
+              Navigator.pop(ctx);
             },
-            child: const Text('Contact Now'),
+            child: Text(AppStrings.contactNow),
           ),
         ],
       ),

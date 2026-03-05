@@ -159,7 +159,7 @@ class BuyerChatService {
   Future<BuyerChatModel> sendMessageDirect({
     required String orderId,
     required String message,
-    required String sellerId,
+    required String otherParticipantId,
     List<Map<String, dynamic>>? attachments,
   }) async {
     try {
@@ -241,23 +241,23 @@ class BuyerChatService {
     }
   }
 
-  // Main send message method
+  // Main send message method - works for both buyer and seller
   Future<BuyerChatModel> sendMessage({
     required String orderId,
     required String message,
-    required String sellerId,
+    required String otherParticipantId,
     List<Map<String, dynamic>>? attachments,
   }) async {
     try {
       // Try to get existing chat first
       try {
-        final chat = await getChatByOrder(orderId);
+        await getChatByOrder(orderId);
         log('✅ Chat exists, sending message...');
 
         return await sendMessageDirect(
           orderId: orderId,
           message: message,
-          sellerId: sellerId,
+          otherParticipantId: otherParticipantId,
           attachments: attachments,
         );
       } on DioException catch (e) {
@@ -270,7 +270,7 @@ class BuyerChatService {
           return await sendMessageDirect(
             orderId: orderId,
             message: message,
-            sellerId: sellerId,
+            otherParticipantId: otherParticipantId,
             attachments: attachments,
           );
         }
@@ -282,7 +282,7 @@ class BuyerChatService {
           return await sendMessageDirect(
             orderId: orderId,
             message: message,
-            sellerId: sellerId,
+            otherParticipantId: otherParticipantId,
             attachments: attachments,
           );
         }
@@ -294,9 +294,9 @@ class BuyerChatService {
     }
   }
 
-  // Open chat - simplified version
+  // Open chat - works for both buyer and seller
   Future<ChatSession> openChat({
-    required String sellerId,
+    required String otherParticipantId,
     required String orderId,
   }) async {
     try {
@@ -311,22 +311,25 @@ class BuyerChatService {
 
           // Get current user info
           final userInfo = await _getCurrentUserInfo();
-          final buyerId = userInfo['userId']?.toString() ?? '';
+          final currentUserId = userInfo['userId']?.toString() ?? '';
+          final currentUserType = userInfo['userType']?.toString() ?? 'Buyer';
+          final isSeller = currentUserType.toLowerCase() == 'seller';
 
+          // Build participants: current user + other
           return ChatSession(
             chat: ChatRoom(
               id: 'temp_$orderId',
               participants: [
                 ChatParticipant(
-                  userId: sellerId,
-                  userType: 'Seller',
-                  name: 'Seller',
+                  userId: currentUserId,
+                  userType: isSeller ? 'Seller' : 'Buyer',
+                  name: userInfo['userName'] ?? (isSeller ? 'Seller' : 'Buyer'),
                   lastSeen: DateTime.now(),
                 ),
                 ChatParticipant(
-                  userId: buyerId,
-                  userType: 'Buyer',
-                  name: userInfo['userName'] ?? 'Buyer',
+                  userId: otherParticipantId,
+                  userType: isSeller ? 'Buyer' : 'Seller',
+                  name: isSeller ? 'Buyer' : 'Seller',
                   lastSeen: DateTime.now(),
                 ),
               ],

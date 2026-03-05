@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 
@@ -140,7 +139,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                           color: surfaceContainer,
                           child: Icon(
                             Icons.image,
-                            size: 80,
+                            size: context.sp(80),
                             color: onSurfaceVariant,
                           ),
                         )
@@ -168,7 +167,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                               color: surfaceContainer,
                               child: Icon(
                                 Icons.broken_image,
-                                size: 80,
+                                size: context.sp(80),
                                 color: onSurfaceVariant,
                               ),
                             );
@@ -187,19 +186,19 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                 builder: (context) {
                   final colorScheme = Theme.of(context).colorScheme;
                   return Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: context.paddingSym(
                       horizontal: 12,
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
                       color: colorScheme.inverseSurface,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: context.borderRadius(20),
                     ),
                     child: Text(
                       '${_currentPage + 1}/${productImages.length}',
                       style: TextStyle(
                         color: colorScheme.onInverseSurface,
-                        fontSize: 12,
+                        fontSize: context.sp(12),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -221,7 +220,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
     final surfaceContainer = colorScheme.surfaceContainerHighest;
     final onSurfaceVariant = colorScheme.onSurfaceVariant;
     return SizedBox(
-      height: 70,
+      height: context.h(70),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: productImages.length,
@@ -252,7 +251,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: context.borderRadius(10),
                 child: Stack(
                   children: [
                     productImages[index] == 'placeholder'
@@ -260,7 +259,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                             color: surfaceContainer,
                             child: Icon(
                               Icons.image,
-                              size: 30,
+                              size: context.sp(30),
                               color: onSurfaceVariant,
                             ),
                           )
@@ -275,8 +274,8 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                                 color: surfaceContainer,
                                 child: Center(
                                   child: SizedBox(
-                                    width: 20,
-                                    height: 20,
+                                    width: context.w(20),
+                                    height: context.h(20),
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
                                       value:
@@ -297,7 +296,7 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                                 color: surfaceContainer,
                                 child: Icon(
                                   Icons.broken_image,
-                                  size: 30,
+                                  size: context.sp(30),
                                   color: onSurfaceVariant,
                                 ),
                               );
@@ -307,13 +306,13 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                       Container(
                         decoration: BoxDecoration(
                           color: colorScheme.scrim.withOpacity(0.3),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: context.borderRadius(10),
                         ),
                         child: Center(
                           child: Icon(
                             Icons.check,
                             color: colorScheme.surface,
-                            size: 20,
+                            size: context.sp(20),
                           ),
                         ),
                       ),
