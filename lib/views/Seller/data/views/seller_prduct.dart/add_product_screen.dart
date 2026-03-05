@@ -1,6 +1,7 @@
-// lib/views/add_product_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_produdt_widget.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/tabs/basic_tab_conent.dart';
@@ -22,7 +23,7 @@ class AddProductScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: colorScheme.surface,
         appBar: CustomAppBar(
-          title: 'Add New Product',
+          title: AppStrings.addNewProduct,
           showBackButton: false,
           backgroundColor: colorScheme.surface,
         ),
@@ -84,10 +85,9 @@ class _AddProductContent extends StatelessWidget {
   Widget _buildTabBar(BuildContext context, SellerProductProvider viewModel) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    const tabs = ['Basic', 'Pricing', 'Inventory', 'Variants', 'Media'];
+    final tabs = [AppStrings.basic, AppStrings.pricing, AppStrings.inventory, AppStrings.variants, AppStrings.media];
     final primaryColor = colorScheme.primary;
     final completedColor = colorScheme.primary;
-    final borderColor = colorScheme.outline.withOpacity(0.1);
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surface,
@@ -135,7 +135,7 @@ class _AddProductContent extends StatelessWidget {
     return GestureDetector(
       onTap: () => viewModel.setCurrentTab(index),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: context.paddingSym(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
@@ -164,7 +164,7 @@ class _AddProductContent extends StatelessWidget {
                     ? colorScheme.primary
                     : colorScheme.onSurface.withOpacity(0.7),
                 fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-                fontSize: 14,
+                fontSize: context.sp(14),
               ),
             ),
           ],
@@ -185,23 +185,23 @@ class _AddProductContent extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     if (isCompleted) {
       return Container(
-        width: 20,
-        height: 20,
+        width: context.w(20),
+        height: context.h(20),
         decoration: BoxDecoration(
           color: completedColor,
           shape: BoxShape.circle,
         ),
         child: Icon(
           Icons.check_rounded,
-          size: 14,
+          size: context.sp(14),
           color: colorScheme.onPrimary,
         ),
       );
     }
 
     return Container(
-      width: 20,
-      height: 20,
+      width: context.w(20),
+      height: context.h(20),
       decoration: BoxDecoration(
         color: isActive ? primaryColor : colorScheme.outline.withOpacity(0.1),
         shape: BoxShape.circle,
@@ -213,7 +213,7 @@ class _AddProductContent extends StatelessWidget {
             color: isActive
                 ? colorScheme.onPrimary
                 : colorScheme.onSurface.withOpacity(0.7),
-            fontSize: 10,
+            fontSize: context.sp(10),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -230,7 +230,7 @@ class _AddProductContent extends StatelessWidget {
     final primaryColor = colorScheme.primary;
 
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: context.paddingAll(10),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         border: Border(top: BorderSide(color: Colors.grey.withOpacity(0.1))),
@@ -238,15 +238,15 @@ class _AddProductContent extends StatelessWidget {
           BoxShadow(
             color: Colors.grey.withOpacity(0.1),
             blurRadius: 10,
-            offset: const Offset(0, -2),
+            offset: Offset(0, context.h(-2)),
           ),
         ],
       ),
       child: Row(
         children: [
           if (viewModel.currentTabIndex > 0)
-            Expanded(child: buildPreviousButton(viewModel)),
-          if (viewModel.currentTabIndex > 0) const SizedBox(width: 12),
+            Expanded(child: buildPreviousButton(context, viewModel)),
+          if (viewModel.currentTabIndex > 0) SizedBox(width: context.w(12)),
           Expanded(
             flex: viewModel.currentTabIndex == 0 ? 2 : 1,
             child: buildContinueButton(context, viewModel, primaryColor),

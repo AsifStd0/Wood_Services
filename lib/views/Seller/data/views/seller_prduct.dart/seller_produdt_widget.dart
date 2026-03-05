@@ -1,28 +1,31 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 
-Widget buildPreviousButton(SellerProductProvider viewModel) {
+Widget buildPreviousButton(BuildContext context, SellerProductProvider viewModel) {
   return OutlinedButton(
     onPressed: viewModel.isLoading
         ? null
         : () => viewModel.setCurrentTab(viewModel.currentTabIndex - 1),
     style: OutlinedButton.styleFrom(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: context.paddingSym(vertical: 16),
       side: BorderSide(color: Colors.grey[300]!),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: context.borderRadius(16)),
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.arrow_back_rounded, size: 18),
-        const SizedBox(width: 8),
+        Icon(Icons.arrow_back_rounded, size: context.sp(18)),
+        SizedBox(width: context.w(8)),
         Text(
-          'Previous',
+          AppStrings.previous,
           style: TextStyle(
             color: Colors.grey[700],
             fontWeight: FontWeight.w600,
+            fontSize: context.sp(14),
           ),
         ),
       ],
@@ -44,15 +47,15 @@ Widget buildContinueButton(
     style: ElevatedButton.styleFrom(
       backgroundColor: primaryColor,
       foregroundColor: colorScheme.onPrimary,
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      padding: context.paddingSym(vertical: 16),
+      shape: RoundedRectangleBorder(borderRadius: context.borderRadius(16)),
       elevation: 2,
       shadowColor: primaryColor.withOpacity(0.3),
     ),
     child: viewModel.isLoading
         ? SizedBox(
-            height: 20,
-            width: 20,
+            height: context.h(20),
+            width: context.w(20),
             child: CircularProgressIndicator(
               strokeWidth: 2,
               valueColor: AlwaysStoppedAnimation<Color>(colorScheme.onPrimary),
@@ -62,18 +65,18 @@ Widget buildContinueButton(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                viewModel.currentTabIndex == 4 ? 'Publish Product' : 'Continue',
+                viewModel.currentTabIndex == 4 ? AppStrings.publishProduct : AppStrings.continueLabel,
                 style: TextStyle(
                   color: colorScheme.onPrimary,
                   fontWeight: FontWeight.w600,
-                  fontSize: 16,
+                  fontSize: context.sp(16),
                 ),
               ),
-              if (viewModel.currentTabIndex < 4) const SizedBox(width: 8),
+              if (viewModel.currentTabIndex < 4) SizedBox(width: context.w(8)),
               if (viewModel.currentTabIndex < 4)
                 Icon(
                   Icons.arrow_forward_rounded,
-                  size: 18,
+                  size: context.sp(18),
                   color: colorScheme.onPrimary,
                 ),
             ],
@@ -112,7 +115,7 @@ Future<void> _publishProduct(
   if (viewModel.selectedImages.isEmpty) {
     showSnackBar(
       context,
-      'Please upload at least one product image',
+      AppStrings.pleaseUploadAtLeastOneImage,
       Colors.orange,
     );
     return;
@@ -123,8 +126,8 @@ Future<void> _publishProduct(
     showSnackBar(
       context,
       success
-          ? 'Product published successfully'
-          : viewModel.errorMessage ?? 'Failed to publish product',
+          ? AppStrings.productPublishedSuccessfully
+          : viewModel.errorMessage ?? AppStrings.failedToPublishProduct,
       success ? const Color(0xFF6BCF7F) : const Color(0xFFFF6B6B),
     );
   }

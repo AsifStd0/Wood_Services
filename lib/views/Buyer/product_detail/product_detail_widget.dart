@@ -2,11 +2,13 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
-import 'package:wood_service/views/Buyer/Cart/buyer_cart_provider.dart';
+import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 import 'package:wood_service/views/Buyer/payment/cart_data/car_bottom_sheet.dart';
 import 'package:wood_service/views/Buyer/product_detail/buy_now_bottom_sheet.dart';
 import 'package:wood_service/views/Buyer/product_detail/seller_shop_info.dart';
@@ -27,10 +29,9 @@ class ProductBasicInfo extends StatelessWidget {
           product.title,
           type: CustomTextType.headingMedium,
           fontWeight: FontWeight.bold,
-          fontSize: 19,
+          fontSize: context.sp(19),
         ),
-
-        const SizedBox(height: 3),
+        SizedBox(height: context.h(3)),
 
         // Price with discount
         Row(
@@ -39,7 +40,7 @@ class ProductBasicInfo extends StatelessWidget {
               '${product.currency} ${product.finalPrice.toStringAsFixed(2)}', // Dynamic currency
               type: CustomTextType.headingMedium,
               fontWeight: FontWeight.bold,
-              fontSize: 18,
+              fontSize: context.sp(18),
             ),
             if (product.hasDiscount) ...[
               const SizedBox(width: 10),
@@ -49,7 +50,7 @@ class ProductBasicInfo extends StatelessWidget {
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 decoration: TextDecoration.lineThrough,
-                fontSize: 16,
+                fontSize: context.sp(16),
               ),
             ],
           ],
@@ -57,17 +58,17 @@ class ProductBasicInfo extends StatelessWidget {
 
         if (product.hasDiscount)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: context.paddingOnly(top: 4),
             child: Text(
               '${product.discountPercentage.toStringAsFixed(0)}% OFF',
               style: TextStyle(
+                fontSize: context.sp(10),
                 color: Theme.of(context).colorScheme.error,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ),
-
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
 
         ShopPreviewCard(product: product),
       ],
@@ -107,18 +108,18 @@ class MinimalQuantityStockWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Quantity',
+                  AppStrings.quantity,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: context.sp(16),
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: context.h(4)),
                 Text(
-                  'Available: $maxQuantity',
+                  '${AppStrings.available}: $maxQuantity',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: context.sp(12),
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -127,13 +128,16 @@ class MinimalQuantityStockWidget extends StatelessWidget {
             const Spacer(),
             Text(
               "\$${unitPrice.toStringAsFixed(2)}",
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              style: TextStyle(
+                fontSize: context.sp(14),
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
-            const SizedBox(width: 5),
+            SizedBox(width: context.w(5)),
             Container(
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: context.borderRadius(25),
                 border: Border.all(
                   color: Theme.of(context).colorScheme.outline.withOpacity(0.5),
                 ),
@@ -150,15 +154,14 @@ class MinimalQuantityStockWidget extends StatelessWidget {
                     isLeft: true,
                   ),
 
-                  // Quantity Display
                   SizedBox(
-                    width: 40,
-                    height: 36,
+                    width: context.w(40),
+                    height: context.h(36),
                     child: Center(
                       child: Text(
                         '$selectedQuantity',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: context.sp(14),
                           fontWeight: FontWeight.w600,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
@@ -186,7 +189,7 @@ class MinimalQuantityStockWidget extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.borderRadius(12),
             border: Border.all(
               color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
             ),
@@ -194,22 +197,22 @@ class MinimalQuantityStockWidget extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                margin: const EdgeInsets.only(top: 12),
-                padding: const EdgeInsets.all(12),
+                margin: context.paddingOnly(top: 12),
+                padding: context.paddingAll(12),
                 decoration: BoxDecoration(
                   color: AppColors.brightOrange.withOpacity(0.5),
-                  // color: Theme.of(
-                  //   context,
-                  // ).colorScheme.primaryContainer.withOpacity(0.5),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: context.borderRadius(8),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Total for $selectedQuantity item${selectedQuantity > 1 ? 's' : ''}:',
+                      AppStrings.totalForItems.replaceAll(
+                        '%s',
+                        '$selectedQuantity',
+                      ),
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: context.sp(14),
                         color: Theme.of(context).colorScheme.onPrimaryContainer,
                         fontWeight: FontWeight.w500,
                       ),
@@ -217,7 +220,7 @@ class MinimalQuantityStockWidget extends StatelessWidget {
                     Text(
                       '\$${totalPrice.toStringAsFixed(2)}',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: context.sp(18),
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -249,8 +252,8 @@ class MinimalQuantityStockWidget extends StatelessWidget {
           right: !isLeft ? const Radius.circular(25) : Radius.zero,
         ),
         child: Container(
-          width: 40,
-          height: 36,
+          width: context.w(40),
+          height: context.h(36),
           decoration: BoxDecoration(
             color: isEnabled
                 ? Colors.transparent
@@ -258,7 +261,7 @@ class MinimalQuantityStockWidget extends StatelessWidget {
           ),
           child: Icon(
             icon,
-            size: 18,
+            size: context.sp(18),
             color: isEnabled
                 ? colorScheme.onSurface
                 : colorScheme.onSurfaceVariant,
@@ -320,7 +323,7 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
     );
 
     return Container(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(borderRadius: context.borderRadius(16)),
       child: isCustomizeProduct
           ? _buildRequestVisitButton(context)
           : _buildCartButtons(context),
@@ -329,8 +332,8 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
 
   Widget _buildRequestVisitButton(BuildContext context) {
     return CustomButtonUtils.login(
-      height: 45,
-      title: 'Request Visit',
+      height: context.h(45),
+      title: AppStrings.requestVisit,
       backgroundColor: AppColors.brightOrange,
       color: AppColors.white,
       borderRadius: 6,
@@ -346,7 +349,9 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
         Expanded(
           child: CustomButtonUtils.login(
             height: 45,
-            title: inCart ? 'Added to Cart' : 'Add to Cart',
+            // title: inCart ? 'Added to Cart' : 'Add to Cart',
+            title: inCart ? AppStrings.addedToCart : AppStrings.addToCart,
+
             backgroundColor: inCart
                 ? AppColors.brightOrange
                 : colorScheme.primaryContainer,
@@ -378,7 +383,7 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Added to cart successfully!'),
+                      content: Text('${AppStrings.addedToCartSuccessfully}'),
                       backgroundColor: Colors.green,
                       duration: Duration(seconds: 2),
                     ),
@@ -389,7 +394,7 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Failed to add to cart: $error'),
+                      content: Text('${AppStrings.failedToAddToCart}: $error'),
                       backgroundColor: Colors.red,
                       duration: const Duration(seconds: 3),
                     ),
@@ -403,7 +408,7 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
         Expanded(
           child: CustomButtonUtils.login(
             height: 45,
-            title: 'Buy Now',
+            title: AppStrings.buyNow,
             backgroundColor: AppColors.brightOrange,
             color: AppColors.white,
 
@@ -446,7 +451,8 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Request Shop Visit',
+                  // 'Request Shop Visit',
+                  AppStrings.requestShopVisit,
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colorScheme.onSurface,
@@ -460,7 +466,8 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Request to visit: $shopName',
+                  // 'Request to visit: $shopName',
+                  '${AppStrings.requestToVisit}: $shopName',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -473,8 +480,9 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
                   // dark light mode
                   controller: _messageController,
                   decoration: InputDecoration(
-                    labelText: 'Message (Optional)',
-                    hintText: 'Tell the seller why you want to visit...',
+                    // labelText: 'Message (Optional)',
+                    labelText: AppStrings.messageOptional,
+                    hintText: AppStrings.tellTheSellerWhyYouWantToVisit,
                     border: OutlineInputBorder(),
                     // fillColor: AppColors.white,
                     fillColor: Theme.of(
@@ -504,7 +512,7 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
                     }
                   },
                   icon: const Icon(Icons.calendar_today),
-                  label: Text(_selectedDate ?? 'Select Preferred Date'),
+                  label: Text(_selectedDate ?? AppStrings.selectPreferredDate),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colorScheme.surfaceContainerHighest,
                     foregroundColor: colorScheme.onSurface,
@@ -525,7 +533,7 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
                     }
                   },
                   icon: const Icon(Icons.access_time),
-                  label: Text(_selectedTime ?? 'Select Preferred Time'),
+                  label: Text(_selectedTime ?? AppStrings.selectPreferredTime),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: colorScheme.surfaceContainerHighest,
                     foregroundColor: colorScheme.onSurface,
@@ -561,7 +569,7 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
                         color: colorScheme.onPrimary,
                       ),
                     )
-                  : const Text('Send Request'),
+                  : Text(AppStrings.sendRequest),
             ),
           ],
         );
@@ -581,7 +589,7 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
     if (serviceId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Service ID not found'),
+          content: Text(AppStrings.serviceIdNotFound),
           backgroundColor: Colors.red,
         ),
       );

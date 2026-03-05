@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/app/index.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/views/noification_seller/seller_notificaion_screen.dart';
@@ -37,13 +37,14 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Home',
+        title: AppStrings.home,
         showBackButton: false,
         actions: [
           IconButton(
             icon: Icon(
               Icons.notifications_outlined,
               color: colorScheme.onSurface,
+              size: context.sp(24),
             ),
             tooltip: AppStrings.notifications,
             onPressed: () {
@@ -94,8 +95,8 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
     if (visitProvider.isLoading && visitProvider.visitRequests.isEmpty) {
       return Center(
         child: SizedBox(
-          width: 48,
-          height: 48,
+          width: context.w(48),
+          height: context.h(48),
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
             // AppColors.brightOrange,
@@ -107,7 +108,7 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
 
     if (visitProvider.hasError) {
       return ErrorStateWidget(
-        message: visitProvider.errorMessage ?? 'An error occurred',
+        message: visitProvider.errorMessage ?? AppStrings.anErrorOccurred,
         onRetry: () => visitProvider.loadVisitRequests(
           status: _selectedStatus == 'all' ? null : _selectedStatus,
         ),
@@ -124,7 +125,7 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
       onRefresh: () => visitProvider.refresh(),
       color: colorScheme.primary,
       child: ListView.builder(
-        padding: ScreenUtils.paddingAll(16),
+        padding: context.paddingAll(16),
         itemCount: requests.length,
         itemBuilder: (context, index) {
           final request = requests[index];
@@ -177,7 +178,7 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
       final cs = Theme.of(context).colorScheme;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Visit request accepted successfully'),
+          content: Text(AppStrings.visitRequestAcceptedSuccessfully),
           backgroundColor: cs.tertiary,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -190,7 +191,7 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            visitProvider.errorMessage ?? 'Failed to accept request',
+            visitProvider.errorMessage ?? AppStrings.failedToAcceptRequest,
           ),
           backgroundColor: cs.error,
           behavior: SnackBarBehavior.floating,
@@ -212,7 +213,7 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
       final cs = Theme.of(context).colorScheme;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Visit request rejected'),
+          content: Text(AppStrings.visitRequestRejected),
           backgroundColor: cs.tertiary,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -225,7 +226,7 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            visitProvider.errorMessage ?? 'Failed to reject request',
+            visitProvider.errorMessage ?? AppStrings.failedToRejectRequest,
           ),
           backgroundColor: cs.error,
           behavior: SnackBarBehavior.floating,
@@ -247,18 +248,18 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: colorScheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+          borderRadius: context.borderRadius(16),
         ),
         title: Row(
           children: [
             Icon(
               Icons.attach_money_rounded,
               color: colorScheme.primary,
-              size: 24,
+              size: context.sp(24),
             ),
-            SizedBox(width: ScreenUtils.space(12)),
+            SizedBox(width: context.w(12)),
             Text(
-              'Enter Estimated Cost',
+              AppStrings.enterEstimatedCost,
               style: theme.textTheme.titleLarge?.copyWith(
                 color: colorScheme.onSurface,
               ),
@@ -274,46 +275,46 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                labelText: 'Estimated Cost (USD)',
+                labelText: AppStrings.estimatedCostUsd,
                 prefixText: '\$ ',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                  borderRadius: context.borderRadius(12),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                  borderRadius: context.borderRadius(12),
                   borderSide: BorderSide(color: colorScheme.primary, width: 2),
                 ),
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter estimated cost';
+                  return AppStrings.pleaseEnterEstimatedCost;
                 }
                 final cost = double.tryParse(value);
                 if (cost == null || cost <= 0) {
-                  return 'Please enter a valid amount';
+                  return AppStrings.pleaseEnterValidAmount;
                 }
                 return null;
               },
             ),
-            SizedBox(height: ScreenUtils.space(12)),
+            SizedBox(height: context.h(12)),
             Container(
-              padding: ScreenUtils.paddingAll(12),
+              padding: context.paddingAll(12),
               decoration: BoxDecoration(
                 color: colorScheme.primaryContainer.withOpacity(0.5),
-                borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
+                borderRadius: context.borderRadius(8),
                 border: Border.all(color: colorScheme.primary.withOpacity(0.3)),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.info_outline_rounded,
-                    size: 16,
+                    size: context.sp(16),
                     color: colorScheme.primary,
                   ),
-                  SizedBox(width: ScreenUtils.space(8)),
+                  SizedBox(width: context.w(8)),
                   Expanded(
                     child: Text(
-                      'Estimated cost is required when accepting a visit request',
+                      AppStrings.estimatedCostRequiredAccepting,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -341,10 +342,10 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
             },
             style: FilledButton.styleFrom(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                borderRadius: context.borderRadius(12),
               ),
             ),
-            child: const Text('Accept'),
+            child: Text(AppStrings.accept),
           ),
         ],
       ),

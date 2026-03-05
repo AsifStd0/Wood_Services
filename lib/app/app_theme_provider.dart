@@ -1,10 +1,15 @@
 import 'package:flutter/foundation.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 import 'package:wood_service/core/utils/constants.dart';
 
 /// App-level theme provider. Buyer and seller each have their own dark mode
 /// preference. Call [setCurrentRole] from the active main screen (buyer/seller)
 /// so [isDarkMode] returns the correct preference for the app theme.
+///
+/// When the user logs out, [setCurrentRole] is not called on login/signup or
+/// onboarding screens, so [_currentRole] stays as the last role. Thus
+/// [isDarkMode] continues to reflect that role's preference and login/signup
+/// screens follow the same dark/light mode the user had before logout.
 class AppThemeProvider extends ChangeNotifier {
   AppThemeProvider(this._storage) {
     _loadDarkMode();
@@ -44,7 +49,9 @@ class AppThemeProvider extends ChangeNotifier {
       _sellerDarkMode = seller ?? false;
       if (kDebugMode) {
         // ignore: avoid_print
-        print('🌙 AppThemeProvider: buyer=$_buyerDarkMode seller=$_sellerDarkMode');
+        print(
+          '🌙 AppThemeProvider: buyer=$_buyerDarkMode seller=$_sellerDarkMode',
+        );
       }
       notifyListeners();
     } catch (e) {

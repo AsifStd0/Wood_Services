@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/SellerAds/create_ad_screen.dart';
@@ -15,7 +16,7 @@ class AdsStatisticsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+      padding: context.paddingSym(vertical: 20, horizontal: 16),
       decoration: BoxDecoration(
         color: AppColors.white,
         boxShadow: [
@@ -25,34 +26,34 @@ class AdsStatisticsBar extends StatelessWidget {
             offset: const Offset(0, 4),
           ),
         ],
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(20),
-          bottomRight: Radius.circular(20),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(context.r(20)),
+          bottomRight: Radius.circular(context.r(20)),
         ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _StatItem(
-            label: 'Total',
+            label: AppStrings.total,
             value: '${provider.totalAds}',
             color: AppColors.primary,
             icon: Icons.campaign_rounded,
           ),
           _StatItem(
-            label: 'Live',
+            label: AppStrings.live,
             value: '${provider.approvedAds}',
             color: AppColors.success,
             icon: Icons.check_circle_rounded,
           ),
           _StatItem(
-            label: 'Pending',
+            label: AppStrings.pending,
             value: '${provider.pendingAds}',
             color: AppColors.warning,
             icon: Icons.pending_rounded,
           ),
           _StatItem(
-            label: 'Rejected',
+            label: AppStrings.rejected,
             value: '${provider.rejectedAds}',
             color: AppColors.error,
             icon: Icons.cancel_rounded,

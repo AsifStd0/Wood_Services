@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/views/order_data/order_provider.dart';
@@ -96,18 +96,18 @@ class _StatisticsBar extends StatelessWidget {
     return Consumer<OrdersViewModel>(
       builder: (context, viewModel, child) {
         return Container(
-          padding: ScreenUtils.paddingOnly(top: 20, bottom: 20),
+          padding: context.paddingOnly(top: 20, bottom: 20),
           decoration: BoxDecoration(
             gradient: AppColors.primaryGradient.withOpacity(0.6),
             borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(ScreenUtils.r(16)),
-              bottomRight: Radius.circular(ScreenUtils.r(16)),
+              bottomLeft: Radius.circular(context.r(16)),
+              bottomRight: Radius.circular(context.r(16)),
             ),
             boxShadow: [
               BoxShadow(
                 color: theme.shadowColor.withOpacity(0.06),
                 blurRadius: 10,
-                offset: const Offset(0, 2),
+                offset: Offset(0, context.h(2)),
               ),
             ],
           ),
@@ -115,26 +115,25 @@ class _StatisticsBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _StatItem(
-                label: 'Total',
+                label: AppStrings.total,
                 value: '${viewModel.totalServices}',
-                // i want when light mode it show white and black color it is also white in dark mode
                 color: AppColors.white,
                 icon: Icons.inventory_2_rounded,
               ),
               _StatItem(
-                label: 'Active',
+                label: AppStrings.active,
                 value: '${viewModel.activeServices}',
                 color: AppColors.white,
                 icon: Icons.check_circle_outline_rounded,
               ),
               _StatItem(
-                label: 'Pending',
+                label: AppStrings.pending,
                 value: '${viewModel.pendingOrders}',
                 color: AppColors.white,
                 icon: Icons.pending_actions_rounded,
               ),
               _StatItem(
-                label: 'Completed',
+                label: AppStrings.completed,
                 value: '${viewModel.completedOrders}',
                 color: AppColors.white,
                 icon: Icons.check_circle_rounded,
@@ -167,30 +166,29 @@ class _StatItem extends StatelessWidget {
     return Column(
       children: [
         Container(
-          padding: ScreenUtils.paddingAll(12),
+          padding: context.paddingAll(12),
           decoration: BoxDecoration(
             gradient: AppColors.primaryGradient.withOpacity(0.6),
-            borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+            borderRadius: context.borderRadius(16),
             border: Border.all(color: color.withOpacity(0.2), width: 1.5),
           ),
-          child: Icon(icon, color: color, size: 22),
+          child: Icon(icon, color: color, size: context.sp(22)),
         ),
-        SizedBox(height: ScreenUtils.space(8)),
+        SizedBox(height: context.h(8)),
         Text(
           value,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: color,
-            fontSize: ScreenUtils.sp(18),
+            fontSize: context.sp(18),
           ),
         ),
-        SizedBox(height: ScreenUtils.space(2)),
+        SizedBox(height: context.h(2)),
         Text(
           label,
           style: TextStyle(
-            fontSize: ScreenUtils.sp(12),
+            fontSize: context.sp(12),
             fontWeight: FontWeight.w600,
-            // like i want it show white color
             color: AppColors.white,
           ),
         ),
@@ -210,11 +208,11 @@ class _SearchBar extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: context.paddingSym(horizontal: 16, vertical: 12),
       child: CustomTextFormField(
         controller: searchController,
-        hintText: 'Search by name or order #',
-        prefixIcon: Icon(Icons.search_rounded, color: colorScheme.onSurface),
+        hintText: AppStrings.searchByNameOrOrder,
+        prefixIcon: Icon(Icons.search_rounded, color: colorScheme.onSurface, size: context.sp(22)),
         suffixIcon: searchController.text.isNotEmpty
             ? IconButton(
                 icon: Icon(Icons.clear_rounded, color: colorScheme.onSurface),

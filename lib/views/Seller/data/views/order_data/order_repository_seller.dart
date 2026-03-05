@@ -5,7 +5,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/models/order_model.dart';
 
 abstract class SellerOrderRepository {
@@ -73,9 +73,6 @@ class ApiOrderRepositorySeller implements SellerOrderRepository {
 
         // 4. Process Response
         log('📡 Step 4: Processing response...');
-        log('✅ Response Status: ${response.statusCode}');
-        log('📊 Response Headers: ${response.headers}');
-        log('📦 Response Body Length: ${response.body.length} bytes');
 
         if (response.statusCode == 200) {
           final responseData = jsonDecode(response.body);

@@ -2,7 +2,8 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/app/index.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_produdt_widget.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/tabs/basic_tab_conent.dart';
@@ -62,7 +63,7 @@ class EditProductContent extends StatelessWidget {
   }
 
   Widget _buildTabBar(SellerProductProvider viewModel) {
-    const tabs = ['Basic', 'Pricing', 'Inventory', 'Variants', 'Media'];
+    final tabs = [AppStrings.basic, AppStrings.pricing, AppStrings.inventory, AppStrings.variants, AppStrings.media];
     const primaryColor = Color(0xFF667EEA);
     const completedColor = Color(0xFF6BCF7F);
 
@@ -205,7 +206,7 @@ class EditProductContent extends StatelessWidget {
       child: Row(
         children: [
           if (viewModel.currentTabIndex > 0)
-            Expanded(child: buildPreviousButton(viewModel)),
+            Expanded(child: buildPreviousButton(context, viewModel)),
           if (viewModel.currentTabIndex > 0) const SizedBox(width: 12),
           Expanded(
             flex: viewModel.currentTabIndex == 0 ? 2 : 1,

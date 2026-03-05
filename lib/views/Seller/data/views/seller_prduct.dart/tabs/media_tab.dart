@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 
@@ -19,22 +21,22 @@ class _MediaTabState extends State<MediaTab> {
     return Stack(
       children: [
         SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: context.paddingAll(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionHeader(
                 context,
-                'Media Gallery',
-                'Upload product images, videos, and documents',
+                AppStrings.mediaGallery,
+                AppStrings.uploadProductMedia,
               ),
               const SizedBox(height: 24),
 
               // Featured Image
               _buildMediaSection(
                 context,
-                'Featured Image',
-                'Main product image displayed in listings (Required)',
+                AppStrings.featuredImage,
+                AppStrings.mainProductImageRequired,
                 _buildFeaturedImageSection(
                   context,
                   productProvider,
@@ -47,8 +49,8 @@ class _MediaTabState extends State<MediaTab> {
               if (productProvider.existingImageUrls.isNotEmpty) ...[
                 _buildMediaSection(
                   context,
-                  'Existing Images',
-                  'Current product images (tap to remove)',
+                AppStrings.existingImages,
+                AppStrings.currentProductImages,
                   _buildExistingImagesSection(
                     context,
                     productProvider,
@@ -61,8 +63,8 @@ class _MediaTabState extends State<MediaTab> {
               // Image Gallery
               _buildMediaSection(
                 context,
-                'Image Gallery',
-                'Additional product images (Optional, up to 10 images)',
+                AppStrings.imageGallery,
+                AppStrings.additionalProductImages,
                 _buildImageGallery(
                   productProvider,
                   productProvider.product.images,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_model.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -67,37 +69,38 @@ class _BasicTabState extends State<BasicTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
+      padding: context.paddingSym(horizontal: 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header
           _buildSectionHeader(
-            'Basic Information',
-            'Enter the basic details about your product',
+            context,
+            AppStrings.basicInformation,
+            AppStrings.enterBasicDetails,
           ),
 
           // Product Title
           Text(
-            'Product Title *',
+            AppStrings.productTitleRequired,
             style: _buildLabelStyle(context: context, fontSize: 16),
           ),
           const SizedBox(height: 8),
           CustomTextFormField(
             controller: _titleController,
-            hintText: 'e.g., Handmade Leather Wallet',
+            hintText: AppStrings.hintProductTitle,
             onChanged: (value) => productProvider.updateTitle(value),
           ),
           const SizedBox(height: 24),
 
           // Short Description
           Text(
-            'Short Description *',
+            AppStrings.shortDescriptionRequired,
             style: _buildLabelStyle(context: context, fontSize: 16),
           ),
           const SizedBox(height: 8),
           Text(
-            'Briefly describe your product',
+            AppStrings.brieflyDescribeProduct,
             style: _buildSubtitleStyle(context: context),
           ),
           const SizedBox(height: 8),
@@ -311,7 +314,7 @@ class _BasicTabState extends State<BasicTab> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String subtitle) {
+  Widget _buildSectionHeader(BuildContext context, String title, String subtitle) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(

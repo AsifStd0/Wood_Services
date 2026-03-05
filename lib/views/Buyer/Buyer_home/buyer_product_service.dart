@@ -2,7 +2,7 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/services/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 
 class BuyerProductService {
@@ -32,10 +32,7 @@ class BuyerProductService {
       log('   Page: $page, Limit: $limit');
 
       // Build query parameters
-      final queryParams = <String, dynamic>{
-        'page': page,
-        'limit': limit,
-      };
+      final queryParams = <String, dynamic>{'page': page, 'limit': limit};
 
       if (category != null && category.isNotEmpty) {
         queryParams['category'] = category;

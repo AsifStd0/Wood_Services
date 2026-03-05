@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_images.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/filter_widget.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
@@ -59,7 +61,7 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Search',
+        title: AppStrings.search,
         showBackButton: false,
         showSearch: true,
         searchController: _searchController,
@@ -105,15 +107,9 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              // Gradient accent bar (primaryGradient)
-              Container(
-                height: 4,
-                width: double.infinity,
-                decoration: BoxDecoration(gradient: AppColors.primaryGradient),
-              ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 10, right: 10),
+                  padding: context.paddingSym(horizontal: 10),
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,20 +173,21 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
                 Icon(
                   Icons.error_outline,
                   color: Theme.of(context).colorScheme.error,
-                  size: 50,
+                  size: context.w(50),
                 ),
-                SizedBox(height: 10),
+                SizedBox(height: context.h(10)),
                 Text(
-                  'Failed to load products',
+                  AppStrings.failedToLoadProducts,
                   style: TextStyle(
+                    fontSize: context.sp(14),
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-                SizedBox(height: 10),
+                SizedBox(height: context.h(10)),
                 ElevatedButton(
                   onPressed: () => viewModel.refreshProducts(),
                   child: Text(
-                    'Try Again',
+                    AppStrings.tryAgain,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onPrimary,
                     ),
@@ -237,13 +234,14 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
               children: [
                 Icon(
                   Icons.inventory_outlined,
-                  size: 50,
+                  size: context.w(50),
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
-                SizedBox(height: 10),
+                SizedBox(height: context.h(10)),
                 Text(
-                  'No products available',
+                  AppStrings.noProductsAvailable,
                   style: TextStyle(
+                    fontSize: context.sp(14),
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
@@ -255,14 +253,12 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
         return GridView.builder(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
-          padding: EdgeInsets.only(top: 5),
-
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          padding: context.paddingOnly(top: 5),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            crossAxisSpacing: 5, // ✅ Increased spacing
-            mainAxisSpacing: 5, // ✅ Increased spacing
-            childAspectRatio: 0.72, // ✅ Adjusted for better proportions
-            // mainAxisExtent: 320, // ✅ Fixed height for all cards
+            crossAxisSpacing: context.w(5),
+            mainAxisSpacing: context.h(5),
+            childAspectRatio: 0.72,
           ),
           itemCount: filteredProducts.length,
           itemBuilder: (context, index) {
@@ -292,7 +288,7 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
                       .filter
                       .length, // ✅ FIX: Changed from filteredProducts to filter
                   (index) => Padding(
-                    padding: EdgeInsets.only(
+                    padding: context.paddingOnly(
                       right: index == viewModel.filter.length - 1 ? 0 : 12,
                     ),
                     child: buildCategoryChip(
@@ -316,8 +312,7 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
     return Consumer<BuyerHomeViewProvider>(
       builder: (context, viewModel, child) {
         return SizedBox(
-          height: 140,
-
+          height: context.h(140),
           child: PageView.builder(
             controller: _pageController,
             itemCount: 4,
@@ -329,11 +324,11 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
             },
             itemBuilder: (context, index) {
               return Container(
-                margin: EdgeInsets.only(left: 5, right: 5),
+                margin: context.paddingSym(horizontal: 5),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  image: const DecorationImage(
-                    image: AssetImage('assets/images/sofa.jpg'),
+                  borderRadius: context.borderRadius(12),
+                  image: DecorationImage(
+                    image: AssetImage(AppImages.sofa),
                     fit: BoxFit.fitWidth,
                   ),
                 ),
@@ -341,7 +336,7 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
                   children: [
                     // Indicators positioned at bottom center
                     Positioned(
-                      bottom: 10,
+                      bottom: context.h(10),
                       left: 0,
                       right: 0,
                       child: _buildSliderIndicators(
@@ -364,9 +359,9 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(totalItems, (index) {
         return Container(
-          width: 8,
-          height: 8,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
+          width: context.w(8),
+          height: context.h(8),
+          margin: context.paddingSym(horizontal: 4),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: index == currentIndex
@@ -397,7 +392,7 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
                 children: List.generate(
                   viewModel.categories.length,
                   (index) => Padding(
-                    padding: EdgeInsets.only(
+                    padding: context.paddingOnly(
                       right: index == viewModel.categories.length - 1 ? 0 : 12,
                     ),
                     child: buildCategoryChip(

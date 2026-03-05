@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Model/cart_item_model.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
@@ -69,48 +71,41 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Checkout'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        title: Text(
+          AppStrings.checkout,
+          style: TextStyle(fontSize: context.sp(18)),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: context.paddingAll(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Order Summary
             _buildOrderSummary(context),
-
-            const SizedBox(height: 24),
-
-            // Payment Method
+            SizedBox(height: context.h(24)),
             _buildPaymentMethod(),
-
-            const SizedBox(height: 24),
-
-            // Order Total
+            SizedBox(height: context.h(24)),
             _buildOrderTotal(),
-
-            const SizedBox(height: 24),
-
-            // Terms Agreement
+            SizedBox(height: context.h(24)),
             _buildTermsAgreement(),
-
-            const SizedBox(height: 10),
+            SizedBox(height: context.h(10)),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.lock, color: AppColors.grey, size: 15),
+                Icon(Icons.lock, color: AppColors.grey, size: context.sp(15)),
                 Text(
-                  'Secure Checkout.',
-                  style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  AppStrings.secureCheckout,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: context.sp(12),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-
-            // ✅ Place Order Button - now has access to cartItems
+            SizedBox(height: context.h(16)),
             _buildPlaceOrderButton(context),
           ],
         ),
@@ -120,82 +115,71 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _buildOrderSummary(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey[300]!),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        borderRadius: context.borderRadius(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Order Summary',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            AppStrings.orderSummary,
+            style: TextStyle(
+              fontSize: context.sp(18),
+              fontWeight: FontWeight.bold,
+            ),
           ),
-
-          const SizedBox(height: 12),
-
+          SizedBox(height: context.h(12)),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('View Cart (${_selectedItems.length} items)'),
+              Text(
+                '${AppStrings.viewCart} (${_selectedItems.length} ${AppStrings.items})',
+                style: TextStyle(fontSize: context.sp(14)),
+              ),
               IconButton(
-                icon: const Icon(Icons.arrow_forward_ios, size: 16),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+                icon: Icon(Icons.arrow_forward_ios, size: context.sp(16)),
+                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
-
-          const SizedBox(height: 12),
-
-          // Display selected items
+          SizedBox(height: context.h(12)),
           ..._selectedItems.take(2).map((item) => _buildCartItemRow(item)),
-
           if (_selectedItems.length > 2)
             Text(
-              '...and ${_selectedItems.length - 2} more items',
-              style: TextStyle(color: Colors.grey[600]),
+              AppStrings.andMoreItems.replaceAll('%s', '${_selectedItems.length - 2}'),
+              style: TextStyle(
+                fontSize: context.sp(12),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-
-          const SizedBox(height: 12),
-
+          SizedBox(height: context.h(12)),
           Row(
             children: [
               Expanded(
                 child: CustomTextFormField(
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 15,
-                    horizontal: 15,
-                  ),
-                  hintText: 'Enter Promo Code',
+                  contentPadding: context.paddingSym(vertical: 15, horizontal: 15),
+                  hintText: AppStrings.enterPromoCode,
                   fillcolor: AppColors.orangeLight,
-                  onChanged: (value) {
-                    print('Promo Code: $value');
-                  },
+                  onChanged: (value) {},
                   suffixIcon: Container(
-                    margin: const EdgeInsets.only(right: 4),
+                    margin: context.paddingOnly(right: 4),
                     child: ElevatedButton(
-                      onPressed: () {
-                        print('Apply promo code');
-                      },
+                      onPressed: () {},
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.brightOrange,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: context.borderRadius(8),
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
+                        padding: context.paddingSym(horizontal: 16, vertical: 8),
                         minimumSize: Size.zero,
                       ),
-                      child: const Text(
-                        'Apply',
+                      child: Text(
+                        AppStrings.apply,
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: context.sp(14),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -211,51 +195,57 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Widget _buildCartItemRow(CartItemModelData item) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          // Product image placeholder
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.grey[200],
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child:
-                // item.imageUrl != null && item.imageUrl!.isNotEmpty
-                //     ? ClipRRect(
-                //         borderRadius: BorderRadius.circular(6),
-                //         child: Image.network(item.imageUrl!, fit: BoxFit.cover),
-                //       )
-                //     :
-                Icon(Icons.shopping_bag, color: Colors.grey[400]),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.productName,
-                  style: const TextStyle(fontSize: 14),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+    return Builder(
+      builder: (context) {
+        return Padding(
+          padding: context.paddingSym(vertical: 4),
+          child: Row(
+            children: [
+              Container(
+                width: context.w(40),
+                height: context.h(40),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: context.borderRadius(6),
                 ),
-                Text(
-                  'Qty: ${item.quantity} × \$${item.price.toStringAsFixed(2)}',
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                child: Icon(
+                  Icons.shopping_bag,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  size: context.sp(20),
                 ),
-              ],
-            ),
+              ),
+              SizedBox(width: context.w(12)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.productName,
+                      style: TextStyle(fontSize: context.sp(14)),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                    Text(
+                      '${AppStrings.quantity}: ${item.quantity} × \$${item.price.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: context.sp(12),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                '\$${(item.price * item.quantity).toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: context.sp(14),
+                ),
+              ),
+            ],
           ),
-          Text(
-            '\$${(item.price * item.quantity).toStringAsFixed(2)}',
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -263,12 +253,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Payment Method',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          AppStrings.paymentMethod,
+          style: TextStyle(
+            fontSize: context.sp(18),
+            fontWeight: FontWeight.bold,
+          ),
         ),
-
-        const SizedBox(height: 16),
+        SizedBox(height: context.h(16)),
 
         // Payment Options
         ..._paymentMethods.asMap().entries.map((entry) {
@@ -291,73 +283,78 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? Colors.blue.withOpacity(0.05)
-              : Colors.transparent,
-          border: Border.all(
-            color: isSelected ? AppColors.brightOrange : Colors.grey[300]!,
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? AppColors.brightOrange : Colors.grey,
-              size: 24,
-            ),
-            const SizedBox(width: 12),
-            Text(
-              title,
-              style: TextStyle(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? AppColors.brightOrange : Colors.black,
-                fontSize: 16,
+    return Builder(
+      builder: (context) {
+        return GestureDetector(
+          onTap: onTap,
+          child: Container(
+            margin: context.paddingOnly(bottom: 8),
+            padding: context.paddingAll(16),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? Theme.of(context).colorScheme.primaryContainer.withOpacity(0.2)
+                  : Colors.transparent,
+              border: Border.all(
+                color: isSelected
+                    ? AppColors.brightOrange
+                    : Theme.of(context).colorScheme.outline,
+                width: isSelected ? 2 : 1,
               ),
+              borderRadius: context.borderRadius(8),
             ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  color: isSelected ? AppColors.brightOrange : Theme.of(context).colorScheme.onSurfaceVariant,
+                  size: context.sp(24),
+                ),
+                SizedBox(width: context.w(12)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    color: isSelected ? AppColors.brightOrange : Theme.of(context).colorScheme.onSurface,
+                    fontSize: context.sp(16),
+                  ),
+                ),
             const Spacer(),
-            if (isSelected)
-              const Icon(
-                Icons.check_circle,
-                color: AppColors.brightOrange,
-                size: 24,
-              ),
-          ],
-        ),
-      ),
+                if (isSelected)
+                  Icon(
+                    Icons.check_circle,
+                    color: AppColors.brightOrange,
+                    size: context.sp(24),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildOrderTotal() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey[300]!),
-        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        borderRadius: context.borderRadius(12),
       ),
       child: Column(
         children: [
-          const Text(
-            'Order Total',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            AppStrings.orderTotal,
+            style: TextStyle(
+              fontSize: context.sp(18),
+              fontWeight: FontWeight.bold,
+            ),
           ),
-
-          const SizedBox(height: 16),
-
-          _buildTotalRow('Subtotal', '\$${_subtotal.toStringAsFixed(2)}'),
-          _buildTotalRow('Shipping', 'Free'),
-
-          const Divider(height: 24),
-
+          SizedBox(height: context.h(16)),
+          _buildTotalRow(AppStrings.subtotal, '\$${_subtotal.toStringAsFixed(2)}'),
+          _buildTotalRow(AppStrings.shipping, 'Free'),
+          Divider(height: context.h(24)),
           _buildTotalRow(
-            'Total',
+            AppStrings.total,
             '\$${_total.toStringAsFixed(2)}',
             isTotal: true,
           ),
@@ -461,26 +458,25 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget _buildPlaceOrderButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 50,
+      height: context.h(50),
       child: ElevatedButton(
-        onPressed: _agreeToTerms
-            ? () {
-                // Process payment and place order
-                // _showOrderConfirmation(context, );
-              }
-            : null,
+        onPressed: _agreeToTerms ? () {} : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: _agreeToTerms ? AppColors.brightOrange : Colors.grey,
+          backgroundColor: _agreeToTerms
+              ? AppColors.brightOrange
+              : Theme.of(context).colorScheme.surfaceContainerHighest,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.borderRadius(12),
           ),
         ),
         child: Text(
-          'Place Order',
+          AppStrings.placeOrder,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: context.sp(16),
             fontWeight: FontWeight.bold,
-            color: _agreeToTerms ? Colors.white : Colors.grey[400],
+            color: _agreeToTerms
+                ? Colors.white
+                : Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ),

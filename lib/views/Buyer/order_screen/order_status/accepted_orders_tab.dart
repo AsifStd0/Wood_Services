@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Model/buyer_order_model.dart';
 import 'package:wood_service/views/Buyer/order_screen/buyer_order_provider.dart';
 import 'package:wood_service/views/Buyer/order_screen/order_status/comman_widget.dart';
@@ -13,14 +15,14 @@ class AcceptedOrdersTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (orders.isEmpty) {
-      return const OrderEmptyState(
-        message: 'No accepted orders',
+      return OrderEmptyState(
+        message: AppStrings.noAcceptedOrders,
         icon: Icons.check_circle_outline,
       );
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      padding: EdgeInsets.fromLTRB(context.w(16), context.h(16), context.w(16), context.h(24)),
       itemCount: orders.length,
       itemBuilder: (context, index) {
         return _buildOrderCard(context, orders[index]);
@@ -41,7 +43,7 @@ class AcceptedOrdersTab extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => _trackOrder(context, order),
             icon: const Icon(Icons.track_changes_rounded, size: 18),
-            label: const Text('Track'),
+            label: Text(AppStrings.track),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),
@@ -52,7 +54,7 @@ class AcceptedOrdersTab extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: () => provider.startChat(context, order),
             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
-            label: const Text('Chat'),
+            label: Text(AppStrings.chat),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),

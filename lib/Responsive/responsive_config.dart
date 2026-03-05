@@ -1,45 +1,23 @@
-/// Responsive breakpoints configuration
 class ResponsiveConfig {
   ResponsiveConfig._();
 
-  // ========== BREAKPOINTS ==========
-
-  /// Mobile breakpoint (phones)
   static const double mobileBreakpoint = 600;
-
-  /// Tablet breakpoint
   static const double tabletBreakpoint = 900;
-
-  /// Desktop breakpoint
   static const double desktopBreakpoint = 1200;
-
-  // ========== DESIGN SIZES ==========
-
-  /// Default design width (iPhone X)
   static const double designWidth = 375;
-
-  /// Default design height (iPhone X)
   static const double designHeight = 812;
-
-  // ========== SPACING SCALE ==========
-
-  /// Base spacing unit
   static const double baseSpacing = 4.0;
 
-  /// Spacing scale multipliers
   static const Map<String, double> spacing = {
-    'xs': 4.0, // 0.25rem
-    'sm': 8.0, // 0.5rem
-    'md': 16.0, // 1rem
-    'lg': 24.0, // 1.5rem
-    'xl': 32.0, // 2rem
-    '2xl': 48.0, // 3rem
-    '3xl': 64.0, // 4rem
+    'xs': 4.0,
+    'sm': 8.0,
+    'md': 16.0,
+    'lg': 24.0,
+    'xl': 32.0,
+    '2xl': 48.0,
+    '3xl': 64.0,
   };
 
-  // ========== FONT SIZES ==========
-
-  /// Font size scale
   static const Map<String, double> fontSize = {
     'xs': 10.0,
     'sm': 12.0,
@@ -53,9 +31,6 @@ class ResponsiveConfig {
     '5xl': 48.0,
   };
 
-  // ========== BORDER RADIUS ==========
-
-  /// Border radius scale
   static const Map<String, double> radius = {
     'none': 0.0,
     'sm': 4.0,
@@ -66,9 +41,6 @@ class ResponsiveConfig {
     'full': 9999.0,
   };
 
-  // ========== SCREEN TYPE METHODS ==========
-
-  /// Get screen type based on width
   static ScreenType getScreenType(double width) {
     if (width < mobileBreakpoint) {
       return ScreenType.mobile;
@@ -81,27 +53,20 @@ class ResponsiveConfig {
     }
   }
 
-  /// Check if mobile
   static bool isMobile(double width) => width < mobileBreakpoint;
 
-  /// Check if tablet
   static bool isTablet(double width) =>
       width >= mobileBreakpoint && width < tabletBreakpoint;
 
-  /// Check if desktop
   static bool isDesktop(double width) =>
       width >= tabletBreakpoint && width < desktopBreakpoint;
 
-  /// Check if large desktop
   static bool isLargeDesktop(double width) => width >= desktopBreakpoint;
 }
 
-/// Screen type enum
 enum ScreenType { mobile, tablet, desktop, largeDesktop }
 
-/// Extension on ScreenType for easy access
 extension ScreenTypeExtension on ScreenType {
-  /// Get columns for grid layout
   int get columns {
     switch (this) {
       case ScreenType.mobile:
@@ -115,7 +80,6 @@ extension ScreenTypeExtension on ScreenType {
     }
   }
 
-  /// Get padding value
   double get padding {
     switch (this) {
       case ScreenType.mobile:

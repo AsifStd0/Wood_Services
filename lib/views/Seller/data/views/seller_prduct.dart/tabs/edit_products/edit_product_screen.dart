@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/app/locator.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/tabs/edit_products/edit_product_content.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_model.dart';
@@ -57,7 +58,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
       child: Scaffold(
         backgroundColor: const Color(0xFFF8FAFC),
         appBar: CustomAppBar(
-          title: 'Edit Product',
+          title: AppStrings.editProduct,
           showBackButton: true,
           backgroundColor: Colors.white,
         ),
@@ -97,7 +98,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                       onPressed: () {
                         viewModel.loadProductForEditing(widget.productId);
                       },
-                      child: const Text('Retry'),
+                      child: Text(AppStrings.retry),
                     ),
                   ],
                 ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Model/buyer_order_model.dart';
 import 'package:wood_service/views/Buyer/order_screen/buyer_order_provider.dart';
 import 'package:wood_service/views/Buyer/order_screen/order_status/accepted_orders_tab.dart';
@@ -76,11 +78,11 @@ class _OrdersScreenState extends State<OrdersScreen>
             scrolledUnderElevation: 1,
             centerTitle: true,
             leading: Padding(
-              padding: const EdgeInsets.only(left: 8),
+              padding: context.paddingOnly(left: 8),
               child: IconButton(
                 icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  size: 20,
+                  size: context.sp(20),
                   color: colorScheme.onSurface,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
@@ -95,12 +97,13 @@ class _OrdersScreenState extends State<OrdersScreen>
                 Icon(
                   Icons.shopping_bag_rounded,
                   color: colorScheme.primary,
-                  size: 24,
+                  size: context.sp(24),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.w(8)),
                 Text(
-                  'My Orders',
+                  AppStrings.myOrders,
                   style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: context.sp(18),
                     fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                     letterSpacing: -0.3,
@@ -130,20 +133,20 @@ class _OrdersScreenState extends State<OrdersScreen>
                   indicatorWeight: 3,
                   indicatorSize: TabBarIndicatorSize.label,
                   dividerHeight: 0,
-                  labelStyle: const TextStyle(
-                    fontSize: 13,
+                  labelStyle: TextStyle(
+                    fontSize: context.sp(13),
                     fontWeight: FontWeight.w600,
                   ),
-                  unselectedLabelStyle: const TextStyle(
-                    fontSize: 13,
+                  unselectedLabelStyle: TextStyle(
+                    fontSize: context.sp(13),
                     fontWeight: FontWeight.w500,
                   ),
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  labelPadding: context.paddingSym(horizontal: 16),
                   tabs: [
-                    Tab(text: 'Pending (${provider.summary['pending']})'),
-                    Tab(text: 'Accepted (${provider.summary['accepted']})'),
-                    Tab(text: 'Declined (${provider.summary['declined']})'),
-                    Tab(text: 'Completed (${provider.summary['completed']})'),
+                    Tab(text: '${AppStrings.pending} (${provider.summary['pending']})'),
+                    Tab(text: '${AppStrings.accepted} (${provider.summary['accepted']})'),
+                    Tab(text: '${AppStrings.declined} (${provider.summary['declined']})'),
+                    Tab(text: '${AppStrings.completed} (${provider.summary['completed']})'),
                   ],
                 ),
               ),
@@ -226,17 +229,18 @@ class _OrdersScreenState extends State<OrdersScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: 40,
-                    height: 40,
+                    width: context.w(40),
+                    height: context.h(40),
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
                       color: colorScheme.primary,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
                   Text(
-                    'Loading orders...',
+                    AppStrings.loadingOrders,
                     style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: context.sp(14),
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),

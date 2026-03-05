@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
-import 'package:wood_service/core/theme/app_text_style.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/set_password/set_new_password.dart';
 import 'package:wood_service/widgets/custom_button.dart';
-import 'package:wood_service/widgets/custom_text_style.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 
 class BuyerForgotPassword extends StatefulWidget {
@@ -19,60 +18,75 @@ class _ForgotPasswordState extends State<BuyerForgotPassword> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: CustomText(
-          'Forgot Password',
-          type: CustomTextType.headingMedium,
+        title: Text(
+          AppStrings.forgotPassword,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontSize: context.sp(18),
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
         ),
         centerTitle: true,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
       ),
       body: SafeArea(
         child: Column(
           children: [
-            /// Scrollable content
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24.0),
+                padding: context.paddingAll(
+                  context.responsiveValue(mobile: 24, tablet: 32, desktop: 40),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 20, bottom: 5),
+                      padding: context.paddingOnly(
+                        top: context.h(20),
+                        bottom: context.h(5),
+                      ),
                       child: Text(
-                        'Find Your Account',
-                        style: AppCustomTextStyle.headlineMedium(context),
+                        AppStrings.findYourAccount,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontSize: context.sp(20),
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurface,
+                        ),
                       ),
                     ),
-                    CustomText(
-                      'Enter your phone address or phone number to reset your password',
-                      fontSize: 14,
-                      color: AppColors.grayMedium,
+                    Text(
+                      AppStrings.enterEmailToReset,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: context.sp(14),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(top: 4, bottom: 8),
+                      padding: context.paddingOnly(
+                        top: context.h(4),
+                        bottom: context.h(8),
+                      ),
                       child: CustomTextFormField(
                         controller: _emailController,
-                        hintText: 'Email address or phone number',
-                        onChanged: (value) {
-                          print('Email: $value');
-                        },
+                        hintText: AppStrings.emailOrPhone,
+                        onChanged: (value) {},
                         focusNode: _emailFocusNode,
                       ),
                     ),
-                    SizedBox(height: 40),
-                    // Sign Up Button
+                    SizedBox(height: context.h(40)),
                     CustomButtonUtils.login(
-                      title: 'Send Reset Instructions',
-                      backgroundColor: AppColors.brightOrange,
+                      title: AppStrings.sendResetInstructions,
+                      backgroundColor: colorScheme.primary,
                       onPressed: () {
-                        // context.push('/new_password');
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) {
-                              return SetNewPasswordScreen();
-                            },
+                            builder: (_) => SetNewPasswordScreen(),
                           ),
                         );
                       },

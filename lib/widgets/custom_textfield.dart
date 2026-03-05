@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/utils/debouncer.dart';
 
 enum TextFieldType {
@@ -84,97 +85,97 @@ class CustomTextFormField extends StatelessWidget {
     if (value == null || value.trim().isEmpty) {
       switch (textFieldType) {
         case TextFieldType.name:
-          return 'Please enter your name';
+          return AppStrings.pleaseEnterYourName;
         case TextFieldType.email:
-          return 'Please enter your email';
+          return AppStrings.pleaseEnterYourEmail;
         case TextFieldType.password:
-          return 'Please enter your password';
+          return AppStrings.pleaseEnterYourPassword;
         case TextFieldType.confrimpassword:
-          return 'Please confirm your password';
+          return AppStrings.pleaseConfirmYourPassword;
         case TextFieldType.phoneNumber:
-          return 'Please enter your phone number';
+          return AppStrings.pleaseEnterYourPhoneNumber;
         case TextFieldType.number:
-          return 'Please enter a number';
+          return AppStrings.pleaseEnterANumber;
         case TextFieldType.alphabet:
-          return 'Please enter text';
+          return AppStrings.pleaseEnterText;
         case TextFieldType.businessName:
-          return 'Please enter your business name';
+          return AppStrings.pleaseEnterYourBusinessName;
         case TextFieldType.contactName:
-          return 'Please enter your contact name';
+          return AppStrings.pleaseEnterYourContactName;
         case TextFieldType.address:
-          return 'Please enter your address';
+          return AppStrings.pleaseEnterYourAddress;
         case TextFieldType.text:
-          return 'Please enter text';
+          return AppStrings.pleaseEnterText;
       }
     }
 
     switch (textFieldType) {
       case TextFieldType.name:
         final regex = RegExp(r'^[A-Za-z ]+$');
-        if (!regex.hasMatch(value)) return 'Name can only contain letters';
+        if (!regex.hasMatch(value)) return AppStrings.nameOnlyLetters;
         if (value.trim().length < 3) {
-          return 'Name must be at least 3 characters';
+          return AppStrings.nameMinLength;
         }
         break;
 
       case TextFieldType.businessName:
         if (value.trim().length < 3) {
-          return 'Business name must be at least 3 characters';
+          return AppStrings.businessNameMinLength;
         }
         break;
 
       case TextFieldType.contactName:
         final regex = RegExp(r'^[A-Za-z ]+$');
         if (!regex.hasMatch(value)) {
-          return 'Contact name can only contain letters';
+          return AppStrings.contactNameOnlyLetters;
         }
         if (value.trim().length < 3) {
-          return 'Contact name must be at least 3 characters';
+          return AppStrings.contactNameMinLength;
         }
         break;
 
       case TextFieldType.address:
         if (value.trim().length < 5) {
-          return 'Address must be at least 5 characters';
+          return AppStrings.addressMinLength5;
         }
         break;
 
       case TextFieldType.alphabet:
         final regex = RegExp(r'^[A-Za-z_ .,]+$');
-        if (!regex.hasMatch(value)) return 'Invalid data format';
+        if (!regex.hasMatch(value)) return AppStrings.invalidDataFormat;
         break;
 
       case TextFieldType.email:
         final regex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-        if (!regex.hasMatch(value)) return 'Invalid email address format';
+        if (!regex.hasMatch(value)) return AppStrings.invalidEmailFormat;
         break;
 
       case TextFieldType.password:
         if (value.trim().length < 4) {
-          return 'Password must be more than 8 characters';
+          return AppStrings.passwordMinLengthMessage;
         }
         break;
 
       case TextFieldType.confrimpassword:
         if (value.trim().length < 4) {
-          return 'Password must be more than 8 characters';
+          return AppStrings.passwordMinLengthMessage;
         }
         if (originalPasswordController != null &&
             value != originalPasswordController!.text) {
-          return 'Passwords do not match';
+          return AppStrings.passwordsDoNotMatch;
         }
         break;
 
       case TextFieldType.phoneNumber:
         final regex = RegExp(r'^[0-9]+$');
         if (value.length < 8 || !regex.hasMatch(value)) {
-          return 'Invalid phone number format';
+          return AppStrings.invalidPhoneFormat;
         }
         break;
 
       case TextFieldType.number:
         final regex = RegExp(r'^[0-9]+$');
-        if (!regex.hasMatch(value)) return 'Invalid number format';
+        if (!regex.hasMatch(value)) return AppStrings.invalidNumberFormat;
         break;
 
       case TextFieldType.text:

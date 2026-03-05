@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:wood_service/views/Seller/data/registration_data/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/setting_data/seller_settings_repository.dart';
 
 class SellerSettingsProvider extends ChangeNotifier {

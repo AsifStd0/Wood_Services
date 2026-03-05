@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/phone_verification/phone_verification.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 
@@ -14,7 +16,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   double _strength = 0;
-  String _strengthLabel = "Weak";
+  String _strengthLabel = AppStrings.weak;
 
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
@@ -38,13 +40,13 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
 
     String label;
     if (strength <= 0.25) {
-      label = "Weak";
+      label = AppStrings.weak;
     } else if (strength <= 0.5) {
-      label = "Fair";
+      label = AppStrings.fair;
     } else if (strength <= 0.75) {
-      label = "Good";
+      label = AppStrings.good;
     } else {
-      label = "Strong";
+      label = AppStrings.strong;
     }
 
     setState(() {
@@ -55,40 +57,47 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Color accentColor = const Color(0xFFB97A56); // brownish like image
+    final Color accentColor = const Color(0xFFB97A56);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6F3), // light beige background
+      backgroundColor: const Color(0xFFFAF6F3),
       appBar: AppBar(
         backgroundColor: const Color(0xFFFAF6F3),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          icon: Icon(Icons.arrow_back, color: Colors.black87, size: context.sp(24)),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          "Set New Password",
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.w600),
+        title: Text(
+          AppStrings.setNewPassword,
+          style: TextStyle(
+            color: Colors.black87,
+            fontWeight: FontWeight.w600,
+            fontSize: context.sp(18),
+          ),
         ),
         centerTitle: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: context.paddingSym(horizontal: 20, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // New Password
-            const Text(
-              "New Password",
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            Text(
+              AppStrings.newPassword,
+              style: TextStyle(
+                fontSize: context.sp(14),
+                fontWeight: FontWeight.w500,
+              ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: context.h(6)),
             TextField(
               controller: _passwordController,
               obscureText: _obscurePassword,
               onChanged: _checkPasswordStrength,
+              style: TextStyle(fontSize: context.sp(16)),
               decoration: InputDecoration(
-                hintText: "Enter your new password",
+                hintText: AppStrings.enterNewPassword,
                 filled: true,
                 fillColor: accentColor.withOpacity(0.08),
                 suffixIcon: IconButton(
@@ -97,6 +106,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
                     color: accentColor,
+                    size: context.sp(22),
                   ),
                   onPressed: () {
                     setState(() {
@@ -104,59 +114,59 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                     });
                   },
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                contentPadding: context.paddingSym(horizontal: 16, vertical: 14),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.borderRadius(12),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-
-            // Password Strength
+            SizedBox(height: context.h(12)),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  "Password Strength",
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
+                Text(
+                  AppStrings.passwordStrength,
+                  style: TextStyle(
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
                 Text(
                   _strengthLabel,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: context.sp(13),
                     color: accentColor,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: context.h(6)),
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: context.borderRadius(4),
               child: LinearProgressIndicator(
                 value: _strength,
                 backgroundColor: Colors.grey.shade300,
                 color: accentColor,
-                minHeight: 6,
+                minHeight: context.h(6),
               ),
             ),
-            const SizedBox(height: 20),
-
-            // Confirm Password
-            const Text(
-              "Confirm New Password",
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            SizedBox(height: context.h(20)),
+            Text(
+              AppStrings.confirmNewPassword,
+              style: TextStyle(
+                fontSize: context.sp(14),
+                fontWeight: FontWeight.w500,
+              ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: context.h(6)),
             TextField(
               controller: _confirmController,
               obscureText: _obscureConfirm,
+              style: TextStyle(fontSize: context.sp(16)),
               decoration: InputDecoration(
-                hintText: "Confirm your new password",
+                hintText: AppStrings.confirmNewPasswordHint,
                 filled: true,
                 fillColor: accentColor.withOpacity(0.08),
                 suffixIcon: IconButton(
@@ -165,6 +175,7 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
                     color: accentColor,
+                    size: context.sp(22),
                   ),
                   onPressed: () {
                     setState(() {
@@ -172,29 +183,23 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                     });
                   },
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                contentPadding: context.paddingSym(horizontal: 16, vertical: 14),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.borderRadius(12),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
-            Spacer(),
+            const Spacer(),
             CustomButtonUtils.login(
-              title: 'Reset Password',
+              title: AppStrings.resetPassword,
               backgroundColor: AppColors.brightOrange,
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) {
-                      return PhoneVerificationScreen();
-                    },
+                    builder: (_) => PhoneVerificationScreen(),
                   ),
                 );
-                // context.push('/phone_verificaion');
               },
             ),
           ],

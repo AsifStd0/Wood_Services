@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/product_filter_model.dart';
 
-/// Filter Widget with Dropdown
-/// Shows filter options in a user-friendly dropdown
 class ProductFilterWidget extends StatefulWidget {
   const ProductFilterWidget({super.key});
 
@@ -67,7 +67,7 @@ class _ProductFilterWidgetState extends State<ProductFilterWidget> {
         return Container(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.borderRadius(12),
             border: Border.all(
               color: hasActiveFilters
                   ? AppColors.primary
@@ -92,12 +92,9 @@ class _ProductFilterWidgetState extends State<ProductFilterWidget> {
                     _isExpanded = !_isExpanded;
                   });
                 },
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.borderRadius(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
+                  padding: context.paddingSym(horizontal: 16, vertical: 12),
                   child: Row(
                     children: [
                       Icon(
@@ -105,14 +102,14 @@ class _ProductFilterWidgetState extends State<ProductFilterWidget> {
                         color: hasActiveFilters
                             ? AppColors.primary
                             : Theme.of(context).colorScheme.onSurface,
-                        size: 20,
+                        size: context.sp(20),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: context.w(12)),
                       Expanded(
                         child: Text(
-                          'Filters',
+                          AppStrings.filters,
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: context.sp(16),
                             fontWeight: FontWeight.w600,
                             color: hasActiveFilters
                                 ? AppColors.primary
@@ -122,33 +119,27 @@ class _ProductFilterWidgetState extends State<ProductFilterWidget> {
                       ),
                       if (hasActiveFilters)
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
+                          padding: context.paddingSym(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
+                            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                            borderRadius: context.borderRadius(12),
                           ),
                           child: Text(
-                            'Active',
+                            AppStrings.active,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: context.sp(11),
                               fontWeight: FontWeight.w600,
-                              color:
-                                  // AppColors.black,
-                                  Theme.of(context).colorScheme.primary,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                         ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: context.w(8)),
                       Icon(
                         _isExpanded
                             ? Icons.keyboard_arrow_up
                             : Icons.keyboard_arrow_down,
                         color: Theme.of(context).colorScheme.onSurface,
+                        size: context.sp(24),
                       ),
                     ],
                   ),

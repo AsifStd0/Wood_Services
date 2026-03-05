@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/visit_request_buyer_resp/visit_provider.dart';
 import 'package:wood_service/views/visit_request_buyer_resp/visit_request_model.dart';
 
@@ -73,14 +75,14 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
               onPressed: () => Navigator.of(context).pop(),
             ),
             title: Text(
-              'Visit Requests',
+              AppStrings.visitRequests,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colorScheme.onSurface,
               ),
             ),
             bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(48),
+              preferredSize: Size.fromHeight(context.h(48)),
               child: Container(
                 color: colorScheme.surface,
                 child: TabBar(
@@ -92,20 +94,20 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                   unselectedLabelColor: colorScheme.onSurfaceVariant,
                   indicatorColor: colorScheme.primary,
                   indicatorWeight: 3,
-                  labelStyle: const TextStyle(
-                    fontSize: 12,
+                  labelStyle: TextStyle(
+                    fontSize: context.sp(12),
                     fontWeight: FontWeight.w600,
                   ),
-                  unselectedLabelStyle: const TextStyle(
-                    fontSize: 12,
+                  unselectedLabelStyle: TextStyle(
+                    fontSize: context.sp(12),
                     fontWeight: FontWeight.w500,
                   ),
                   tabs: [
-                    Tab(text: 'All (${provider.totalCount})'),
-                    Tab(text: 'Pending (${provider.pendingCount})'),
-                    Tab(text: 'Accepted (${provider.acceptedCount})'),
-                    Tab(text: 'Completed (${provider.completedCount})'),
-                    Tab(text: 'Rejected (${provider.rejectedCount})'),
+                    Tab(text: AppStrings.allCount.replaceAll('%s', '${provider.totalCount}')),
+                    Tab(text: AppStrings.pendingCount.replaceAll('%s', '${provider.pendingCount}')),
+                    Tab(text: AppStrings.acceptedCount.replaceAll('%s', '${provider.acceptedCount}')),
+                    Tab(text: AppStrings.completedCount.replaceAll('%s', '${provider.completedCount}')),
+                    Tab(text: AppStrings.rejectedCount.replaceAll('%s', '${provider.rejectedCount}')),
                   ],
                 ),
               ),
@@ -160,9 +162,9 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircularProgressIndicator(color: colorScheme.primary),
-            const SizedBox(height: 16),
+            SizedBox(height: context.h(16)),
             Text(
-              'Loading visit requests...',
+              AppStrings.loadingVisitRequests,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -175,7 +177,7 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
     if (provider.hasError && requests.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: context.paddingAll(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -184,26 +186,23 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                 size: 64,
                 color: colorScheme.error,
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: context.h(20)),
               Text(
-                provider.errorMessage ?? 'Failed to load visit requests',
+                provider.errorMessage ?? AppStrings.failedToLoadVisitRequests,
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: context.h(24)),
               FilledButton.icon(
                 onPressed: () => provider.refresh(),
-                icon: const Icon(Icons.refresh_rounded, size: 20),
-                label: const Text('Retry'),
+                icon: Icon(Icons.refresh_rounded, size: context.sp(20)),
+                label: Text(AppStrings.retry),
                 style: FilledButton.styleFrom(
                   backgroundColor: colorScheme.primary,
                   foregroundColor: colorScheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
+                  padding: context.paddingSym(horizontal: 24, vertical: 12),
                 ),
               ),
             ],
@@ -220,29 +219,29 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(24),
+                padding: context.paddingAll(24),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerHighest.withOpacity(0.5),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.event_available_rounded,
-                  size: 64,
+                  size: context.sp(64),
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: context.h(24)),
               Text(
-                'No visit requests',
+                AppStrings.noVisitRequestsTitle,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colorScheme.onSurface,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: context.h(8)),
               Text(
-                'Your visit requests will appear here when you request a seller visit.',
+                AppStrings.visitRequestsEmptyDescription,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -257,7 +256,7 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
     return RefreshIndicator(
       onRefresh: () => provider.refresh(),
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: EdgeInsets.fromLTRB(context.w(16), context.h(16), context.w(16), context.h(24)),
         itemCount: requests.length,
         itemBuilder: (context, index) {
           return _buildVisitRequestCard(requests[index], provider);
@@ -274,10 +273,10 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
     final colorScheme = theme.colorScheme;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: context.h(16)),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.borderRadius(16),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.08),
@@ -292,7 +291,7 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
         children: [
           Container(height: 4, color: request.statusColor),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: context.paddingAll(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -314,7 +313,7 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Seller: ${request.sellerName}',
+                            AppStrings.sellerLabel.replaceAll('%s', request.sellerName),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colorScheme.onSurfaceVariant,
                             ),
@@ -342,7 +341,7 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.h(16)),
 
                 if (request.serviceImage != null) ...[
                   ClipRRect(
@@ -363,53 +362,53 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
                 ],
 
                 _buildDetailRow(
                   theme,
                   colorScheme,
                   Icons.description_outlined,
-                  'Description',
-                  request.description ?? 'No description',
+                  AppStrings.description,
+                  request.description ?? AppStrings.noDescription,
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: context.h(10)),
                 _buildDetailRow(
                   theme,
                   colorScheme,
                   Icons.location_on_outlined,
-                  'Address',
+                  AppStrings.addressLabel,
                   request.formattedAddress,
                 ),
                 if (request.preferredDate != null) ...[
-                  const SizedBox(height: 10),
+                  SizedBox(height: context.h(10)),
                   _buildDetailRow(
                     theme,
                     colorScheme,
                     Icons.calendar_today_outlined,
-                    'Preferred Date',
+                    AppStrings.preferredDate,
                     _formatDate(request.preferredDate!),
                   ),
                 ],
                 if (request.preferredTime != null) ...[
-                  const SizedBox(height: 10),
+                  SizedBox(height: context.h(10)),
                   _buildDetailRow(
                     theme,
                     colorScheme,
                     Icons.access_time_rounded,
-                    'Preferred Time',
+                    AppStrings.preferredTime,
                     request.preferredTime!,
                   ),
                 ],
 
                 if (request.status == BuyerVisitRequestStatus.accepted &&
                     request.estimatedCostAmount != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: context.h(14)),
                   _buildCostChip(
                     theme,
                     colorScheme,
                     Icons.attach_money_rounded,
-                    'Estimated Cost',
+                    AppStrings.estimatedCost,
                     request.estimatedCostAmount!,
                     colorScheme.primary,
                   ),
@@ -417,26 +416,26 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
 
                 if (request.status == BuyerVisitRequestStatus.completed &&
                     request.actualCostAmount != null) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: context.h(14)),
                   _buildCostChip(
                     theme,
                     colorScheme,
                     Icons.check_circle_outline_rounded,
-                    'Final Cost',
+                    AppStrings.finalCost,
                     request.actualCostAmount!,
                     colorScheme.tertiary,
                   ),
                 ],
 
                 if (request.notes.isNotEmpty) ...[
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: context.paddingAll(12),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHighest.withOpacity(
                         0.6,
                       ),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: context.borderRadius(12),
                       border: Border.all(
                         color: colorScheme.outline.withOpacity(0.2),
                       ),
@@ -448,12 +447,12 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                           children: [
                             Icon(
                               Icons.note_alt_outlined,
-                              size: 18,
+                              size: context.sp(18),
                               color: colorScheme.primary,
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(width: context.w(8)),
                             Text(
-                              'Seller Notes',
+                              AppStrings.sellerNotes,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: colorScheme.onSurface,
@@ -495,25 +494,25 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                 ],
 
                 if (request.requestedAt != null) ...[
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
                   Divider(color: colorScheme.outline.withOpacity(0.3)),
                   const SizedBox(height: 10),
                   Text(
-                    'Requested: ${_formatDateTime(request.requestedAt!)}',
+                    AppStrings.requestedLabel.replaceAll('%s', _formatDateTime(request.requestedAt!)),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                   if (request.acceptedAt != null)
                     Text(
-                      'Accepted: ${_formatDateTime(request.acceptedAt!)}',
+                      AppStrings.acceptedLabel.replaceAll('%s', _formatDateTime(request.acceptedAt!)),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   if (request.completedAt != null)
                     Text(
-                      'Completed: ${_formatDateTime(request.completedAt!)}',
+                      AppStrings.completedLabel.replaceAll('%s', _formatDateTime(request.completedAt!)),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -522,13 +521,13 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
 
                 if (request.status == BuyerVisitRequestStatus.pending ||
                     request.status == BuyerVisitRequestStatus.accepted) ...[
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: () => _cancelRequest(request, provider),
                       icon: const Icon(Icons.cancel_outlined, size: 18),
-                      label: const Text('Cancel Request'),
+                      label: Text(AppStrings.cancelRequest),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: colorScheme.error,
                         side: BorderSide(color: colorScheme.error),
@@ -562,7 +561,7 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // if address it will be two lines
-              if (label == 'Address' && value.isNotEmpty) ...[
+              if (label == AppStrings.addressLabel && value.isNotEmpty) ...[
                 Text(
                   "$label: ",
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -575,7 +574,7 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                   child: Text(
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    value ?? 'N/A',
+                    value,
                     textAlign: TextAlign.start,
                     // Remove maxLines and overflow constraints
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -593,7 +592,7 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
                   ),
                 ),
                 Text(
-                  value ?? 'N/A',
+                  value,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w500,
@@ -660,24 +659,22 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Cancel Visit Request'),
-        content: const Text(
-          'Are you sure you want to cancel this visit request? This action cannot be undone.',
-        ),
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: context.borderRadius(16)),
+        title: Text(AppStrings.cancelVisitRequest),
+        content: Text(AppStrings.areYouSureCancelVisitRequest),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text('Keep', style: TextStyle(color: colorScheme.primary)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(AppStrings.keep, style: TextStyle(color: colorScheme.primary)),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
               backgroundColor: colorScheme.error,
               foregroundColor: colorScheme.onError,
             ),
-            child: const Text('Yes, Cancel'),
+            child: Text(AppStrings.yesCancel),
           ),
         ],
       ),
@@ -690,8 +687,8 @@ class _BuyerVisitRequestScreenState extends State<BuyerVisitRequestScreen>
           SnackBar(
             content: Text(
               success
-                  ? 'Visit request cancelled'
-                  : 'Failed to cancel visit request',
+                  ? AppStrings.visitRequestCancelled
+                  : AppStrings.failedToCancelVisitRequest,
             ),
             backgroundColor: success ? colorScheme.tertiary : colorScheme.error,
             behavior: SnackBarBehavior.floating,

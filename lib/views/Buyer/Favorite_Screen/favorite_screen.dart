@@ -1,8 +1,9 @@
-// lib/views/Buyer/Favorite_Screen/favorites_screen.dart
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/favorite_button.dart';
@@ -31,13 +32,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   void initState() {
     super.initState();
-    _loadFavorites();
 
-    // Listen to provider changes
+    // Defer loading and listener to after first frame to avoid
+    // notifyListeners() during build
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         final provider = Provider.of<FavoriteProvider>(context, listen: false);
         provider.addListener(_onProviderChanged);
+        _loadFavorites();
       }
     });
   }
@@ -102,7 +104,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       });
     } catch (error) {
       log('❌ Load favorites error: $error');
-      _showErrorSnackbar('Failed to load favorites: $error');
+      _showErrorSnackbar('${AppStrings.failedToLoadFavorites}: $error');
     } finally {
       setState(() {
         _isLoadingMore = false;
@@ -118,24 +120,31 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          'Clear All Favorites',
-          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+          AppStrings.clearAllFavorites,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
+            fontSize: context.sp(18),
+          ),
         ),
         content: Text(
-          'Remove all ${_favoriteProducts.length} items from favorites?',
+          AppStrings.removeAllItemsFromFavorites.replaceAll(
+            '%s',
+            '${_favoriteProducts.length}',
+          ),
+          style: TextStyle(fontSize: context.sp(14)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
-              'Cancel',
+              AppStrings.cancel,
               style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
           ),
           TextButton(
             onPressed: () => _clearAllFavorites(),
             child: Text(
-              'Clear All',
+              AppStrings.clearAll,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
@@ -159,14 +168,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       final provider = Provider.of<FavoriteProvider>(context, listen: false);
       await provider.clearAllFavorites();
 
-      _showSuccessSnackbar('All favorites cleared');
+      _showSuccessSnackbar(AppStrings.allFavoritesCleared);
     } catch (error) {
       // Restore on error
       setState(() {
         _favoriteProducts.clear();
         _favoriteProducts.addAll(tempList);
       });
-      _showErrorSnackbar('Error: $error');
+      _showErrorSnackbar('${AppStrings.error}: $error');
     }
   }
 
@@ -191,9 +200,16 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         final isLoading = provider.isLoading;
 
         return Scaffold(
-          appBar: CustomAppBar(title: 'My Favorites', showBackButton: false),
+          appBar: CustomAppBar(
+            title: AppStrings.myFavorites,
+            showBackButton: false,
+          ),
           body: isLoading && _favoriteProducts.isEmpty
-              ? const Center(child: CircularProgressIndicator())
+              ? Center(
+                  child: CircularProgressIndicator(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                )
               : _favoriteProducts.isEmpty
               ? _buildEmptyView()
               : _buildFavoritesList(totalFavorites),
@@ -210,14 +226,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         children: [
           Icon(
             Icons.favorite_border_rounded,
-            size: 80,
+            size: context.w(80),
             color: Theme.of(context).colorScheme.onSurface,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.h(16)),
           Text(
-            'No Favorites Yet',
+            AppStrings.noFavoritesYet,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: context.sp(20),
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -235,16 +251,16 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: context.paddingSym(horizontal: 16, vertical: 12),
               color: Theme.of(context).colorScheme.surface,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '$totalFavorites ${totalFavorites == 1 ? 'Item' : 'Items'}',
+                    '$totalFavorites ${totalFavorites == 1 ? AppStrings.item : AppStrings.items}',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 16,
+                      fontSize: context.sp(16),
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
@@ -252,10 +268,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     onPressed: _showClearAllDialog,
                     icon: Icon(
                       Icons.delete_outline,
-                      size: 18,
+                      size: context.sp(18),
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
-                    label: const Text('Clear All'),
+                    label: Text(AppStrings.clearAll),
                     style: TextButton.styleFrom(
                       foregroundColor: Theme.of(context).colorScheme.error,
                     ),
@@ -267,12 +283,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
           // Grid of favorites
           SliverPadding(
-            padding: const EdgeInsets.all(12),
+            padding: context.paddingAll(12),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+                crossAxisSpacing: context.w(12),
+                mainAxisSpacing: context.h(12),
                 childAspectRatio: 0.70,
               ),
               delegate: SliverChildBuilderDelegate(
@@ -287,7 +303,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           if (_hasMore)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: context.paddingSym(vertical: 16),
                 child: Center(
                   child: _isLoadingMore
                       ? CircularProgressIndicator(
@@ -296,8 +312,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       : TextButton(
                           onPressed: () => _loadFavorites(),
                           child: Text(
-                            'Load More',
+                            AppStrings.loadMore,
                             style: TextStyle(
+                              fontSize: context.sp(14),
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
@@ -318,7 +335,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.borderRadius(16),
         boxShadow: [
           BoxShadow(
             color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
@@ -342,9 +359,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     color: Theme.of(
                       context,
                     ).colorScheme.surfaceContainerHighest,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(16),
-                      topRight: Radius.circular(16),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(context.r(16)),
+                      topRight: Radius.circular(context.r(16)),
                     ),
                   ),
                   child: _buildProductImage(product),
@@ -366,19 +383,16 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     top: 10,
                     left: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 3,
-                      ),
+                      padding: context.paddingSym(horizontal: 4, vertical: 3),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.error,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: context.borderRadius(8),
                       ),
                       child: Text(
                         '${product.discountPercentage.toInt()}% OFF',
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onPrimary,
-                          fontSize: 9,
+                          fontSize: context.sp(9),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -392,7 +406,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           Expanded(
             flex: 3,
             child: Padding(
-              padding: const EdgeInsets.only(
+              padding: context.paddingOnly(
                 left: 8,
                 right: 8,
                 top: 5,
@@ -422,9 +436,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     }
 
     return ClipRRect(
-      borderRadius: const BorderRadius.only(
-        topLeft: Radius.circular(16),
-        topRight: Radius.circular(16),
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(context.r(16)),
+        topRight: Radius.circular(context.r(16)),
       ),
       child: Image.network(
         product.featuredImage!,
@@ -460,7 +474,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             Text(
               product.title,
               style: TextStyle(
-                fontSize: 14,
+                fontSize: context.sp(14),
                 fontWeight: FontWeight.bold,
                 height: 1.2,
                 color: Theme.of(context).colorScheme.onSurface,
@@ -471,7 +485,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             Text(
               product.shortDescription,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: context.sp(11),
                 color: Theme.of(context).colorScheme.onSurface,
                 height: 1.2,
               ),
@@ -496,7 +510,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       '\$${product.finalPrice.toStringAsFixed(2)}',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                        fontSize: context.sp(15),
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
@@ -504,7 +518,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       Text(
                         '\$${product.basePrice.toStringAsFixed(2)}',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: context.sp(12),
                           color: Theme.of(context).colorScheme.onSurface,
                           decoration: TextDecoration.lineThrough,
                         ),
@@ -515,28 +529,25 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 // Rating
                 if (product.rating > 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
+                    padding: context.paddingSym(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: Theme.of(
                         context,
                       ).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: context.borderRadius(8),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.star,
-                          size: 12,
+                          size: context.sp(12),
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
-                        SizedBox(width: 2),
+                        SizedBox(width: context.w(2)),
                         Text(
                           product.rating.toStringAsFixed(1),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: context.sp(12),
                             fontWeight: FontWeight.w600,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),
@@ -554,8 +565,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           width: double.infinity,
           child: CustomButton(
             backgroundColor: AppColors.yellowButton,
-            height: 32,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            height: context.h(32),
+            padding: context.paddingSym(horizontal: 12),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -564,10 +575,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               );
             },
             child: Text(
-              'Order Now',
+              AppStrings.orderNow,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurface,
-                fontSize: 14,
+                fontSize: context.sp(14),
                 fontWeight: FontWeight.w600,
               ),
             ),

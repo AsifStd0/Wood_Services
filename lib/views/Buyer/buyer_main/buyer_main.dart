@@ -1,7 +1,8 @@
-// lib/views/Buyer/Main/main_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/app/app_theme_provider.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/buyer_main/buyer_main_provider.dart';
 
 class BuyerMainScreen extends StatefulWidget {
@@ -38,23 +39,26 @@ class _BuyerMainScreenState extends State<BuyerMainScreen> {
               unselectedItemColor: colorScheme.onSurface.withOpacity(0.6),
               backgroundColor: colorScheme.surface,
               onTap: (index) => provider.changeTab(index),
-              items: const [
-                BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+              items: [
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.favorite),
-                  label: 'Favorites',
+                  icon: Icon(Icons.home, size: context.sp(24)),
+                  label: AppStrings.home,
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.shopping_cart),
-                  label: 'Cart',
+                  icon: Icon(Icons.favorite, size: context.sp(24)),
+                  label: AppStrings.favorites,
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.chat),
-                  label: 'Messages',
+                  icon: Icon(Icons.shopping_cart, size: context.sp(24)),
+                  label: AppStrings.cart,
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.person),
-                  label: 'Profile',
+                  icon: Icon(Icons.chat, size: context.sp(24)),
+                  label: AppStrings.messages,
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.person, size: context.sp(24)),
+                  label: AppStrings.profile,
                 ),
               ],
             ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_provider.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_model.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
@@ -85,7 +87,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
     if (_startDate == null || _endDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Please select start and end dates'),
+          content: Text(AppStrings.pleaseSelectStartAndEndDates),
           backgroundColor: colorScheme.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -96,7 +98,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
     if (_endDate!.isBefore(_startDate!)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('End date must be after start date'),
+          content: Text(AppStrings.endDateMustBeAfterStartDate),
           backgroundColor: colorScheme.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -122,7 +124,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
     if (result['success'] == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Ad created successfully'),
+          content: Text(result['message'] ?? AppStrings.adCreatedSuccessfully),
           backgroundColor: colorScheme.tertiary,
           behavior: SnackBarBehavior.floating,
         ),
@@ -131,7 +133,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Failed to create ad'),
+          content: Text(result['message'] ?? AppStrings.failedToCreateAd),
           backgroundColor: colorScheme.error,
           behavior: SnackBarBehavior.floating,
         ),
@@ -143,24 +145,21 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final padding = ScreenUtils.space(20);
-    final radius = ScreenUtils.r(16);
-
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Create Ad',
+        title: AppStrings.createAd,
         showBackButton: true,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(padding),
+        padding: context.paddingAll(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: EdgeInsets.all(ScreenUtils.space(16)),
+              padding: context.paddingAll(16),
               decoration: BoxDecoration(
                 color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(radius),
+                borderRadius: context.borderRadius(16),
                 border: Border.all(color: colorScheme.outline.withOpacity(0.15)),
                 boxShadow: [
                   BoxShadow(
@@ -173,14 +172,14 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
               child: Row(
                 children: [
                   Container(
-                    width: 80,
-                    height: 80,
+                    width: context.w(80),
+                    height: context.h(80),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                      borderRadius: context.borderRadius(12),
                       border: Border.all(color: colorScheme.outline.withOpacity(0.2)),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                      borderRadius: context.borderRadius(12),
                       child: widget.product.displayImage.isNotEmpty
                           ? Image.network(
                               widget.product.displayImage,
@@ -204,7 +203,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                             ),
                     ),
                   ),
-                  SizedBox(width: ScreenUtils.space(16)),
+                  SizedBox(width: context.w(16)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -218,14 +217,14 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        SizedBox(height: ScreenUtils.space(4)),
+                        SizedBox(height: context.h(4)),
                         Text(
                           widget.product.category,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        SizedBox(height: ScreenUtils.space(4)),
+                        SizedBox(height: context.h(4)),
                         Text(
                           widget.product.formattedPrice,
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -239,12 +238,12 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                 ],
               ),
             ),
-            SizedBox(height: ScreenUtils.space(24)),
+            SizedBox(height: context.h(24)),
             Container(
               padding: EdgeInsets.all(ScreenUtils.space(16)),
               decoration: BoxDecoration(
                 color: colorScheme.primaryContainer.withOpacity(0.4),
-                borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                borderRadius: context.borderRadius(12),
                 border: Border.all(color: colorScheme.primary.withOpacity(0.2)),
               ),
               child: Row(
@@ -256,7 +255,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                   SizedBox(width: ScreenUtils.space(12)),
                   Expanded(
                     child: Text(
-                      'Your ad will be reviewed by admin before going live',
+                      AppStrings.adWillBeReviewedByAdmin,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurface,
                       ),
@@ -265,27 +264,27 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                 ],
               ),
             ),
-            SizedBox(height: ScreenUtils.space(24)),
+            SizedBox(height: context.h(24)),
             _buildDateField(
-              label: 'Start Date',
+              label: AppStrings.startDate,
               date: _startDate,
               onTap: _selectStartDate,
               icon: Icons.calendar_today_rounded,
             ),
-            SizedBox(height: ScreenUtils.space(16)),
+            SizedBox(height: context.h(16)),
             _buildDateField(
-              label: 'End Date',
+              label: AppStrings.endDate,
               date: _endDate,
               onTap: _selectEndDate,
               icon: Icons.event_rounded,
             ),
-            SizedBox(height: ScreenUtils.space(24)),
+            SizedBox(height: context.h(24)),
             if (_startDate != null && _endDate != null)
               Container(
                 padding: EdgeInsets.all(ScreenUtils.space(16)),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                  borderRadius: context.borderRadius(12),
                 ),
                 child: Row(
                   children: [
@@ -296,7 +295,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                     ),
                     SizedBox(width: ScreenUtils.space(12)),
                     Text(
-                      'Duration: ${_endDate!.difference(_startDate!).inDays} days',
+                      AppStrings.durationDays.replaceFirst('%s', _endDate!.difference(_startDate!).inDays.toString()),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurface,
                         fontWeight: FontWeight.w500,
@@ -305,15 +304,15 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                   ],
                 ),
               ),
-            SizedBox(height: ScreenUtils.space(32)),
+            SizedBox(height: context.h(32)),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
                 onPressed: _isLoading ? null : _createAd,
                 style: FilledButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: ScreenUtils.space(16)),
+                  padding: context.paddingSym(vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                    borderRadius: context.borderRadius(12),
                   ),
                 ),
                 child: _isLoading
@@ -326,7 +325,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                         ),
                       )
                     : Text(
-                        'Create Ad Request',
+                        AppStrings.createAdRequest,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: colorScheme.onPrimary,
@@ -334,7 +333,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                       ),
               ),
             ),
-            SizedBox(height: ScreenUtils.space(20)),
+            SizedBox(height: context.h(20)),
           ],
         ),
       ),
@@ -360,17 +359,17 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
             color: colorScheme.onSurface,
           ),
         ),
-        SizedBox(height: ScreenUtils.space(8)),
+        SizedBox(height: context.h(8)),
         Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+            borderRadius: context.borderRadius(12),
             child: Container(
               padding: EdgeInsets.all(ScreenUtils.space(16)),
               decoration: BoxDecoration(
                 color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                borderRadius: context.borderRadius(12),
                 border: Border.all(color: colorScheme.outline.withOpacity(0.2)),
               ),
               child: Row(
@@ -385,7 +384,7 @@ class _CreateProductAdScreenState extends State<CreateProductAdScreen> {
                     child: Text(
                       date != null
                           ? DateFormat('MMM dd, yyyy').format(date)
-                          : 'Select date',
+                          : AppStrings.selectDate,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: date != null
                             ? colorScheme.onSurface

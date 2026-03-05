@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service/Responsive/responsive_extensions.dart';
-import 'package:wood_service/Responsive/screen_utils.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_model.dart';
@@ -16,12 +15,8 @@ class ProductAdsStatisticsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final paddingV = ScreenUtils.space(20);
-    final paddingH = ScreenUtils.space(16);
-    final radius = ScreenUtils.r(20);
-
     return Container(
-      padding: EdgeInsets.symmetric(vertical: paddingV, horizontal: paddingH),
+      padding: context.paddingSym(vertical: 20, horizontal: 16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         boxShadow: [
@@ -32,33 +27,33 @@ class ProductAdsStatisticsBar extends StatelessWidget {
           ),
         ],
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(radius),
-          bottomRight: Radius.circular(radius),
+          bottomLeft: Radius.circular(context.r(20)),
+          bottomRight: Radius.circular(context.r(20)),
         ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _StatItem(
-            label: 'Total',
+            label: AppStrings.total,
             value: '${provider.totalAds}',
             color: colorScheme.primary,
             icon: Icons.campaign_rounded,
           ),
           _StatItem(
-            label: 'Pending',
+            label: AppStrings.pending,
             value: '${provider.pendingAds}',
             color: colorScheme.tertiary,
             icon: Icons.pending_rounded,
           ),
           _StatItem(
-            label: 'Live',
+            label: AppStrings.live,
             value: '${provider.liveAds}',
             color: colorScheme.tertiary,
             icon: Icons.check_circle_rounded,
           ),
           _StatItem(
-            label: 'Rejected',
+            label: AppStrings.rejected,
             value: '${provider.rejectedAds}',
             color: colorScheme.error,
             icon: Icons.cancel_rounded,
@@ -90,19 +85,19 @@ class _StatItem extends StatelessWidget {
     return Column(
       children: [
         Container(
-          padding: EdgeInsets.all(ScreenUtils.space(12)),
+          padding: context.paddingAll(12),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [color.withOpacity(0.15), color.withOpacity(0.05)],
             ),
-            borderRadius: BorderRadius.circular(ScreenUtils.r(16)),
+            borderRadius: context.borderRadius(16),
             border: Border.all(color: color.withOpacity(0.2), width: 1),
           ),
-          child: Icon(icon, color: color, size: 22),
+          child: Icon(icon, color: color, size: context.r(22)),
         ),
-        SizedBox(height: ScreenUtils.space(8)),
+        SizedBox(height: context.h(8)),
         Text(
           value,
           style: theme.textTheme.titleMedium?.copyWith(
@@ -111,7 +106,7 @@ class _StatItem extends StatelessWidget {
             height: 1.2,
           ),
         ),
-        SizedBox(height: ScreenUtils.space(2)),
+        SizedBox(height: context.h(2)),
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
@@ -137,11 +132,8 @@ class ProductAdsFilterBar extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Container(
-      height: 56,
-      padding: EdgeInsets.symmetric(
-        vertical: ScreenUtils.space(8),
-        horizontal: ScreenUtils.space(16),
-      ),
+      height: context.h(56),
+      padding: context.paddingSym(vertical: 8, horizontal: 16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         boxShadow: [
@@ -157,17 +149,17 @@ class ProductAdsFilterBar extends StatelessWidget {
         child: Row(
           children: [
             _FilterChip(
-              label: 'All',
+              label: AppStrings.filterAll,
               isSelected: provider.statusFilter == null,
               onSelected: () {
                 provider.setStatusFilter(null);
                 provider.loadAds();
               },
             ),
-            SizedBox(width: ScreenUtils.space(8)),
+            SizedBox(width: context.w(8)),
             ...ProductAdStatus.values.map((status) {
               return Padding(
-                padding: EdgeInsets.only(right: ScreenUtils.space(8)),
+                padding: context.paddingOnly(right: 8),
                 child: _FilterChip(
                   label: status.displayName,
                   isSelected: provider.statusFilter == status,
@@ -212,16 +204,16 @@ class _FilterChip extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onSelected,
-        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+        borderRadius: context.borderRadius(12),
         child: Container(
           constraints: BoxConstraints(minHeight: 40, maxHeight: 40),
           padding: EdgeInsets.symmetric(
-            horizontal: ScreenUtils.space(14),
-            vertical: ScreenUtils.space(8),
+            horizontal: context.w(14),
+            vertical: context.w(8),
           ),
           decoration: BoxDecoration(
             color: isSelected ? chipColor : colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+            borderRadius: context.borderRadius(12),
             border: Border.all(
               color: isSelected
                   ? chipColor
@@ -240,7 +232,7 @@ class _FilterChip extends StatelessWidget {
                       ? colorScheme.onPrimary
                       : colorScheme.onSurfaceVariant,
                 ),
-                SizedBox(width: ScreenUtils.space(6)),
+                SizedBox(width: context.w(6)),
               ],
               Text(
                 label,
@@ -269,14 +261,11 @@ class ProductAdCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final radius = ScreenUtils.r(16);
-    final padding = ScreenUtils.space(16);
-
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtils.space(12)),
+      margin: context.marginOnly(bottom: 12),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: context.borderRadius(16),
         border: Border.all(color: colorScheme.outline.withOpacity(0.15)),
         boxShadow: [
           BoxShadow(
@@ -289,10 +278,10 @@ class ProductAdCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(radius),
+          borderRadius: context.borderRadius(16),
           onTap: () => _showAdDetails(context, ad),
           child: Padding(
-            padding: EdgeInsets.all(padding),
+            padding: context.paddingAll(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -303,13 +292,13 @@ class ProductAdCard extends StatelessWidget {
                       width: 80,
                       height: 80,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                        borderRadius: context.borderRadius(12),
                         border: Border.all(
                           color: colorScheme.outline.withOpacity(0.2),
                         ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                        borderRadius: context.borderRadius(12),
                         child: ad.productImage.isNotEmpty
                             ? Image.network(
                                 ad.productImage,
@@ -333,7 +322,7 @@ class ProductAdCard extends StatelessWidget {
                               ),
                       ),
                     ),
-                    SizedBox(width: ScreenUtils.space(12)),
+                    SizedBox(width: context.w(12)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,17 +336,15 @@ class ProductAdCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          SizedBox(height: ScreenUtils.space(6)),
+                          SizedBox(height: context.h(6)),
                           Container(
                             padding: EdgeInsets.symmetric(
-                              horizontal: ScreenUtils.space(10),
-                              vertical: ScreenUtils.space(4),
+                              horizontal: context.w(10),
+                              vertical: context.w(4),
                             ),
                             decoration: BoxDecoration(
                               color: ad.status.color.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(
-                                ScreenUtils.r(12),
-                              ),
+                              borderRadius: context.borderRadius(12),
                               border: Border.all(
                                 color: ad.status.color,
                                 width: 1.5,
@@ -371,7 +358,7 @@ class ProductAdCard extends StatelessWidget {
                                   size: 12,
                                   color: ad.status.color,
                                 ),
-                                SizedBox(width: ScreenUtils.space(4)),
+                                SizedBox(width: context.w(4)),
                                 Text(
                                   ad.status.displayName,
                                   style: theme.textTheme.labelSmall?.copyWith(
@@ -387,9 +374,9 @@ class ProductAdCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: ScreenUtils.space(12)),
+                SizedBox(height: context.h(12)),
                 Divider(color: colorScheme.outline.withOpacity(0.2), height: 1),
-                SizedBox(height: ScreenUtils.space(12)),
+                SizedBox(height: context.h(12)),
                 Row(
                   children: [
                     Icon(
@@ -397,7 +384,7 @@ class ProductAdCard extends StatelessWidget {
                       size: 16,
                       color: colorScheme.onSurfaceVariant,
                     ),
-                    SizedBox(width: ScreenUtils.space(8)),
+                    SizedBox(width: context.w(8)),
                     Expanded(
                       child: Text(
                         '${ad.formattedStartDate} - ${ad.formattedEndDate}',
@@ -409,15 +396,15 @@ class ProductAdCard extends StatelessWidget {
                     if (ad.isActive && ad.daysRemaining > 0)
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: ScreenUtils.space(8),
-                          vertical: ScreenUtils.space(4),
+                          horizontal: context.w(8),
+                          vertical: context.w(4),
                         ),
                         decoration: BoxDecoration(
                           color: colorScheme.tertiaryContainer.withOpacity(0.6),
-                          borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
+                          borderRadius: BorderRadius.circular(context.r(8)),
                         ),
                         child: Text(
-                          '${ad.daysRemaining} days left',
+                          AppStrings.daysLeft.replaceFirst('%s', ad.daysRemaining.toString()),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colorScheme.tertiary,
                             fontWeight: FontWeight.w600,
@@ -427,31 +414,31 @@ class ProductAdCard extends StatelessWidget {
                   ],
                 ),
                 if (ad.impressions != null || ad.clicks != null) ...[
-                  SizedBox(height: ScreenUtils.space(12)),
+                  SizedBox(height: context.h(12)),
                   Row(
                     children: [
                       if (ad.impressions != null) ...[
                         _InfoChip(
                           icon: Icons.visibility_rounded,
-                          text: '${ad.impressions} views',
+                          text: AppStrings.viewsCount.replaceFirst('%s', ad.impressions.toString()),
                         ),
-                        SizedBox(width: ScreenUtils.space(8)),
+                        SizedBox(width: context.w(8)),
                       ],
                       if (ad.clicks != null)
                         _InfoChip(
                           icon: Icons.touch_app_rounded,
-                          text: '${ad.clicks} clicks',
+                          text: AppStrings.clicksCount.replaceFirst('%s', ad.clicks.toString()),
                         ),
                     ],
                   ),
                 ],
                 if (ad.isRejected && ad.rejectionReason != null) ...[
-                  SizedBox(height: ScreenUtils.space(12)),
+                  SizedBox(height: context.h(12)),
                   Container(
-                    padding: EdgeInsets.all(ScreenUtils.space(12)),
+                    padding: EdgeInsets.all(context.w(12)),
                     decoration: BoxDecoration(
                       color: colorScheme.errorContainer.withOpacity(0.5),
-                      borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
+                      borderRadius: BorderRadius.circular(context.r(8)),
                       border: Border.all(
                         color: colorScheme.error.withOpacity(0.3),
                       ),
@@ -463,10 +450,10 @@ class ProductAdCard extends StatelessWidget {
                           size: 16,
                           color: AppColors.white,
                         ),
-                        SizedBox(width: ScreenUtils.space(8)),
+                        SizedBox(width: context.w(8)),
                         Expanded(
                           child: Text(
-                            'Rejected: ${ad.rejectionReason}',
+                            AppStrings.rejectedLabel.replaceFirst('%s', ad.rejectionReason!),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: AppColors.white,
                             ),
@@ -507,18 +494,18 @@ class _InfoChip extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: ScreenUtils.space(8),
-        vertical: ScreenUtils.space(4),
+        horizontal: context.w(8),
+        vertical: context.w(4),
       ),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(ScreenUtils.r(8)),
+        borderRadius: context.borderRadius(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: colorScheme.onSurfaceVariant),
-          SizedBox(width: ScreenUtils.space(4)),
+          SizedBox(width: context.w(4)),
           Text(
             text,
             style: theme.textTheme.labelSmall?.copyWith(
@@ -541,8 +528,8 @@ class ProductAdDetailsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final radius = ScreenUtils.r(24);
-    final padding = ScreenUtils.space(20);
+    final radius = context.r(24);
+    final padding = context.w(20);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.9,
@@ -558,7 +545,7 @@ class ProductAdDetailsSheet extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                margin: EdgeInsets.only(top: ScreenUtils.space(12)),
+                margin: EdgeInsets.only(top: context.w(12)),
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
@@ -582,17 +569,15 @@ class ProductAdDetailsSheet extends StatelessWidget {
                               color: colorScheme.onSurface,
                             ),
                           ),
-                          SizedBox(height: ScreenUtils.space(4)),
+                          SizedBox(height: context.w(4)),
                           Container(
                             padding: EdgeInsets.symmetric(
-                              horizontal: ScreenUtils.space(12),
-                              vertical: ScreenUtils.space(6),
+                              horizontal: context.w(12),
+                              vertical: context.w(6),
                             ),
                             decoration: BoxDecoration(
                               color: ad.status.color.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(
-                                ScreenUtils.r(12),
-                              ),
+                              borderRadius: context.borderRadius(12),
                               border: Border.all(color: ad.status.color),
                             ),
                             child: Row(
@@ -603,7 +588,7 @@ class ProductAdDetailsSheet extends StatelessWidget {
                                   size: 14,
                                   color: ad.status.color,
                                 ),
-                                SizedBox(width: ScreenUtils.space(6)),
+                                SizedBox(width: context.w(6)),
                                 Text(
                                   ad.status.displayName,
                                   style: theme.textTheme.labelMedium?.copyWith(
@@ -634,7 +619,7 @@ class ProductAdDetailsSheet extends StatelessWidget {
                           margin: EdgeInsets.only(bottom: padding),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(
-                              ScreenUtils.r(12),
+                              context.r(12),
                             ),
                             border: Border.all(
                               color: colorScheme.outline.withOpacity(0.2),
@@ -642,7 +627,7 @@ class ProductAdDetailsSheet extends StatelessWidget {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(
-                              ScreenUtils.r(12),
+                              context.r(12),
                             ),
                             child: Image.network(
                               ad.productImage,
@@ -660,7 +645,7 @@ class ProductAdDetailsSheet extends StatelessWidget {
                             ),
                           ),
                         ),
-                      _SectionTitle('Ad Information'),
+                      _SectionTitle(AppStrings.adInformation),
                       _DetailRow('Service ID', ad.serviceId),
                       _DetailRow('Created', ad.formattedDate),
                       if (ad.approvedAt != null)
@@ -672,8 +657,8 @@ class ProductAdDetailsSheet extends StatelessWidget {
                       _DetailRow('End Date', ad.formattedEndDate),
                       if (ad.isActive && ad.daysRemaining > 0)
                         _DetailRow('Days Remaining', '${ad.daysRemaining}'),
-                      SizedBox(height: ScreenUtils.space(24)),
-                      _SectionTitle('Performance'),
+                      SizedBox(height: context.w(24)),
+                      _SectionTitle(AppStrings.performance),
                       if (ad.impressions != null)
                         _DetailRow('Impressions', '${ad.impressions}'),
                       if (ad.clicks != null)
@@ -683,14 +668,14 @@ class ProductAdDetailsSheet extends StatelessWidget {
                           'CTR',
                           '${((ad.clicks! / ad.impressions!) * 100).toStringAsFixed(2)}%',
                         ),
-                      SizedBox(height: ScreenUtils.space(24)),
+                      SizedBox(height: context.w(24)),
                       if (ad.isRejected && ad.rejectionReason != null) ...[
                         Container(
-                          padding: EdgeInsets.all(ScreenUtils.space(12)),
+                          padding: EdgeInsets.all(context.w(12)),
                           decoration: BoxDecoration(
                             color: colorScheme.errorContainer.withOpacity(0.5),
                             borderRadius: BorderRadius.circular(
-                              ScreenUtils.r(8),
+                              context.r(8),
                             ),
                             border: Border.all(
                               color: colorScheme.error.withOpacity(0.3),
@@ -704,20 +689,20 @@ class ProductAdDetailsSheet extends StatelessWidget {
                                 size: 20,
                                 color: colorScheme.error,
                               ),
-                              SizedBox(width: ScreenUtils.space(12)),
+                              SizedBox(width: context.w(12)),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Rejection Reason',
+                                      AppStrings.rejectionReason,
                                       style: theme.textTheme.titleSmall
                                           ?.copyWith(
                                             fontWeight: FontWeight.w600,
                                             color: colorScheme.error,
                                           ),
                                     ),
-                                    SizedBox(height: ScreenUtils.space(4)),
+                                    SizedBox(height: context.w(4)),
                                     Text(
                                       ad.rejectionReason!,
                                       style: theme.textTheme.bodyMedium
@@ -729,7 +714,7 @@ class ProductAdDetailsSheet extends StatelessWidget {
                             ],
                           ),
                         ),
-                        SizedBox(height: ScreenUtils.space(24)),
+                        SizedBox(height: context.w(24)),
                       ],
                     ],
                   ),
@@ -755,23 +740,23 @@ class ProductAdDetailsSheet extends StatelessWidget {
                         onPressed: () => Navigator.pop(context),
                         style: FilledButton.styleFrom(
                           padding: EdgeInsets.symmetric(
-                            vertical: ScreenUtils.space(14),
+                            vertical: context.w(14),
                           ),
                           // backgroundColor: AppColors.brightOrange,
                           shape: RoundedRectangleBorder(
                             // side: BorderSide(color: AppColors.brightOrange),
                             borderRadius: BorderRadius.circular(
-                              ScreenUtils.r(12),
+                              context.r(12),
                             ),
                           ),
                         ),
                         child: Text(
-                          'Close',
+                          AppStrings.close,
                           style: TextStyle(
                             // color be like white
                             color: theme.colorScheme.onPrimary,
                             fontWeight: FontWeight.w600,
-                            fontSize: 16.0.sp,
+                            fontSize: context.sp(16),
                           ),
                         ),
                       ),
@@ -798,7 +783,7 @@ class _SectionTitle extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtils.space(12)),
+      padding: EdgeInsets.only(bottom: context.w(12)),
       child: Text(
         title,
         style: theme.textTheme.titleMedium?.copyWith(
@@ -822,7 +807,7 @@ class _DetailRow extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: ScreenUtils.space(6)),
+      padding: EdgeInsets.symmetric(vertical: context.w(6)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -863,7 +848,7 @@ class ProductAdsEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final padding = ScreenUtils.space(32);
+    final padding = context.w(32);
 
     return Center(
       child: SingleChildScrollView(
@@ -874,7 +859,7 @@ class ProductAdsEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: EdgeInsets.all(ScreenUtils.space(24)),
+                padding: EdgeInsets.all(context.w(24)),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainerLow,
                   shape: BoxShape.circle,
@@ -885,7 +870,7 @@ class ProductAdsEmptyState extends StatelessWidget {
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              SizedBox(height: ScreenUtils.space(24)),
+              SizedBox(height: context.w(24)),
               Text(
                 statusFilter == null
                     ? 'No ads found'
@@ -896,7 +881,7 @@ class ProductAdsEmptyState extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: ScreenUtils.space(8)),
+              SizedBox(height: context.w(8)),
               Text(
                 'Create ads for your products to reach more customers',
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -905,7 +890,7 @@ class ProductAdsEmptyState extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               if (onViewAll != null) ...[
-                SizedBox(height: ScreenUtils.space(24)),
+                SizedBox(height: context.w(24)),
                 TextButton(
                   onPressed: onViewAll,
                   child: Text(
@@ -937,7 +922,7 @@ class ProductAdsErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final padding = ScreenUtils.space(32);
+    final padding = context.w(32);
 
     return Center(
       child: Padding(
@@ -950,7 +935,7 @@ class ProductAdsErrorState extends StatelessWidget {
               size: 64,
               color: colorScheme.error,
             ),
-            SizedBox(height: ScreenUtils.space(16)),
+            SizedBox(height: context.w(16)),
             Text(
               'Error',
               style: theme.textTheme.titleLarge?.copyWith(
@@ -958,7 +943,7 @@ class ProductAdsErrorState extends StatelessWidget {
                 color: colorScheme.onSurface,
               ),
             ),
-            SizedBox(height: ScreenUtils.space(8)),
+            SizedBox(height: context.w(8)),
             Text(
               message,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -966,18 +951,18 @@ class ProductAdsErrorState extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: ScreenUtils.space(24)),
+            SizedBox(height: context.w(24)),
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
               label: const Text(AppStrings.retry),
               style: FilledButton.styleFrom(
                 padding: EdgeInsets.symmetric(
-                  horizontal: ScreenUtils.space(24),
-                  vertical: ScreenUtils.space(12),
+                  horizontal: context.w(24),
+                  vertical: context.w(12),
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(ScreenUtils.r(12)),
+                  borderRadius: context.borderRadius(12),
                 ),
               ),
             ),
