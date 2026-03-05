@@ -103,4 +103,7 @@ class ApiEndpoints {
   static String notificationById(String id) => '$notifications/$id';
   static String notificationMarkRead(String id) => '${notificationById(id)}/mark-read';
   static const String notificationsMarkAllRead = '$notifications/mark-all-read';
+
+  // FCM device token (for push notifications)
+  static const String fcmToken = '/fcm-token';
 }

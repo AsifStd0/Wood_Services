@@ -764,7 +764,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
                       ),
                     )
                   : Text(
-                      '',
+                      AppStrings.buyNow,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.white,

@@ -6,6 +6,7 @@ import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_service.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/notifications/sound_service.dart';
 import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 
 class BuyerChatProvider extends ChangeNotifier {
@@ -217,6 +218,40 @@ class BuyerChatProvider extends ChangeNotifier {
     _currentChat = null;
     _currentMessages.clear();
     notifyListeners();
+  }
+
+  /// Poll for new messages. If new message from seller, play chat tone.
+  /// Returns true if new messages were found.
+  Future<bool> refreshMessagesAndNotify() async {
+    final orderId = _currentChat?.orderId ?? '';
+    if (_currentChat == null || orderId.isEmpty) return false;
+
+    try {
+      final session = await _chatService.openChat(
+        sellerId: _getSellerIdFromChat() ?? '',
+        orderId: orderId,
+      );
+
+      final newMessages = session.messages;
+      if (newMessages.isEmpty) return false;
+
+      final prevCount = _currentMessages.length;
+      if (newMessages.length <= prevCount) return false;
+
+      final newlyAdded = newMessages.sublist(prevCount);
+      final fromSeller = newlyAdded.any((m) => !m.isSentByMe);
+      if (fromSeller) {
+        SoundService().playChatTone();
+      }
+
+      _currentMessages.clear();
+      _currentMessages.addAll(newMessages);
+      notifyListeners();
+      return true;
+    } catch (e) {
+      log('refreshMessagesAndNotify: $e');
+      return false;
+    }
   }
 
   void clearError() {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -41,6 +42,8 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
   String? _selectedFileName;
   bool _isUploading = false;
 
+  Timer? _pollTimer;
+
   @override
   void initState() {
     super.initState();
@@ -51,6 +54,15 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializeChat();
+      _startPolling();
+    });
+  }
+
+
+  void _startPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted) _chatProvider.refreshMessagesAndNotify();
     });
   }
 
@@ -566,7 +578,6 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                           onChanged: (value) {
                             setState(() {});
                           },
-                          // onSubmitted: (_) => _sendMessage(),
                           onFieldSubmitted: (_) => _sendMessage(),
                         ),
                       ),
@@ -825,6 +836,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     _messageController.dispose();
     _messageFocusNode.dispose();
     _scrollController.dispose();

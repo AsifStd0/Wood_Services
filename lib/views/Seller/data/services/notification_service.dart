@@ -1,6 +1,7 @@
 // services/notification_service.dart
 import 'dart:developer';
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/models/seller_notificaion_model.dart';
@@ -215,6 +216,36 @@ class NotificationService {
     } catch (e) {
       log('❌ Error deleting notification: $e');
       rethrow;
+    }
+  }
+
+  /// POST /fcm-token - Register FCM device token for push notifications
+  Future<bool> registerFcmToken(String deviceToken) async {
+    try {
+      log('📱 Registering FCM token...');
+
+      final token = _getToken();
+      if (token == null || token.isEmpty) return false;
+
+      await _dio.post(
+        ApiEndpoints.fcmToken,
+        data: {'device_token': deviceToken},
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+        ),
+      );
+
+      log('✅ FCM token registered');
+      return true;
+    } on DioException catch (e) {
+      log('❌ Dio error registering FCM token: ${e.message}');
+      return false;
+    } catch (e) {
+      log('❌ Error registering FCM token: $e');
+      return false;
     }
   }
 }
