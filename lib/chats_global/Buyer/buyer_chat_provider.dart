@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:wood_service/app/locator.dart';
@@ -23,13 +24,55 @@ class BuyerChatProvider extends ChangeNotifier {
   // Current user info
   Map<String, dynamic>? _currentUser;
 
+  // Selected file for attachment (UI state)
+  File? _selectedFile;
+  String? _selectedFileName;
+  bool _isUploading = false;
+
   // Getters
   List<ChatRoom> get chats => _chats;
   List<BuyerChatModel> get currentMessages => _currentMessages;
   ChatRoom? get currentChat => _currentChat;
   bool get isLoading => _isLoading;
   bool get isSending => _isSending;
+  bool get isUploading => _isUploading;
+  File? get selectedFile => _selectedFile;
+  String? get selectedFileName => _selectedFileName;
   String? get error => _error;
+
+  /// Set selected file for attachment
+  void setSelectedFile(File? file, [String? fileName]) {
+    _selectedFile = file;
+    _selectedFileName = fileName ?? file?.path.split('/').last;
+    notifyListeners();
+  }
+
+  /// Clear selected file
+  void clearSelectedFile() {
+    _selectedFile = null;
+    _selectedFileName = null;
+    notifyListeners();
+  }
+
+  /// Set uploading state
+  void setIsUploading(bool value) {
+    _isUploading = value;
+    notifyListeners();
+  }
+
+  /// Get file type from path
+  String getFileType(String path) {
+    final ext = path.split('.').last.toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].contains(ext)) {
+      return 'image';
+    } else if (['mp4', 'mov', 'avi', 'mkv'].contains(ext)) {
+      return 'video';
+    } else if (['pdf', 'doc', 'docx', 'txt'].contains(ext)) {
+      return 'document';
+    } else {
+      return 'file';
+    }
+  }
 
   BuyerChatProvider({required BuyerChatService chatService})
     : _chatService = chatService;
@@ -222,6 +265,7 @@ class BuyerChatProvider extends ChangeNotifier {
   void clearCurrentChat() {
     _currentChat = null;
     _currentMessages.clear();
+    clearSelectedFile();
     notifyListeners();
   }
 
