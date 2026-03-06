@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
-import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/cart_widget.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
@@ -135,7 +135,10 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
                           style: ElevatedButton.styleFrom(
                             backgroundColor: cartViewModel.cartItems.isEmpty
                                 ? Theme.of(context).colorScheme.onSurface
-                                : AppColors.brightOrange,
+                                : Theme.of(context).brightness ==
+                                      Brightness.dark
+                                ? AppColors.primary
+                                : AppColors.yellowButton,
                             shape: RoundedRectangleBorder(
                               borderRadius: context.borderRadius(10),
                             ),
@@ -147,7 +150,11 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
                                 : AppStrings.proceedToCheckout,
                             style: TextStyle(
                               fontSize: context.sp(14),
-                              color: Theme.of(context).colorScheme.onPrimary,
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.white
+                                  : AppColors.black,
                             ),
                           ),
                         ),
@@ -221,7 +228,8 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
           ),
         ),
         // Checkout bar inside body so list scrolls in the space above it (no overflow)
-        if (cartViewModel.cartItems.isNotEmpty) _buildCheckoutSheet(cartViewModel),
+        if (cartViewModel.cartItems.isNotEmpty)
+          _buildCheckoutSheet(cartViewModel),
       ],
     );
   }

@@ -359,7 +359,7 @@ class BuyerChatService {
         final currentUserInfo = await _getCurrentUserInfo();
         final currentUserId = currentUserInfo['userId']?.toString();
 
-        // Extract chats array
+        //! Extract chats array
         List<dynamic> chatsData;
 
         if (response.data['data'] != null &&

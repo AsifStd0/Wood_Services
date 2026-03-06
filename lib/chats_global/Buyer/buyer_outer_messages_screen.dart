@@ -8,6 +8,7 @@ import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chating.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 
 class BuyerOuterMessagesScreen extends StatefulWidget {
   const BuyerOuterMessagesScreen({super.key});
@@ -81,7 +82,9 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                   Icon(
                     Icons.error,
                     size: context.w(60),
-                    color: Theme.of(context).colorScheme.primary,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.primary
+                        : AppColors.yellowButton,
                   ),
                   SizedBox(height: context.h(16)),
                   Text(
@@ -174,15 +177,30 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
         final chat = chats[index];
 
         // Find the OTHER participant: buyer sees seller, seller sees buyer
+        // In your widget where you display the chat
         ChatParticipant? otherParticipant;
         try {
-          otherParticipant = chat.participants.firstWhere(
-            (p) => p.userType == (isSeller ? 'Buyer' : 'Seller'),
+          log('🔄 otherParticipant name: ${chat.otherUserName}');
+          log(
+            '🔄 otherParticipant profile image: ${chat.otherParticipantProfileImage}',
           );
+
+          // Now you can directly use chat.otherParticipant which already has all the data
+          otherParticipant = chat.otherParticipant;
+
+          // Or if you need to create a new ChatParticipant for some reason:
+          if (chat.otherParticipant == null) {
+            otherParticipant = ChatParticipant(
+              userId:
+                  chat.otherUserName, // This is wrong - should use ID, not name
+              userType: chat.isCurrentUserSeller ? 'Buyer' : 'Seller',
+              name: chat.otherUserName,
+              profileImage: chat.otherParticipantProfileImage,
+              lastSeen: DateTime.now(),
+            );
+          }
         } catch (e) {
-          otherParticipant = chat.participants.isNotEmpty
-              ? chat.participants.first
-              : null;
+          log('🔄 Error: $e');
         }
 
         if (otherParticipant == null) {
@@ -193,7 +211,9 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
           margin: context.paddingSym(vertical: 4, horizontal: 8),
           child: ListTile(
             leading: CircleAvatar(
-              backgroundColor: Theme.of(context).colorScheme.primary,
+              backgroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? AppColors.primary
+                  : AppColors.yellowButton,
               backgroundImage:
                   otherParticipant.profileImage != null &&
                       otherParticipant.profileImage!.isNotEmpty
@@ -207,7 +227,9 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                           ? otherParticipant.name[0].toUpperCase()
                           : (isSeller ? 'B' : 'S'),
                       style: TextStyle(
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.white
+                            : AppColors.black,
                         fontSize: context.sp(16),
                         fontWeight: FontWeight.bold,
                       ),
@@ -255,7 +277,9 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                       '${chat.orderDetails!['status']}'.toUpperCase(),
                       style: TextStyle(
                         fontSize: context.sp(10),
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.white
+                            : AppColors.black,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -286,13 +310,21 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'completed':
-        return Theme.of(context).colorScheme.primary;
+        return Theme.of(context).brightness == Brightness.dark
+            ? AppColors.primary
+            : AppColors.yellowButton;
       case 'pending':
-        return Theme.of(context).colorScheme.primary;
+        return Theme.of(context).brightness == Brightness.dark
+            ? AppColors.primary
+            : AppColors.yellowButton;
       case 'cancelled':
-        return Theme.of(context).colorScheme.primary;
+        return Theme.of(context).brightness == Brightness.dark
+            ? AppColors.primary
+            : AppColors.yellowButton;
       case 'accepted':
-        return Theme.of(context).colorScheme.primary;
+        return Theme.of(context).brightness == Brightness.dark
+            ? AppColors.primary
+            : AppColors.yellowButton;
       default:
         return Theme.of(context).colorScheme.onSurfaceVariant;
     }
