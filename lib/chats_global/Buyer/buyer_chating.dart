@@ -51,9 +51,6 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
 
   // For file picking
   final ImagePicker _imagePicker = ImagePicker();
-  File? _selectedFile;
-  String? _selectedFileName;
-  bool _isUploading = false;
 
   Timer? _pollTimer;
 
@@ -131,7 +128,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
     final message = _messageController.text.trim();
 
     // Don't send if no message and no file
-    if (message.isEmpty && _selectedFile == null) return;
+    if (message.isEmpty && _chatProvider.selectedFile == null) return;
 
     print(
       'Sending message: $message, OrderId: ${widget.orderId}, SellerId: ${widget.sellerId}',
@@ -141,19 +138,17 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       List<Map<String, dynamic>>? attachments;
 
       // Prepare attachments if file is selected
-      if (_selectedFile != null) {
+      if (_chatProvider.selectedFile != null) {
         attachments = [
           {
-            'file': _selectedFile!,
-            'name': _selectedFileName ?? 'attachment',
-            'type': _getFileType(_selectedFile!.path),
+            'file': _chatProvider.selectedFile!,
+            'name': _chatProvider.selectedFileName ?? 'attachment',
+            'type': _chatProvider.getFileType(_chatProvider.selectedFile!.path),
           },
         ];
       }
 
-      setState(() {
-        _isUploading = true;
-      });
+      _chatProvider.setIsUploading(true);
 
       await _chatProvider.sendMessage(
         message,
@@ -165,11 +160,8 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       _messageController.clear();
 
       // Clear selected file
-      setState(() {
-        _selectedFile = null;
-        _selectedFileName = null;
-        _isUploading = false;
-      });
+      _chatProvider.clearSelectedFile();
+      _chatProvider.setIsUploading(false);
 
       // Scroll to bottom to show new message
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -185,22 +177,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
           ),
         );
       }
-      setState(() {
-        _isUploading = false;
-      });
-    }
-  }
-
-  String _getFileType(String path) {
-    final ext = path.split('.').last.toLowerCase();
-    if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].contains(ext)) {
-      return 'image';
-    } else if (['mp4', 'mov', 'avi', 'mkv'].contains(ext)) {
-      return 'video';
-    } else if (['pdf', 'doc', 'docx', 'txt'].contains(ext)) {
-      return 'document';
-    } else {
-      return 'file';
+      _chatProvider.setIsUploading(false);
     }
   }
 
@@ -213,10 +190,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       );
 
       if (image != null) {
-        setState(() {
-          _selectedFile = File(image.path);
-          _selectedFileName = image.name;
-        });
+        _chatProvider.setSelectedFile(File(image.path), image.name);
 
         // Show preview or indicator that file is selected
         _showFileSelectedSnackbar();
@@ -270,11 +244,10 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       );
 
       if (image != null) {
-        setState(() {
-          _selectedFile = File(image.path);
-          _selectedFileName =
-              'photo_${DateTime.now().millisecondsSinceEpoch}.jpg';
-        });
+        _chatProvider.setSelectedFile(
+          File(image.path),
+          'photo_${DateTime.now().millisecondsSinceEpoch}.jpg',
+        );
 
         _showFileSelectedSnackbar();
       }
@@ -292,21 +265,16 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
   }
 
   void _showFileSelectedSnackbar() {
-    if (mounted && _selectedFileName != null) {
+    if (mounted && _chatProvider.selectedFileName != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            AppStrings.fileSelected.replaceAll('%s', _selectedFileName!),
+            AppStrings.fileSelected.replaceAll('%s', _chatProvider.selectedFileName!),
           ),
           duration: const Duration(seconds: 2),
           action: SnackBarAction(
             label: AppStrings.remove,
-            onPressed: () {
-              setState(() {
-                _selectedFile = null;
-                _selectedFileName = null;
-              });
-            },
+            onPressed: () => _chatProvider.clearSelectedFile(),
           ),
         ),
       );
@@ -327,7 +295,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
               if (currentChat?.orderId != null) _buildOrderInfo(currentChat!),
 
               // Show selected file preview
-              if (_selectedFile != null) _buildFilePreview(),
+              if (chatProvider.selectedFile != null) _buildFilePreview(chatProvider),
 
               Expanded(
                 child: chatProvider.isLoading
@@ -340,14 +308,14 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
               ),
             ],
           ),
-          bottomSheet: _buildMessageInput(chatProvider),
+          bottomSheet: _buildMessageInput(context, chatProvider),
         );
       },
     );
   }
 
-  Widget _buildFilePreview() {
-    final fileType = _getFileType(_selectedFile!.path);
+  Widget _buildFilePreview(BuyerChatProvider chatProvider) {
+    final fileType = chatProvider.getFileType(chatProvider.selectedFile!.path);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -388,7 +356,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _selectedFileName ?? AppStrings.fileLabel,
+                  chatProvider.selectedFileName ?? AppStrings.fileLabel,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w500,
                     overflow: TextOverflow.ellipsis,
@@ -398,7 +366,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                 Text(
                   AppStrings.fileSizeKb.replaceAll(
                     '%s',
-                    (_selectedFile!.lengthSync() / 1024).toStringAsFixed(1),
+                    (chatProvider.selectedFile!.lengthSync() / 1024).toStringAsFixed(1),
                   ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
@@ -413,12 +381,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
               size: context.sp(20),
               color: colorScheme.onSurface,
             ),
-            onPressed: () {
-              setState(() {
-                _selectedFile = null;
-                _selectedFileName = null;
-              });
-            },
+            onPressed: () => chatProvider.clearSelectedFile(),
           ),
         ],
       ),
@@ -548,9 +511,12 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
     );
   }
 
-  Widget _buildMessageInput(BuyerChatProvider chatProvider) {
-    final hasContent =
-        _messageController.text.trim().isNotEmpty || _selectedFile != null;
+  Widget _buildMessageInput(BuildContext context, BuyerChatProvider chatProvider) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _messageController,
+      builder: (context, value, _) {
+        final hasContent =
+            value.text.trim().isNotEmpty || chatProvider.selectedFile != null;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -560,7 +526,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_isUploading) _buildUploadingIndicator(),
+          if (chatProvider.isUploading) _buildUploadingIndicator(),
           Row(
             children: [
               Expanded(
@@ -596,9 +562,6 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                             fillColor: colorScheme.surfaceContainerLowest,
                           ),
                           maxLines: null,
-                          onChanged: (value) {
-                            setState(() {});
-                          },
                           onFieldSubmitted: (_) => _sendMessage(),
                         ),
                       ),
@@ -609,7 +572,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                         ),
                         onPressed: _showAttachmentOptions,
                       ),
-                      if (_selectedFile != null)
+                      if (chatProvider.selectedFile != null)
                         Container(
                           margin: context.marginOnly(right: 4),
                           child: CircleAvatar(
@@ -636,7 +599,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
                       ? Theme.of(context).colorScheme.primary
                       : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
-                child: _isUploading
+                child: chatProvider.isUploading
                     ? Padding(
                         padding: context.paddingAll(12),
                         child: CircularProgressIndicator(
@@ -660,6 +623,8 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
           ),
         ],
       ),
+    );
+      },
     );
   }
 
@@ -745,6 +710,7 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
 
   void _showAttachmentOptions() {
     final theme = Theme.of(context);
+    final chatProvider = Provider.of<BuyerChatProvider>(context, listen: false);
     showModalBottomSheet(
       context: context,
       shape: RoundedRectangleBorder(
@@ -795,14 +761,11 @@ class _BuyerChatScreenState extends State<BuyerChatScreen> {
               ],
             ),
             SizedBox(height: context.h(20)),
-            if (_selectedFile != null)
+            if (chatProvider.selectedFile != null)
               ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  setState(() {
-                    _selectedFile = null;
-                    _selectedFileName = null;
-                  });
+                  chatProvider.clearSelectedFile();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.primary,

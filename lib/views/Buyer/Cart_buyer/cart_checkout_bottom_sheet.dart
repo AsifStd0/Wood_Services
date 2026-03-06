@@ -2,9 +2,9 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
-import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 import 'package:wood_service/widgets/app_input_decoration.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -120,7 +120,9 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
       final ok = result['success'] == true;
       final msg =
           (result['message'] ??
-                  (ok ? AppStrings.checkoutSuccessful : AppStrings.checkoutFailed))
+                  (ok
+                      ? AppStrings.checkoutSuccessful
+                      : AppStrings.checkoutFailed))
               .toString();
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -137,7 +139,7 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${AppStrings.failedToPlaceOrder}: $e'),
           backgroundColor: AppColors.error,
@@ -333,7 +335,10 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                       ? _handleCheckout
                       : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brightOrange,
+                    backgroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.primary
+                        : AppColors.yellowButton,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(context.r(12)),
                     ),
@@ -345,16 +350,23 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Theme.of(context).colorScheme.onPrimary,
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? AppColors.white
+                                  : AppColors.black,
                             ),
                           ),
                         )
                       : Text(
                           AppStrings.placeOrder,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onPrimary,
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? AppColors.white
+                                    : AppColors.black,
+                              ),
                         ),
                 ),
               ),

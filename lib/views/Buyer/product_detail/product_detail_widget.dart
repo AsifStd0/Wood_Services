@@ -60,7 +60,10 @@ class ProductBasicInfo extends StatelessWidget {
           Padding(
             padding: context.paddingOnly(top: 4),
             child: Text(
-              AppStrings.discountPercentOff.replaceFirst('%s', '${product.discountPercentage.toStringAsFixed(0)}'),
+              AppStrings.discountPercentOff.replaceFirst(
+                '%s',
+                '${product.discountPercentage.toStringAsFixed(0)}',
+              ),
               style: TextStyle(
                 fontSize: context.sp(10),
                 color: Theme.of(context).colorScheme.error,
@@ -184,7 +187,7 @@ class MinimalQuantityStockWidget extends StatelessWidget {
           ],
         ),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
 
         Container(
           decoration: BoxDecoration(
@@ -197,12 +200,13 @@ class MinimalQuantityStockWidget extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                margin: context.paddingOnly(top: 12),
-                padding: context.paddingAll(12),
-                decoration: BoxDecoration(
-                  color: AppColors.brightOrange.withOpacity(0.5),
-                  borderRadius: context.borderRadius(8),
-                ),
+                margin: context.paddingOnly(top: 8),
+                padding: context.paddingAll(8),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                // decoration: BoxDecoration(
+                //   color: AppColors.brightOrange.withOpacity(0.5),
+                // borderRadius: context.borderRadius(8),
+                // ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -212,8 +216,8 @@ class MinimalQuantityStockWidget extends StatelessWidget {
                         '$selectedQuantity',
                       ),
                       style: TextStyle(
-                        fontSize: context.sp(14),
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                        fontSize: context.sp(15),
+                        color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -334,8 +338,12 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
     return CustomButtonUtils.login(
       height: context.h(45),
       title: AppStrings.requestVisit,
-      backgroundColor: AppColors.brightOrange,
-      color: AppColors.white,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.primary
+          : AppColors.yellowButton,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.white
+          : AppColors.black,
       borderRadius: 6,
       onPressed: () => _showVisitRequestDialog(context),
     );
@@ -353,10 +361,14 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
             title: inCart ? AppStrings.addedToCart : AppStrings.addToCart,
 
             backgroundColor: inCart
-                ? AppColors.brightOrange
+                ? Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.primary
+                      : AppColors.yellowButton
                 : colorScheme.primaryContainer,
             color: inCart
-                ? colorScheme.onTertiary
+                ? Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.white
+                      : AppColors.black
                 : colorScheme.onPrimaryContainer,
             borderRadius: 6,
             onPressed: () async {
@@ -409,8 +421,15 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
           child: CustomButtonUtils.login(
             height: 45,
             title: AppStrings.buyNow,
-            backgroundColor: AppColors.brightOrange,
-            color: AppColors.white,
+            backgroundColor:
+                // dart is primary and white is yellow button
+                Theme.of(context).brightness == Brightness.dark
+                ? AppColors.primary
+                : AppColors.yellowButton,
+            // backgroundColor: Theme.of(context).colorScheme.primary,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppColors.white
+                : AppColors.black,
 
             borderRadius: 6,
             onPressed: () {
@@ -555,8 +574,9 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
                   ? null
                   : () => _requestVisit(context, dialogContext),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.brightOrange,
-                foregroundColor: AppColors.white,
+                // backgroundColor: AppColors.brightOrange,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),

@@ -290,6 +290,59 @@ class ChatRoom {
     this.orderDetails,
   }) : _currentUserId = currentUserId;
 
+  // Add this getter to get the other participant's full data
+  ChatParticipant? get otherParticipant {
+    if (_currentUserId == null || participants.isEmpty) return null;
+
+    try {
+      return participants.firstWhere(
+        (p) => p.userId != _currentUserId,
+        orElse: () => participants.first,
+      );
+    } catch (e) {
+      log('Error finding other participant: $e');
+      return null;
+    }
+  }
+
+  // Keep otherUserName for backward compatibility
+  String get otherUserName {
+    return otherParticipant?.name ?? 'Unknown';
+  }
+
+  // Add getter for other participant's profile image
+  String? get otherParticipantProfileImage {
+    return otherParticipant?.profileImage;
+  }
+
+  // Add getter for current user's data
+  ChatParticipant? get currentUserParticipant {
+    if (_currentUserId == null || participants.isEmpty) return null;
+
+    try {
+      return participants.firstWhere(
+        (p) => p.userId == _currentUserId,
+        orElse: () => participants.first,
+      );
+    } catch (e) {
+      log('Error finding current user: $e');
+      return null;
+    }
+  }
+
+  // Helper to check if current user is seller
+  bool get isCurrentUserSeller {
+    final currentUser = currentUserParticipant;
+    return currentUser?.userType == 'Seller';
+  }
+
+  // Helper to check if current user is buyer
+  bool get isCurrentUserBuyer {
+    final currentUser = currentUserParticipant;
+    return currentUser?.userType == 'Buyer';
+  }
+
+  // ! ****************************
   factory ChatRoom.fromJson(
     Map<String, dynamic> json, {
     String? currentUserId,
@@ -427,27 +480,6 @@ class ChatRoom {
       log('❌ Problematic JSON: $json');
       rethrow; // Re-throw to see the actual error
     }
-  }
-  String get otherUserName {
-    if (_currentUserId != null && participants.isNotEmpty) {
-      try {
-        final other = participants.firstWhere(
-          (p) => p.userId != _currentUserId,
-          orElse: () => participants.first,
-        );
-        return other.name;
-      } catch (e) {
-        log('Error finding other user: $e');
-      }
-    }
-
-    if (participants.isNotEmpty) {
-      return participants.length > 1
-          ? participants[1].name
-          : participants.first.name;
-    }
-
-    return 'Unknown';
   }
 
   ChatRoom copyWith({
