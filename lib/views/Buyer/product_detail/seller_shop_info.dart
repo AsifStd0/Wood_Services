@@ -37,37 +37,37 @@ class ShopPreviewCard extends StatelessWidget {
           return Container(
             margin: context.paddingSym(vertical: 8),
             padding: context.paddingAll(12),
-            decoration: BoxDecoration(
+        decoration: BoxDecoration(
               color: colorScheme.surface,
               borderRadius: context.borderRadius(12),
               border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
-              boxShadow: [
-                BoxShadow(
+          boxShadow: [
+            BoxShadow(
                   color: theme.shadowColor.withOpacity(0.05),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              blurRadius: 6,
+              offset: const Offset(0, 2),
             ),
-            child: Row(
-              children: [
-                // Shop Logo with verification badge
+          ],
+        ),
+        child: Row(
+          children: [
+            // Shop Logo with verification badge
                 Stack(
                   children: [
-                    Stack(
-                      children: [
-                        Container(
+            Stack(
+              children: [
+                Container(
                           width: context.w(40),
                           height: context.h(40),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.grey.shade300),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.grey.shade300),
                           ),
                           child: shopLogo != null && shopLogo.isNotEmpty
                               ? ClipOval(
                                   child: Image.network(
                                     shopLogo,
-                                    fit: BoxFit.cover,
+                            fit: BoxFit.cover,
                                     width: context.w(40),
                                     height: context.h(40),
                                     errorBuilder: (context, error, stackTrace) {
@@ -111,131 +111,131 @@ class ShopPreviewCard extends StatelessWidget {
                                 ),
                         ),
                       ],
-                    ),
-                    if (verificationStatus == 'verified')
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          padding: context.paddingAll(2),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.green),
-                          ),
-                          child: Icon(
-                            Icons.verified,
-                            color: Colors.green,
-                            size: 12,
-                          ),
-                        ),
-                      ),
-                  ],
                 ),
+                if (verificationStatus == 'verified')
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                          padding: context.paddingAll(2),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.green),
+                      ),
+                      child: Icon(
+                        Icons.verified,
+                        color: Colors.green,
+                        size: 12,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
 
-                const SizedBox(width: 12),
+            const SizedBox(width: 12),
 
-                // Shop Name and Details
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        shopName,
+            // Shop Name and Details
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    shopName,
                         style: TextStyle(
                           fontSize: context.sp(15),
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
 
-                      const SizedBox(height: 4),
+                  const SizedBox(height: 4),
 
-                      // Seller Name
-                      Text(
-                        sellerName,
+                  // Seller Name
+                  Text(
+                    sellerName,
                         style: TextStyle(
                           fontSize: context.sp(12),
                           color: Colors.grey.shade600,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+
+                  const SizedBox(height: 4),
+
+                  Row(
+                    children: [
+                      // Products count
+                      Icon(
+                        Icons.inventory,
+                        size: 12,
+                        color: Colors.blue.shade600,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                            AppStrings.productsCount.replaceFirst('%s', '$totalProducts'),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey.shade600,
+                        ),
                       ),
 
-                      const SizedBox(height: 4),
+                      const SizedBox(width: 12),
 
-                      Row(
-                        children: [
-                          // Products count
-                          Icon(
-                            Icons.inventory,
-                            size: 12,
-                            color: Colors.blue.shade600,
+                      // Verification status badge
+                      if (verificationStatus != 'verified')
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            AppStrings.productsCount.replaceFirst('%s', '$totalProducts'),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-
-                          const SizedBox(width: 12),
-
-                          // Verification status badge
-                          if (verificationStatus != 'verified')
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 1,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.shade50,
-                                borderRadius: BorderRadius.circular(4),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.shade50,
+                            borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
                                   color: Colors.orange.shade200,
                                 ),
-                              ),
-                              child: Text(
-                                verificationStatus.toUpperCase(),
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  color: Colors.orange.shade800,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
+                          ),
+                          child: Text(
+                            verificationStatus.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 9,
+                              color: Colors.orange.shade800,
+                              fontWeight: FontWeight.w500,
                             ),
+                          ),
+                        ),
 
-                          if (verificationStatus == 'verified')
-                            Row(
-                              children: [
+                      if (verificationStatus == 'verified')
+                        Row(
+                          children: [
                                 Icon(
                                   Icons.verified,
                                   size: 12,
                                   color: Colors.green,
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
+                            const SizedBox(width: 4),
+                            Text(
                                   AppStrings.verified,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.green.shade700,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.green.shade700,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ),
-                ),
+                ],
+              ),
+            ),
 
                 Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-              ],
-            ),
+          ],
+        ),
           );
         },
       ),
@@ -1045,28 +1045,28 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
                         ),
                 ),
               ],
-            ),
-            if (verificationStatus == 'verified')
-              Container(
-                decoration: BoxDecoration(
+                ),
+                if (verificationStatus == 'verified')
+                  Container(
+                    decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
                       color: Theme.of(
                         context,
                       ).colorScheme.shadow.withOpacity(0.1),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
                 child: Icon(
                   Icons.verified,
                   color: Theme.of(context).colorScheme.primary,
                   size: 18,
-                ),
-              ),
+                  ),
+            ),
 
             const SizedBox(height: 16),
 
@@ -1150,42 +1150,42 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
                       icon: Icons.location_on,
                       title: 'Location',
                       value: shopLocation,
-                    ),
+            ),
 
-                  // Visit Request Status
-                  if (_visitStatus != null)
-                    Container(
-                      margin: const EdgeInsets.only(top: 16),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: _getStatusColor(_visitStatus!).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
+            // Visit Request Status
+            if (_visitStatus != null)
+              Container(
+                margin: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: _getStatusColor(_visitStatus!).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
                           color: _getStatusColor(
                             _visitStatus!,
                           ).withOpacity(0.3),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      _getStatusIcon(_visitStatus!),
+                      color: _getStatusColor(_visitStatus!),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _getStatusMessage(_visitStatus!, shopName),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: _getStatusColor(_visitStatus!),
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            _getStatusIcon(_visitStatus!),
-                            color: _getStatusColor(_visitStatus!),
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              _getStatusMessage(_visitStatus!, shopName),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: _getStatusColor(_visitStatus!),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
+                  ],
+                ),
+              ),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,

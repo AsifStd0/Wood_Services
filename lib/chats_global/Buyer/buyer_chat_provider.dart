@@ -15,7 +15,7 @@ class BuyerChatProvider extends ChangeNotifier {
       locator<UnifiedLocalStorageServiceImpl>();
 
   List<ChatRoom> _chats = [];
-  List<BuyerChatModel> _currentMessages = [];
+  List<ChatMessage> _currentMessages = [];
   ChatRoom? _currentChat;
   bool _isLoading = false;
   bool _isSending = false;
@@ -23,6 +23,7 @@ class BuyerChatProvider extends ChangeNotifier {
 
   // Current user info
   Map<String, dynamic>? _currentUser;
+  String? _currentUserId;
 
   // Selected file for attachment (UI state)
   File? _selectedFile;
@@ -31,7 +32,7 @@ class BuyerChatProvider extends ChangeNotifier {
 
   // Getters
   List<ChatRoom> get chats => _chats;
-  List<BuyerChatModel> get currentMessages => _currentMessages;
+  List<ChatMessage> get currentMessages => _currentMessages;
   ChatRoom? get currentChat => _currentChat;
   bool get isLoading => _isLoading;
   bool get isSending => _isSending;
@@ -39,6 +40,23 @@ class BuyerChatProvider extends ChangeNotifier {
   File? get selectedFile => _selectedFile;
   String? get selectedFileName => _selectedFileName;
   String? get error => _error;
+  String? get currentUserId => _currentUserId;
+
+  // Get other participant from current chat
+  ChatParticipant? get otherParticipant {
+    if (_currentChat == null || _currentUserId == null) return null;
+    return _currentChat!.getOtherParticipant(_currentUserId!);
+  }
+
+  // Get other participant name
+  String get otherParticipantName {
+    return otherParticipant?.name ?? 'Unknown';
+  }
+
+  // Get other participant profile image
+  String? get otherParticipantProfileImage {
+    return otherParticipant?.profileImage;
+  }
 
   /// Set selected file for attachment
   void setSelectedFile(File? file, [String? fileName]) {
@@ -91,9 +109,11 @@ class BuyerChatProvider extends ChangeNotifier {
   Future<void> _loadCurrentUser() async {
     try {
       final userData = _storage.getUserData();
+      _currentUserId =
+          userData?['_id']?.toString() ?? userData?['id']?.toString() ?? '';
+
       _currentUser = {
-        'userId':
-            userData?['_id']?.toString() ?? userData?['id']?.toString() ?? '',
+        'userId': _currentUserId,
         'userType': userData?['userType']?.toString() ?? 'Buyer',
         'userName':
             userData?['fullName']?.toString() ??
@@ -101,7 +121,7 @@ class BuyerChatProvider extends ChangeNotifier {
             userData?['name']?.toString() ??
             'User',
       };
-      log('Current user loaded: ${_currentUser?['userId']}');
+      log('Current user loaded: $_currentUserId');
     } catch (e) {
       log('Error loading current user: $e');
     }
@@ -164,8 +184,9 @@ class BuyerChatProvider extends ChangeNotifier {
         (attachments == null || attachments.isEmpty)) {
       return;
     }
+
     // Use current chat's orderId or provided orderId
-    final targetOrderId = _currentChat?.orderId ?? orderId;
+    final targetOrderId = _currentChat?.order.id ?? orderId;
     if (targetOrderId == null) {
       _error = 'No orderId available for sending message';
       notifyListeners();
@@ -194,7 +215,10 @@ class BuyerChatProvider extends ChangeNotifier {
       _currentMessages.add(sentMessage);
 
       // Update chat list
-      _updateChatList(message.trim());
+      _updateChatList(
+        message.trim(),
+        attachments != null && attachments.isNotEmpty,
+      );
 
       log('✅ Message sent successfully');
     } catch (e) {
@@ -208,40 +232,39 @@ class BuyerChatProvider extends ChangeNotifier {
 
   /// Get the "other" participant ID (seller when we're buyer, buyer when we're seller)
   String? _getOtherParticipantId() {
-    if (_currentChat == null || _currentChat!.participants.isEmpty) {
-      return null;
-    }
-    final storage = locator<UnifiedLocalStorageServiceImpl>();
-    final currentUserId =
-        storage.getUserData()?['_id']?.toString() ??
-        storage.getUserData()?['id']?.toString();
-    if (currentUserId == null) return null;
+    if (_currentChat == null || _currentUserId == null) return null;
+
     try {
-      final other = _currentChat!.participants.firstWhere(
-        (p) => p.userId != currentUserId,
-        orElse: () => _currentChat!.participants.first,
-      );
-      return other.userId;
-    } catch (_) {
-      return _currentChat!.participants.first.userId;
+      if (_currentChat!.buyer.userId == _currentUserId) {
+        return _currentChat!.seller.userId;
+      } else {
+        return _currentChat!.buyer.userId;
+      }
+    } catch (e) {
+      log('Error getting other participant ID: $e');
+      return null;
     }
   }
 
-  void _updateChatList(String lastMessage) {
+  void _updateChatList(String lastMessage, bool hasAttachments) {
     if (_currentChat == null) return;
 
     final index = _chats.indexWhere((c) => c.id == _currentChat!.id);
 
     if (index != -1) {
       String displayText = lastMessage;
-      if (lastMessage.isEmpty) {
+      if (lastMessage.isEmpty && hasAttachments) {
         displayText = '📷 Image'; // or '📎 Attachment' for files
       }
 
-      _chats[index] = _chats[index].copyWith(
-        lastMessageText: displayText,
+      // Create updated chat with new last message
+      final updatedChat = _currentChat!.copyWith(
+        lastMessage: displayText,
+        lastMessageAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
+
+      _chats[index] = updatedChat;
       _chats.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     }
   }
@@ -253,8 +276,9 @@ class BuyerChatProvider extends ChangeNotifier {
   }
 
   Future<String?> getCurrentUserId() async {
-    final user = await getCurrentUserInfo();
-    return user['userId'];
+    if (_currentUserId != null) return _currentUserId;
+    await _loadCurrentUser();
+    return _currentUserId;
   }
 
   Future<String?> getCurrentUserName() async {
@@ -269,17 +293,15 @@ class BuyerChatProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Poll for new messages. If new message from seller, play chat tone.
-  /// Returns true if new messages were found.
+  /// Poll for new messages. If new message from other, return true.
   Future<bool> refreshMessagesAndNotify() async {
-    final orderId = _currentChat?.orderId ?? '';
-    if (_currentChat == null || orderId.isEmpty) return false;
+    final orderId = _currentChat?.order.id ?? '';
+    if (_currentChat == null || orderId.isEmpty || _currentUserId == null) {
+      return false;
+    }
 
     try {
-      final session = await _chatService.openChat(
-        otherParticipantId: _getOtherParticipantId() ?? '',
-        orderId: orderId,
-      );
+      final session = await _chatService.getChatByOrder(orderId);
 
       final newMessages = session.messages;
       if (newMessages.isEmpty) return false;
@@ -289,15 +311,19 @@ class BuyerChatProvider extends ChangeNotifier {
 
       final newlyAdded = newMessages.sublist(prevCount);
       final fromOther = newlyAdded.any((m) => !m.isSentByMe);
+
+      _currentMessages = newMessages;
+      _currentChat = session.chat;
+
+      notifyListeners();
+
       if (fromOther) {
         // ! for Notification sound i will enable it later
         // SoundService().playChatTone();
+        return true;
       }
 
-      _currentMessages.clear();
-      _currentMessages.addAll(newMessages);
-      notifyListeners();
-      return true;
+      return newlyAdded.isNotEmpty;
     } catch (e) {
       log('refreshMessagesAndNotify: $e');
       return false;

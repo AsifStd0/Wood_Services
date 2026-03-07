@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -37,10 +38,19 @@ Widget buildFormField({
 
 void showAddCategoryDialog(BuildContext context, RegisterViewModel viewModel) {
   final controller = TextEditingController();
+  final colorScheme = Theme.of(context).colorScheme;
   showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(AppStrings.addBusinessCategory),
+      title: Text(
+        AppStrings.addBusinessCategory,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? colorScheme.onPrimary
+              : AppColors.brightOrange,
+        ),
+      ),
       content: CustomTextFormField.dialog(
         controller: controller,
         hintText: AppStrings.hintCategoryExample,
@@ -71,7 +81,10 @@ Widget buildDescriptionField(BuildContext context) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      CustomText(AppStrings.businessDescriptionRequired, type: CustomTextType.subtitleMedium),
+      CustomText(
+        AppStrings.businessDescriptionRequired,
+        type: CustomTextType.subtitleMedium,
+      ),
       Padding(
         padding: EdgeInsets.only(top: context.h(4), bottom: context.h(12)),
         child: CustomTextFormField(
@@ -249,7 +262,11 @@ Widget buildCategoriesList(BuildContext context, RegisterViewModel viewModel) {
             SizedBox(width: context.w(4)),
             GestureDetector(
               onTap: () => viewModel.removeCategory(category),
-              child: Icon(Icons.close, size: context.sp(14), color: colorScheme.primary),
+              child: Icon(
+                Icons.close,
+                size: context.sp(14),
+                color: colorScheme.primary,
+              ),
             ),
           ],
         ),
@@ -275,11 +292,18 @@ Widget buildAddCategoryButton(
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.add, size: context.sp(16), color: colorScheme.onSurfaceVariant),
+          Icon(
+            Icons.add,
+            size: context.sp(16),
+            color: colorScheme.onSurfaceVariant,
+          ),
           SizedBox(width: context.w(4)),
           Text(
             AppStrings.addCategory,
-            style: TextStyle(fontSize: context.sp(12), color: colorScheme.onSurfaceVariant),
+            style: TextStyle(
+              fontSize: context.sp(12),
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -304,12 +328,13 @@ Widget buildBankDetailsSection(BuildContext context) {
       SizedBox(height: context.h(8)),
       Row(
         children: [
-          Icon(Icons.security, size: context.sp(16), color: colorScheme.onSurfaceVariant),
-          SizedBox(width: context.w(8)),
-          CustomText(
-            AppStrings.yourInfoEncrypted,
-            type: CustomTextType.hint,
+          Icon(
+            Icons.security,
+            size: context.sp(16),
+            color: colorScheme.onSurfaceVariant,
           ),
+          SizedBox(width: context.w(8)),
+          CustomText(AppStrings.yourInfoEncrypted, type: CustomTextType.hint),
         ],
       ),
       SizedBox(height: context.h(15)),
@@ -417,7 +442,9 @@ Widget buildBusinessInfoSection(BuildContext context) {
         AppStrings.businessInformation,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
-          color: colorScheme.primary,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? colorScheme.onPrimary
+              : AppColors.brightOrange,
         ),
       ),
       SizedBox(height: context.h(15)),
@@ -458,7 +485,9 @@ Widget buildCategoriesSection(BuildContext context) {
         AppStrings.businessCategories,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
-          color: colorScheme.primary,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? colorScheme.onPrimary
+              : AppColors.brightOrange,
         ),
       ),
       SizedBox(height: context.h(8)),
@@ -585,22 +614,33 @@ Widget buildDocumentsSection(BuildContext context) {
         AppStrings.businessDocumentsRequired,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
-          color: colorScheme.primary,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? colorScheme.onPrimary
+              : AppColors.brightOrange,
         ),
       ),
       SizedBox(height: context.h(8)),
-      CustomText(
-        AppStrings.uploadRequiredDocuments,
-        type: CustomTextType.hint,
-      ),
+      CustomText(AppStrings.uploadRequiredDocuments, type: CustomTextType.hint),
       SizedBox(height: context.h(15)),
       Column(
         children: [
-          buildDocumentUploader(context, AppStrings.businessLicense, 'businessLicense'),
+          buildDocumentUploader(
+            context,
+            AppStrings.businessLicense,
+            'businessLicense',
+          ),
           SizedBox(height: context.h(12)),
-          buildDocumentUploader(context, AppStrings.taxCertificate, 'taxCertificate'),
+          buildDocumentUploader(
+            context,
+            AppStrings.taxCertificate,
+            'taxCertificate',
+          ),
           SizedBox(height: context.h(12)),
-          buildDocumentUploader(context, AppStrings.identityProof, 'identityProof'),
+          buildDocumentUploader(
+            context,
+            AppStrings.identityProof,
+            'identityProof',
+          ),
         ],
       ),
     ],
@@ -614,7 +654,9 @@ Widget buildHeader(BuildContext context) {
     child: CustomText(
       AppStrings.startFurnitureBusinessGigaHome,
       type: CustomTextType.headingLittleLarge,
-      color: colorScheme.primary,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? colorScheme.onPrimary
+          : AppColors.brightOrange,
     ),
   );
 }
@@ -630,7 +672,10 @@ Widget buildPersonalInfoSection(BuildContext context) {
         AppStrings.personalInformation,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontWeight: FontWeight.w600,
-          color: colorScheme.primary,
+          fontSize: context.sp(20),
+          color: Theme.of(context).brightness == Brightness.dark
+              ? colorScheme.onPrimary
+              : AppColors.brightOrange,
         ),
       ),
       SizedBox(height: context.h(15)),

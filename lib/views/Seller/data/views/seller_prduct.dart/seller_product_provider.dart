@@ -468,12 +468,12 @@ class SellerProductProvider extends ChangeNotifier {
       }
     } on DioException catch (e) {
       log('❌ === DIO ERROR ===');
-      log('   Type: ${e.type}');
-      log('   Status: ${e.response?.statusCode}');
-      log('   Response: ${e.response?.data}');
+        log('   Type: ${e.type}');
+        log('   Status: ${e.response?.statusCode}');
+        log('   Response: ${e.response?.data}');
       log('❌ =================');
 
-      if (e.response?.statusCode == 500) {
+        if (e.response?.statusCode == 500) {
         final errorMsg = e.response?.data?['message']?.toString() ?? '';
         if (errorMsg.contains('Unexpected field')) {
           _errorMessage = 'Server rejected a field. Check field names.';
@@ -492,7 +492,7 @@ class SellerProductProvider extends ChangeNotifier {
           _errorMessage = 'Server error: $errorMsg';
         }
       } else {
-        _errorMessage =
+            _errorMessage =
             'Error ${e.response?.statusCode}: ${e.response?.data?['message']}';
       }
     } catch (e) {
@@ -625,7 +625,7 @@ class SellerProductProvider extends ChangeNotifier {
         } else {
           throw Exception(data['message'] ?? 'Failed to load product');
         }
-      } else {
+          } else {
         throw Exception('Request failed with status: ${response.statusCode}');
       }
     } catch (e) {
@@ -902,7 +902,7 @@ class SellerProductProvider extends ChangeNotifier {
     } catch (e) {
       log('❌ === ERROR ===');
       log('   $e');
-      _errorMessage = e.toString();
+        _errorMessage = e.toString();
     }
 
     _isLoading = false;
@@ -1068,7 +1068,7 @@ class SellerProductProvider extends ChangeNotifier {
       log('   $e');
 
       _errorMessage = e.toString();
-      notifyListeners();
+    notifyListeners();
       rethrow; // Re-throw so UI can show error
     }
   }

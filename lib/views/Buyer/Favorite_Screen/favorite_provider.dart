@@ -71,7 +71,7 @@ class FavoriteProvider extends ChangeNotifier {
           _totalFavorites =
               result['data']?['favoriteCount']?.toInt() ??
               (_totalFavorites > 0 ? _totalFavorites - 1 : 0);
-        } else {
+          } else {
           // Add to favorites
           _favorites[serviceId] = true;
           _totalFavorites =
@@ -129,8 +129,8 @@ class FavoriteProvider extends ChangeNotifier {
 
         _totalFavorites = pagination['total']?.toInt() ?? favorites.length;
 
-        // Parse favorites
-        final newFavorites = favorites
+          // Parse favorites
+          final newFavorites = favorites
             .map((fav) {
               try {
                 if (fav is Map<String, dynamic>) {
@@ -152,22 +152,22 @@ class FavoriteProvider extends ChangeNotifier {
               }
             })
             .whereType<FavoriteProduct>()
-            .toList();
+              .toList();
 
         // Update cache
-        if (page == 1) {
-          _cachedFavorites = newFavorites;
-        } else {
-          _cachedFavorites.addAll(newFavorites);
-        }
+          if (page == 1) {
+            _cachedFavorites = newFavorites;
+          } else {
+            _cachedFavorites.addAll(newFavorites);
+          }
 
         // Update favorite status
-        for (var fav in newFavorites) {
-          _favorites[fav.productId] = true;
-        }
+          for (var fav in newFavorites) {
+            _favorites[fav.productId] = true;
+          }
 
         log('✅ Loaded ${newFavorites.length} favorite products');
-        return newFavorites;
+          return newFavorites;
       } else {
         throw Exception(result['message'] ?? 'Failed to load favorites');
       }
@@ -193,7 +193,7 @@ class FavoriteProvider extends ChangeNotifier {
       if (result['success'] == true) {
         _totalFavorites = result['count'] ?? 0;
         log('✅ Favorite count loaded: $_totalFavorites');
-        notifyListeners();
+          notifyListeners();
       }
     } catch (e) {
       log('⚠️ Load favorite count error: $e');
@@ -210,12 +210,12 @@ class FavoriteProvider extends ChangeNotifier {
 
       final result = await FavoriteService.clearAllFavorites(token);
       if (result['success'] == true) {
-        _favorites.clear();
-        _favoriteIds.clear();
-        _cachedFavorites.clear();
-        _totalFavorites = 0;
-        log('✅ Cleared all favorites');
-        notifyListeners();
+          _favorites.clear();
+          _favoriteIds.clear();
+          _cachedFavorites.clear();
+          _totalFavorites = 0;
+          log('✅ Cleared all favorites');
+          notifyListeners();
       } else {
         throw Exception(result['message'] ?? 'Failed to clear favorites');
       }
@@ -258,18 +258,18 @@ class FavoriteProvider extends ChangeNotifier {
           final url = Uri.parse('$_baseUrl/api/favorites/check/$productId');
           log('🌐 Checking favorite for: $productId');
 
-          final response = await http.get(
-            url,
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Content-Type': 'application/json',
-            },
-          );
+      final response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
 
-          if (response.statusCode == 200) {
-            final jsonData = json.decode(response.body);
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
 
-            if (jsonData['success'] == true) {
+        if (jsonData['success'] == true) {
               final data = jsonData['data'];
 
               if (data is Map<String, dynamic>) {

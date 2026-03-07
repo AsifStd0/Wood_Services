@@ -968,4 +968,10 @@ class AppStrings {
   static const String weeksAgo = 'weeks ago';
   static const String monthsAgo = 'months ago';
   static const String yearsAgo = 'years ago';
+
+  //  ! *******
+  static const String tagsCommaSeparated = 'Tags (comma-separated)';
+  static const String noChatsYet = 'No chats yet';
+  static const String startConversationByPlacingAnOrder =
+      'Start a conversation by placing an order';
 }

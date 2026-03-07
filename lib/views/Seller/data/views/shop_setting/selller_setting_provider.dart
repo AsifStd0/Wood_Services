@@ -102,9 +102,9 @@ class SellerSettingsProvider extends ChangeNotifier {
   // Load data
   Future<void> loadSellerData() async {
     try {
-      _isLoading = true;
-      _errorMessage = null;
-      notifyListeners();
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
 
       _currentUser = await _repository.getSellerProfile();
       log('🔍 Current user: ${_currentUser?.toJson()}');
@@ -126,7 +126,7 @@ class SellerSettingsProvider extends ChangeNotifier {
       _isLoading = true;
       _errorMessage = null;
       _successMessage = null;
-      notifyListeners();
+    notifyListeners();
 
       final updates = <String, dynamic>{};
       if (nameController.text.isNotEmpty) {
@@ -187,11 +187,11 @@ class SellerSettingsProvider extends ChangeNotifier {
 
       _updateControllersFromUser();
       _successMessage = 'Profile updated successfully!';
-      _isEditing = false;
+        _isEditing = false;
       _clearNewImages();
 
-      notifyListeners();
-      return true;
+        notifyListeners();
+        return true;
     } catch (e) {
       _errorMessage = 'Failed to update profile: $e';
       notifyListeners();
@@ -286,7 +286,7 @@ class SellerSettingsProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
 
-      return true;
+        return true;
     } catch (e) {
       _errorMessage = 'Logout failed: $e';
       _isLoading = false;
