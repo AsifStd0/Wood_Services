@@ -2,8 +2,8 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 import 'package:wood_service/views/Buyer/product_detail/desc_spec_vari_widget.dart';

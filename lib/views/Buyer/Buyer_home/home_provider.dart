@@ -52,12 +52,12 @@ class BuyerHomeViewProvider extends ChangeNotifier {
     Category(name: "Entryway", isSelected: false),
   ];
 
-  final List<Category> _filter = [
-    Category(name: "Sofa", isSelected: false),
-    Category(name: "Tv Table", isSelected: false),
-    Category(name: "Lights", isSelected: false),
-    Category(name: "Bed", isSelected: false),
-  ];
+  // final List<Category> _filter = [
+  //   Category(name: "Sofa", isSelected: false),
+  //   Category(name: "Tv Table", isSelected: false),
+  //   Category(name: "Lights", isSelected: false),
+  //   Category(name: "Bed", isSelected: false),
+  // ];
 
   final List<String> _allOptions = [
     "Indoor",
@@ -68,7 +68,7 @@ class BuyerHomeViewProvider extends ChangeNotifier {
 
   // Getters for UI data
   List<Category> get categories => _categories;
-  List<Category> get filter => _filter;
+  // List<Category> get filter => _filter;
   List<String> get allOptions => _allOptions;
 
   // ========== ADVANCED FILTERS ==========
@@ -547,12 +547,12 @@ class BuyerHomeViewProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectFilter(int index) {
-    for (int i = 0; i < _filter.length; i++) {
-      _filter[i] = _filter[i].copyWith(isSelected: i == index);
-    }
-    notifyListeners();
-  }
+  // void selectFilter(int index) {
+  //   for (int i = 0; i < _filter.length; i++) {
+  //     _filter[i] = _filter[i].copyWith(isSelected: i == index);
+  //   }
+  //   notifyListeners();
+  // }
 
   void selectOption(String option) {
     _selectedOption = option;
@@ -636,9 +636,9 @@ class BuyerHomeViewProvider extends ChangeNotifier {
     }
 
     // Reset filter
-    for (var filterItem in _filter) {
-      filterItem = filterItem.copyWith(isSelected: false);
-    }
+    // for (var filterItem in _filter) {
+    //   filterItem = filterItem.copyWith(isSelected: false);
+    // }
 
     // Reset advanced filters
     _selectedOption = null;

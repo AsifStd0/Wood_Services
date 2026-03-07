@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/forgot_password/forgot_password.dart';
 import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
@@ -155,7 +156,8 @@ class _SellerLoginState extends State<SellerLogin>
                               vertical: context.h(14),
                             ),
                             child: AuthBottomTextData(
-                              questionText: AppStrings.dontHaveAccount.trimRight(),
+                              questionText: AppStrings.dontHaveAccount
+                                  .trimRight(),
                               actionText: AppStrings.signUp,
                               onPressed: () {
                                 Navigator.of(context).pushReplacement(
@@ -245,7 +247,10 @@ class _SellerLoginState extends State<SellerLogin>
                       height: context.h(54),
                       width: context.w(54),
                       decoration: BoxDecoration(
-                        color: colorScheme.primary,
+                        // color: colorScheme.primary,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? colorScheme.primary
+                            : AppColors.brightOrange,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -271,7 +276,10 @@ class _SellerLoginState extends State<SellerLogin>
                           CustomText(
                             AppStrings.welcomeSeller,
                             type: CustomTextType.headingLittleLarge,
-                            color: colorScheme.primary,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? colorScheme.onPrimary
+                                : AppColors.brightOrange,
                           ),
                           SizedBox(height: context.h(2)),
                           Text(
@@ -360,7 +368,11 @@ class _SellerLoginState extends State<SellerLogin>
                           child: Text(
                             AppStrings.forgotPassword,
                             style: TextStyle(
-                              color: colorScheme.primary,
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? colorScheme.onPrimary
+                                  : AppColors.brightOrange,
                               fontSize: context.sp(14),
                             ),
                           ),
@@ -377,7 +389,10 @@ class _SellerLoginState extends State<SellerLogin>
                               ? null
                               : () => _submitLogin(context, viewModel),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: colorScheme.primary,
+                            backgroundColor:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? colorScheme.primary
+                                : AppColors.brightOrange,
                             foregroundColor: colorScheme.onPrimary,
                             padding: EdgeInsets.symmetric(
                               vertical: context.h(16),
@@ -477,6 +492,7 @@ class AuthBottomTextData extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -492,7 +508,9 @@ class AuthBottomTextData extends StatelessWidget {
           child: Text(
             actionText,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? colorScheme.onPrimary
+                  : AppColors.brightOrange,
               fontWeight: FontWeight.w600,
               fontSize: context.sp(14),
             ),

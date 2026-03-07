@@ -337,7 +337,7 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
                         Theme.of(context).brightness == Brightness.dark
-                        ? AppColors.primary
+                        ? Theme.of(context).colorScheme.primary
                         : AppColors.yellowButton,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(context.r(12)),
@@ -350,9 +350,7 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Theme.of(context).brightness == Brightness.dark
-                                  ? AppColors.white
-                                  : AppColors.black,
+                              Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
                         )
@@ -364,7 +362,7 @@ class _CartCheckoutBottomSheetState extends State<CartCheckoutBottomSheet> {
                                 color:
                                     Theme.of(context).brightness ==
                                         Brightness.dark
-                                    ? AppColors.white
+                                    ? Theme.of(context).colorScheme.onPrimary
                                     : AppColors.black,
                               ),
                         ),

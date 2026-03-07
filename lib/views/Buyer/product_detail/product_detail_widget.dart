@@ -158,8 +158,8 @@ class MinimalQuantityStockWidget extends StatelessWidget {
                   ),
 
                   SizedBox(
-                    width: context.w(40),
-                    height: context.h(36),
+                    width: context.w(32),
+                    height: context.h(30),
                     child: Center(
                       child: Text(
                         '$selectedQuantity',
@@ -187,53 +187,48 @@ class MinimalQuantityStockWidget extends StatelessWidget {
           ],
         ),
 
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
 
-        Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            borderRadius: context.borderRadius(12),
-            border: Border.all(
-              color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
-            ),
-          ),
-          child: Column(
-            children: [
-              Container(
-                margin: context.paddingOnly(top: 8),
-                padding: context.paddingAll(8),
+        Column(
+          children: [
+            Container(
+              margin: context.paddingOnly(top: 12),
+              padding: context.paddingAll(12),
+              decoration: BoxDecoration(
+                // dark light mode
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                // decoration: BoxDecoration(
-                //   color: AppColors.brightOrange.withOpacity(0.5),
-                // borderRadius: context.borderRadius(8),
-                // ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      AppStrings.totalForItems.replaceAll(
-                        '%s',
-                        '$selectedQuantity',
-                      ),
-                      style: TextStyle(
-                        fontSize: context.sp(15),
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    Text(
-                      '\$${totalPrice.toStringAsFixed(2)}',
-                      style: TextStyle(
-                        fontSize: context.sp(18),
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ],
-                ),
+                // color: Theme.of(context).brightness == Brightness.dark
+                //     ? Theme.of(context).colorScheme.surfaceContainerHighest
+                //     : AppColors.yellowButton,
+                //  AppColors.brightOrange.withOpacity(0.5),
+                borderRadius: context.borderRadius(8),
               ),
-            ],
-          ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    AppStrings.totalForItems.replaceAll(
+                      '%s',
+                      '$selectedQuantity',
+                    ),
+                    style: TextStyle(
+                      fontSize: context.sp(14),
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    '\$${totalPrice.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontSize: context.sp(18),
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -252,12 +247,12 @@ class MinimalQuantityStockWidget extends StatelessWidget {
       child: InkWell(
         onTap: isEnabled ? onTap : null,
         borderRadius: BorderRadius.horizontal(
-          left: isLeft ? const Radius.circular(25) : Radius.zero,
-          right: !isLeft ? const Radius.circular(25) : Radius.zero,
+          left: isLeft ? const Radius.circular(10) : Radius.zero,
+          right: !isLeft ? const Radius.circular(10) : Radius.zero,
         ),
         child: Container(
-          width: context.w(40),
-          height: context.h(36),
+          width: context.w(34),
+          height: context.h(8),
           decoration: BoxDecoration(
             color: isEnabled
                 ? Colors.transparent
@@ -265,7 +260,7 @@ class MinimalQuantityStockWidget extends StatelessWidget {
           ),
           child: Icon(
             icon,
-            size: context.sp(18),
+            size: context.sp(16),
             color: isEnabled
                 ? colorScheme.onSurface
                 : colorScheme.onSurfaceVariant,
@@ -339,10 +334,12 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
       height: context.h(45),
       title: AppStrings.requestVisit,
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? AppColors.primary
+          ? Theme.of(context).colorScheme.primary
           : AppColors.yellowButton,
+
+      // color: AppColors.black,
       color: Theme.of(context).brightness == Brightness.dark
-          ? AppColors.white
+          ? Theme.of(context).colorScheme.onPrimary
           : AppColors.black,
       borderRadius: 6,
       onPressed: () => _showVisitRequestDialog(context),
@@ -362,14 +359,13 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
 
             backgroundColor: inCart
                 ? Theme.of(context).brightness == Brightness.dark
-                      ? AppColors.primary
+                      ? Theme.of(context).colorScheme.primary
                       : AppColors.yellowButton
-                : colorScheme.primaryContainer,
-            color: inCart
-                ? Theme.of(context).brightness == Brightness.dark
-                      ? AppColors.white
-                      : AppColors.black
-                : colorScheme.onPrimaryContainer,
+                : AppColors.yellowButton,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? colorScheme.onPrimary
+                : AppColors.black,
+            // color: inCart ? colorScheme.onTertiary : colorScheme.onPrimary,
             borderRadius: 6,
             onPressed: () async {
               try {
@@ -421,14 +417,11 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
           child: CustomButtonUtils.login(
             height: 45,
             title: AppStrings.buyNow,
-            backgroundColor:
-                // dart is primary and white is yellow button
-                Theme.of(context).brightness == Brightness.dark
-                ? AppColors.primary
+            backgroundColor: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.primary
                 : AppColors.yellowButton,
-            // backgroundColor: Theme.of(context).colorScheme.primary,
             color: Theme.of(context).brightness == Brightness.dark
-                ? AppColors.white
+                ? colorScheme.onPrimary
                 : AppColors.black,
 
             borderRadius: 6,
@@ -574,9 +567,8 @@ class _ProductActionButtonsState extends State<ProductActionButtons> {
                   ? null
                   : () => _requestVisit(context, dialogContext),
               style: ElevatedButton.styleFrom(
-                // backgroundColor: AppColors.brightOrange,
-                backgroundColor: Theme.of(context).colorScheme.primary,
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                backgroundColor: AppColors.brightOrange,
+                foregroundColor: AppColors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),

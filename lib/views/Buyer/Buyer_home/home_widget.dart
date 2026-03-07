@@ -205,284 +205,270 @@ Widget buildProductCard(BuyerProductModel product, BuildContext context) {
             .roundToDouble()
       : 0;
 
-  return GestureDetector(
-    onTap: () {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ProductDetailScreen(product: product),
+  return Container(
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: context.borderRadius(16),
+      boxShadow: [
+        BoxShadow(
+          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
+          blurRadius: 6,
+          offset: const Offset(0, 2),
         ),
-      );
-    },
-    child: Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: context.borderRadius(16),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween, // ✅ Add this
-        children: [
-          Expanded(
-            flex: 2,
-            child: Stack(
-              children: [
-                // Product Image
-                Container(
-                  decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(context.r(16)),
-                      topRight: Radius.circular(context.r(16)),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween, // ✅ Add this
+      children: [
+        Expanded(
+          flex: 2,
+          child: Stack(
+            children: [
+              // Product Image
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(context.r(16)),
+                    topRight: Radius.circular(context.r(16)),
+                  ),
+                ),
+                child: product.featuredImage != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(context.r(16)),
+                          topRight: Radius.circular(context.r(16)),
+                        ),
+                        child: Image.network(
+                          product.featuredImage!,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Center(
+                              child: Icon(
+                                Icons.image,
+                                size: 40,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            );
+                          },
+                        ),
+                      )
+                    : Center(
+                        child: CircleAvatar(
+                          radius: 30,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onSurface,
+                          child: Icon(
+                            Icons.image,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
+                      ),
+              ),
+
+              // 🔥 FAVORITE & CHAT BUTTONS
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Column(
+                  children: [
+                    FavoriteButton(
+                      productId: product.id,
+                      initialIsFavorited: product.isFavorited,
+                    ),
+                    const SizedBox(height: 8),
+                    // _buildChatButton(product, context),
+                  ],
+                ),
+              ),
+
+              // ✅ CORRECTED: Discount Badge (direct Positioned widget)
+              if (hasDiscount && discount > 0)
+                Positioned(
+                  top: 10,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.error,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${discount.toInt()}% OFF',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                  child: product.featuredImage != null
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(context.r(16)),
-                            topRight: Radius.circular(context.r(16)),
-                          ),
-                          child: Image.network(
-                            product.featuredImage!,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Center(
-                                child: Icon(
-                                  Icons.image,
-                                  size: 40,
+                ),
+            ],
+          ),
+        ),
+
+        // Product Details (fixed height section)
+        Expanded(
+          flex: 3, // Details take 4 parts
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: 8,
+              right: 8,
+              top: 5,
+              bottom: 2,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween, // ✅ Space between
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Title
+                    Text(
+                      product.title,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        height: 1.2,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+
+                    // Short Description
+                    Text(
+                      product.shortDescription,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Theme.of(context).colorScheme.onSurface,
+                        height: 1.2,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+
+                // Price and Stock
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Rating
+                    Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Price Column
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '\$${product.finalPrice.toStringAsFixed(2)}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                  ),
+                                ),
+                                if (product.hasDiscount &&
+                                    product.basePrice > product.finalPrice)
+                                  Text(
+                                    '\$${product.basePrice.toStringAsFixed(2)}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
+                                  ),
+                              ],
+                            ),
+
+                            // ✅ Rating moved here (next to price)
+                            if (product.rating != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
                                   color: Theme.of(
                                     context,
-                                  ).colorScheme.onSurface,
+                                  ).colorScheme.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                              );
-                            },
-                          ),
-                        )
-                      : Center(
-                          child: CircleAvatar(
-                            radius: 30,
-                            backgroundColor: Theme.of(
-                              context,
-                            ).colorScheme.onSurface,
-                            child: Icon(
-                              Icons.image,
-                              color: Theme.of(context).colorScheme.onPrimary,
-                            ),
-                          ),
-                        ),
-                ),
-
-                // 🔥 FAVORITE & CHAT BUTTONS
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Column(
-                    children: [
-                      FavoriteButton(
-                        productId: product.id,
-                        initialIsFavorited: product.isFavorited,
-                      ),
-                      const SizedBox(height: 8),
-                      // _buildChatButton(product, context),
-                    ],
-                  ),
-                ),
-
-                // ✅ CORRECTED: Discount Badge (direct Positioned widget)
-                if (hasDiscount && discount > 0)
-                  Positioned(
-                    top: 10,
-                    left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.error,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '${discount.toInt()}% OFF',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onPrimary,
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-
-          // Product Details (fixed height section)
-          Expanded(
-            flex: 3, // Details take 4 parts
-            child: Padding(
-              padding: const EdgeInsets.only(
-                left: 8,
-                right: 8,
-                top: 5,
-                bottom: 2,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween, // ✅ Space between
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Title
-                      Text(
-                        product.title,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          height: 1.2,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-
-                      // Short Description
-                      Text(
-                        product.shortDescription,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          height: 1.2,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-
-                  // Price and Stock
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Rating
-                      Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              // Price Column
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '\$${product.finalPrice.toStringAsFixed(2)}',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.star,
+                                      size: 12,
                                       color: Theme.of(
                                         context,
                                       ).colorScheme.onSurface,
                                     ),
-                                  ),
-                                  if (product.hasDiscount &&
-                                      product.basePrice > product.finalPrice)
+                                    const SizedBox(width: 2),
                                     Text(
-                                      '\$${product.basePrice.toStringAsFixed(2)}',
+                                      '${product.rating}',
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        decoration: TextDecoration.lineThrough,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                ],
-                              ),
-
-                              // ✅ Rating moved here (next to price)
-                              if (product.rating != null)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.surfaceContainerHighest,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.star,
-                                        size: 12,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                      ),
-                                      const SizedBox(width: 2),
-                                      Text(
-                                        '${product.rating}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  ],
                                 ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-
-                  // Order Button – uses primary palette (buttonColor)
-                  SizedBox(
-                    width: double.infinity,
-                    child: CustomButton(
-                      borderColor: AppColors.yellowButton,
-                      backgroundColor: AppColors.yellowButton,
-                      height: context.h(32),
-                      padding: context.paddingSym(horizontal: 12),
-                      onPressed: () {
-                        log('🔍 Debug: Order ID: ${product.toJson()}');
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                ProductDetailScreen(product: product),
-                          ),
-                        );
-                      },
-                      child: Text(
-                        AppStrings.orderNow,
-                        style: TextStyle(
-                          fontSize: context.sp(14),
-                          color: AppColors.black,
-                          fontWeight: FontWeight.w600,
+                              ),
+                          ],
                         ),
+                      ],
+                    ),
+                  ],
+                ),
+
+                // Order Button – uses primary palette (buttonColor)
+                SizedBox(
+                  width: double.infinity,
+                  child: CustomButton(
+                    borderColor: AppColors.yellowButton,
+                    backgroundColor: AppColors.yellowButton,
+                    height: context.h(32),
+                    padding: context.paddingSym(horizontal: 12),
+                    onPressed: () {
+                      log('🔍 Debug: Order ID: ${product.toJson()}');
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ProductDetailScreen(product: product),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      AppStrings.orderNow,
+                      style: TextStyle(
+                        fontSize: context.sp(14),
+                        color: AppColors.black,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 }

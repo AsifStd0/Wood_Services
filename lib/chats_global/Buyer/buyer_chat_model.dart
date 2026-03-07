@@ -1,535 +1,304 @@
 import 'dart:developer';
 
-class BuyerChatModel {
-  String id;
-  String chatId;
-  String senderId;
-  String senderName;
-  String senderType; // 'Seller' or 'Buyer'
-  String receiverId;
-  String receiverName;
-  String receiverType;
-  String message;
-  String messageType; // 'text', 'image', 'file'
-  List<ChatAttachment> attachments;
-  bool isRead;
-  DateTime createdAt;
-  bool isSentByMe;
+// ==================== API RESPONSE WRAPPERS ====================
 
-  BuyerChatModel({
-    required this.id,
-    required this.chatId,
-    required this.senderId,
-    required this.senderName,
-    required this.senderType,
-    required this.receiverId,
-    required this.receiverName,
-    required this.receiverType,
-    required this.message,
-    this.messageType = 'text',
-    this.attachments = const [],
-    this.isRead = false,
-    required this.createdAt,
-    this.isSentByMe = false,
-  });
+class ApiResponse<T> {
+  final bool success;
+  final String message;
+  final T? data;
 
-  factory BuyerChatModel.fromJson(
-    Map<String, dynamic> json, {
-    required String currentUserId,
-    required String chatId,
-    required Map<String, dynamic> chatData,
-  }) {
-    final senderId = json['senderId']?.toString() ?? '';
-    final senderName = json['senderName']?.toString() ?? '';
+  ApiResponse({required this.success, required this.message, this.data});
 
-    // Get chat participants from chatData
-    final buyerId = _extractUserId(chatData['buyerId']);
-    final sellerId = _extractUserId(chatData['sellerId']);
-
-    // Determine sender type by comparing IDs
-    final senderType = senderId == buyerId ? 'Buyer' : 'Seller';
-
-    // Determine if sent by current user
-    final isSentByMe = senderId == currentUserId;
-
-    // Determine receiver info
-    String receiverId;
-    String receiverType;
-
-    if (senderType == 'Buyer') {
-      receiverId = sellerId;
-      receiverType = 'Seller';
-    } else {
-      receiverId = buyerId;
-      receiverType = 'Buyer';
-    }
-
-    // Get receiver name from chat data
-    final receiverName = _getParticipantName(chatData, receiverId);
-
-    // Handle attachments safely
-    List<ChatAttachment> attachments = [];
-    final attachmentsData = json['attachments'];
-
-    if (attachmentsData != null && attachmentsData is List) {
-      for (var item in attachmentsData) {
-        try {
-          attachments.add(ChatAttachment.fromJson(item));
-        } catch (e) {
-          log('Error parsing attachment: $e');
-        }
-      }
-    }
-
-    return BuyerChatModel(
-      id: json['_id']?.toString() ?? '',
-      chatId: chatId,
-      senderId: senderId,
-      senderName: senderName,
-      senderType: senderType,
-      receiverId: receiverId,
-      receiverName: receiverName,
-      receiverType: receiverType,
-      message: json['message']?.toString() ?? '',
-      messageType: json['messageType']?.toString() ?? 'text',
-      attachments: attachments,
-      isRead: json['isRead'] ?? false,
-      isSentByMe: isSentByMe,
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'].toString())
-          : DateTime.now(),
-    );
-  }
-  static String _extractUserId(dynamic userIdData) {
-    if (userIdData == null) return '';
-    if (userIdData is String) return userIdData;
-    if (userIdData is Map) return userIdData['_id']?.toString() ?? '';
-    return '';
-  }
-
-  static String _getParticipantName(
-    Map<String, dynamic> chatData,
-    String userId,
+  factory ApiResponse.fromJson(
+    Map<String, dynamic> json,
+    T Function(dynamic) fromJson,
   ) {
-    try {
-      final buyerId = _extractUserId(chatData['buyerId']);
-      final sellerId = _extractUserId(chatData['sellerId']);
-
-      if (userId == buyerId && chatData['buyerId'] is Map) {
-        return (chatData['buyerId'] as Map)['name']?.toString() ?? 'Buyer';
-      }
-      if (userId == sellerId && chatData['sellerId'] is Map) {
-        return (chatData['sellerId'] as Map)['name']?.toString() ?? 'Seller';
-      }
-    } catch (e) {
-      log('Error getting participant name: $e');
-    }
-    return 'User';
-  }
-
-  Map<String, dynamic> toJsonForSend() {
-    return {
-      'chatId': chatId,
-      'receiverId': receiverId,
-      'receiverType': receiverType,
-      'message': message,
-      'messageType': messageType,
-      if (attachments.isNotEmpty)
-        'attachments': attachments.map((a) => a.toJson()).toList(),
-    };
-  }
-
-  BuyerChatModel copyWith({
-    String? id,
-    String? chatId,
-    String? senderId,
-    String? senderName,
-    String? senderType,
-    String? receiverId,
-    String? receiverName,
-    String? receiverType,
-    String? message,
-    String? messageType,
-    List<ChatAttachment>? attachments,
-    bool? isRead,
-    bool? isSentByMe,
-    DateTime? createdAt,
-  }) {
-    return BuyerChatModel(
-      id: id ?? this.id,
-      chatId: chatId ?? this.chatId,
-      senderId: senderId ?? this.senderId,
-      senderName: senderName ?? this.senderName,
-      senderType: senderType ?? this.senderType,
-      receiverId: receiverId ?? this.receiverId,
-      receiverName: receiverName ?? this.receiverName,
-      receiverType: receiverType ?? this.receiverType,
-      message: message ?? this.message,
-      messageType: messageType ?? this.messageType,
-      attachments: attachments ?? this.attachments,
-      isRead: isRead ?? this.isRead,
-      isSentByMe: isSentByMe ?? this.isSentByMe,
-      createdAt: createdAt ?? this.createdAt,
+    return ApiResponse(
+      success: json['success'] ?? false,
+      message: json['message'] ?? '',
+      data: json['data'] != null ? fromJson(json['data']) : null,
     );
   }
 }
 
-class ChatAttachment {
-  String url;
-  String type;
-  String name;
-  int size;
+class ChatsListResponse {
+  final List<ChatRoom> chats;
 
-  ChatAttachment({
-    required this.url,
-    required this.type,
-    required this.name,
-    required this.size,
-  });
+  ChatsListResponse({required this.chats});
 
-  factory ChatAttachment.fromJson(dynamic json) {
-    // Handle different JSON formats
-    if (json is String) {
-      // If attachment is just a URL string
-      return ChatAttachment(
-        url: json,
-        type: _extractFileType(json),
-        name: _extractFileName(json),
-        size: 0,
-      );
-    } else if (json is Map<String, dynamic>) {
-      // If attachment is a proper object
-      return ChatAttachment(
-        url: json['url']?.toString() ?? '',
-        type:
-            json['type']?.toString() ??
-            json['fileType']?.toString() ??
-            _extractFileType(json['url']?.toString() ?? ''),
-        name:
-            json['name']?.toString() ??
-            json['fileName']?.toString() ??
-            _extractFileName(json['url']?.toString() ?? ''),
-        size: (json['size'] as int?) ?? 0,
-      );
-    } else if (json is Map) {
-      // Handle non-typed Map
-      final map = Map<String, dynamic>.from(json);
-      return ChatAttachment(
-        url: map['url']?.toString() ?? '',
-        type:
-            map['type']?.toString() ??
-            _extractFileType(map['url']?.toString() ?? ''),
-        name:
-            map['name']?.toString() ??
-            _extractFileName(map['url']?.toString() ?? ''),
-        size: (map['size'] as int?) ?? 0,
-      );
-    } else {
-      // Fallback
-      return ChatAttachment(url: '', type: '', name: '', size: 0);
-    }
-  }
-
-  static String _extractFileType(String url) {
-    if (url.isEmpty) return '';
-
-    final extension = url.split('.').last.toLowerCase();
-    if (['jpg', 'jpeg', 'png', 'gif', 'webp'].contains(extension)) {
-      return 'image';
-    } else if (['mp4', 'avi', 'mov', 'wmv'].contains(extension)) {
-      return 'video';
-    } else if (['pdf', 'doc', 'docx'].contains(extension)) {
-      return 'document';
-    }
-    return 'file';
-  }
-
-  static String _extractFileName(String url) {
-    if (url.isEmpty) return 'file';
-    final segments = url.split('/');
-    return segments.last;
-  }
-
-  Map<String, dynamic> toJson() {
-    return {'url': url, 'type': type, 'name': name, 'size': size};
-  }
-
-  ChatAttachment copyWith({
-    String? url,
-    String? type,
-    String? name,
-    int? size,
-  }) {
-    return ChatAttachment(
-      url: url ?? this.url,
-      type: type ?? this.type,
-      name: name ?? this.name,
-      size: size ?? this.size,
+  factory ChatsListResponse.fromJson(Map<String, dynamic> json) {
+    final chatsList = json['chats'] as List? ?? [];
+    return ChatsListResponse(
+      chats: chatsList.map((item) => ChatRoom.fromJson(item)).toList(),
     );
   }
 }
+
+class SingleChatResponse {
+  final ChatRoom chat;
+
+  SingleChatResponse({required this.chat});
+
+  factory SingleChatResponse.fromJson(Map<String, dynamic> json) {
+    return SingleChatResponse(chat: ChatRoom.fromJson(json['chat'] ?? {}));
+  }
+}
+
+// ==================== CHAT ROOM MODEL ====================
 
 class ChatRoom {
-  String id;
-  String? orderId;
-  List<ChatParticipant> participants;
-  String? lastMessage;
-  String? lastMessageText;
-  DateTime updatedAt;
+  final String id;
+  final OrderData order;
+  final ChatParticipant buyer;
+  final ChatParticipant seller;
+  final List<ChatMessage> messages;
+  final String? lastMessage;
+  final DateTime? lastMessageAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  // Current user ID for determining sent by me and other participant
   String? _currentUserId;
-  Map<String, dynamic>? orderDetails;
 
   ChatRoom({
     required this.id,
-    this.orderId,
-    required this.participants,
+    required this.order,
+    required this.buyer,
+    required this.seller,
+    required this.messages,
     this.lastMessage,
-    this.lastMessageText,
+    this.lastMessageAt,
+    required this.createdAt,
     required this.updatedAt,
     String? currentUserId,
-    this.orderDetails,
   }) : _currentUserId = currentUserId;
 
-  // Add this getter to get the other participant's full data
-  ChatParticipant? get otherParticipant {
-    if (_currentUserId == null || participants.isEmpty) return null;
-
-    try {
-      return participants.firstWhere(
-        (p) => p.userId != _currentUserId,
-        orElse: () => participants.first,
-      );
-    } catch (e) {
-      log('Error finding other participant: $e');
-      return null;
-    }
-  }
-
-  // Keep otherUserName for backward compatibility
-  String get otherUserName {
-    return otherParticipant?.name ?? 'Unknown';
-  }
-
-  // Add getter for other participant's profile image
-  String? get otherParticipantProfileImage {
-    return otherParticipant?.profileImage;
-  }
-
-  // Add getter for current user's data
-  ChatParticipant? get currentUserParticipant {
-    if (_currentUserId == null || participants.isEmpty) return null;
-
-    try {
-      return participants.firstWhere(
-        (p) => p.userId == _currentUserId,
-        orElse: () => participants.first,
-      );
-    } catch (e) {
-      log('Error finding current user: $e');
-      return null;
-    }
-  }
-
-  // Helper to check if current user is seller
-  bool get isCurrentUserSeller {
-    final currentUser = currentUserParticipant;
-    return currentUser?.userType == 'Seller';
-  }
-
-  // Helper to check if current user is buyer
-  bool get isCurrentUserBuyer {
-    final currentUser = currentUserParticipant;
-    return currentUser?.userType == 'Buyer';
-  }
-
-  // ! ****************************
   factory ChatRoom.fromJson(
     Map<String, dynamic> json, {
     String? currentUserId,
   }) {
-    log('🔄 Parsing ChatRoom from JSON');
-    log('   Raw JSON keys: ${json.keys}');
+    log('📦 Parsing ChatRoom from JSON');
 
     try {
-      final chatId = json['_id']?.toString() ?? '';
-      log('   Chat ID: $chatId');
-
-      // Extract orderId
-      String? orderIdString;
-      if (json['orderId'] != null) {
-        log('   orderId type: ${json['orderId'].runtimeType}');
-
-        if (json['orderId'] is String) {
-          orderIdString = json['orderId'];
-          log('   orderId (String): $orderIdString');
-        } else if (json['orderId'] is Map) {
-          orderIdString = json['orderId']['_id']?.toString();
-          log('   orderId (Map) ID: $orderIdString');
-        }
+      // Parse messages if they exist
+      List<ChatMessage> messages = [];
+      if (json['messages'] != null && json['messages'] is List) {
+        messages = (json['messages'] as List)
+            .map(
+              (msg) => ChatMessage.fromJson(
+                msg,
+                chatId: json['_id']?.toString() ?? '',
+                currentUserId: currentUserId,
+              ),
+            )
+            .toList();
       }
 
-      // Extract order details
-      Map<String, dynamic>? orderDetails;
-      if (json['orderId'] != null && json['orderId'] is Map) {
+      // Parse dates
+      DateTime parseDate(String? dateStr) {
+        if (dateStr == null) return DateTime.now();
         try {
-          final orderData = json['orderId'] as Map<String, dynamic>;
-          log('   orderData keys: ${orderData.keys}');
-
-          orderDetails = {
-            'status': orderData['status']?.toString() ?? 'pending',
-            'description': orderData['orderDetails']?['description']
-                ?.toString(),
-            'location': orderData['orderDetails']?['location']?.toString(),
-            'preferredDate': orderData['orderDetails']?['preferredDate']
-                ?.toString(),
-          };
-          log('   Parsed orderDetails: $orderDetails');
+          return DateTime.parse(dateStr);
         } catch (e) {
-          log('   Error parsing orderDetails: $e');
+          return DateTime.now();
         }
       }
-
-      // Extract last message
-      String? lastMessageText = '';
-      DateTime updatedAt = DateTime.now();
-
-      if (json['lastMessage'] != null) {
-        lastMessageText = json['lastMessage']?.toString();
-        log('   lastMessage: $lastMessageText');
-      }
-
-      if (json['lastMessageAt'] != null) {
-        try {
-          updatedAt = DateTime.parse(json['lastMessageAt'].toString());
-          log('   lastMessageAt: $updatedAt');
-        } catch (e) {
-          log('   Error parsing lastMessageAt: $e');
-        }
-      }
-
-      // Build participants
-      List<ChatParticipant> participants = [];
-
-      // Add buyer
-      if (json['buyerId'] != null) {
-        log('   buyerId type: ${json['buyerId'].runtimeType}');
-        final buyer = json['buyerId'];
-        final buyerId = buyer is Map
-            ? buyer['_id']?.toString()
-            : buyer.toString();
-
-        if (buyerId != null) {
-          participants.add(
-            ChatParticipant(
-              userId: buyerId,
-              userType: 'Buyer',
-              name: buyer is Map
-                  ? buyer['name']?.toString() ?? 'Buyer'
-                  : 'Buyer',
-              profileImage: buyer is Map
-                  ? buyer['profileImage']?.toString()
-                  : null,
-              lastSeen: updatedAt,
-            ),
-          );
-          log('   Added buyer: $buyerId');
-        }
-      }
-
-      // Add seller
-      if (json['sellerId'] != null) {
-        log('   sellerId type: ${json['sellerId'].runtimeType}');
-        final seller = json['sellerId'];
-        final sellerId = seller is Map
-            ? seller['_id']?.toString()
-            : seller.toString();
-
-        if (sellerId != null) {
-          participants.add(
-            ChatParticipant(
-              userId: sellerId,
-              userType: 'Seller',
-              name: seller is Map
-                  ? seller['name']?.toString() ?? 'Seller'
-                  : 'Seller',
-              profileImage: seller is Map
-                  ? seller['profileImage']?.toString()
-                  : null,
-              lastSeen: updatedAt,
-            ),
-          );
-          log('   Added seller: $sellerId');
-        }
-      }
-
-      log('   Total participants: ${participants.length}');
 
       return ChatRoom(
-        id: chatId,
-        orderId: orderIdString,
-        participants: participants,
-        lastMessage: lastMessageText,
-        lastMessageText: lastMessageText,
-        updatedAt: updatedAt,
+        id: json['_id']?.toString() ?? '',
+        order: OrderData.fromJson(json['orderId'] ?? {}),
+        buyer: ChatParticipant.fromJson(
+          json['buyerId'] ?? {},
+          userType: 'Buyer',
+        ),
+        seller: ChatParticipant.fromJson(
+          json['sellerId'] ?? {},
+          userType: 'Seller',
+        ),
+        messages: messages,
+        lastMessage: json['lastMessage']?.toString(),
+        lastMessageAt: json['lastMessageAt'] != null
+            ? parseDate(json['lastMessageAt'].toString())
+            : null,
+        createdAt: parseDate(json['createdAt']?.toString()),
+        updatedAt: parseDate(json['updatedAt']?.toString()),
         currentUserId: currentUserId,
-        orderDetails: orderDetails,
       );
     } catch (e, stackTrace) {
-      log('❌ ERROR in ChatRoom.fromJson: $e');
+      log('❌ Error in ChatRoom.fromJson: $e');
       log('❌ Stack trace: $stackTrace');
-      log('❌ Problematic JSON: $json');
-      rethrow; // Re-throw to see the actual error
+      log('❌ JSON: $json');
+      rethrow;
     }
+  }
+
+  // Get the other participant based on current user
+  ChatParticipant getOtherParticipant(String currentUserId) {
+    if (buyer.userId == currentUserId) {
+      return seller;
+    } else {
+      return buyer;
+    }
+  }
+
+  // Check if current user is buyer
+  bool isBuyer(String currentUserId) => buyer.userId == currentUserId;
+
+  // Check if current user is seller
+  bool isSeller(String currentUserId) => seller.userId == currentUserId;
+
+  // Get other participant name
+  String getOtherUserName(String currentUserId) {
+    return getOtherParticipant(currentUserId).name;
+  }
+
+  // Get other participant profile image
+  String? getOtherParticipantProfileImage(String currentUserId) {
+    return getOtherParticipant(currentUserId).profileImage;
   }
 
   ChatRoom copyWith({
     String? id,
-    String? orderId,
-    List<ChatParticipant>? participants,
+    OrderData? order,
+    ChatParticipant? buyer,
+    ChatParticipant? seller,
+    List<ChatMessage>? messages,
     String? lastMessage,
-    String? lastMessageText,
+    DateTime? lastMessageAt,
+    DateTime? createdAt,
     DateTime? updatedAt,
     String? currentUserId,
-    Map<String, dynamic>? orderDetails,
   }) {
     return ChatRoom(
       id: id ?? this.id,
-      orderId: orderId ?? this.orderId,
-      participants: participants ?? this.participants,
+      order: order ?? this.order,
+      buyer: buyer ?? this.buyer,
+      seller: seller ?? this.seller,
+      messages: messages ?? this.messages,
       lastMessage: lastMessage ?? this.lastMessage,
-      lastMessageText: lastMessageText ?? this.lastMessageText,
+      lastMessageAt: lastMessageAt ?? this.lastMessageAt,
+      createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       currentUserId: currentUserId ?? _currentUserId,
-      orderDetails: orderDetails ?? this.orderDetails,
     );
   }
 }
 
+// ==================== ORDER DATA MODEL ====================
+
+class OrderData {
+  final String id;
+  final String status;
+  final OrderDetails? orderDetails;
+
+  OrderData({required this.id, required this.status, this.orderDetails});
+
+  factory OrderData.fromJson(Map<String, dynamic> json) {
+    return OrderData(
+      id: json['_id']?.toString() ?? '',
+      status: json['status']?.toString() ?? 'pending',
+      orderDetails: json['orderDetails'] != null
+          ? OrderDetails.fromJson(json['orderDetails'])
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'status': status,
+      if (orderDetails != null) 'orderDetails': orderDetails!.toJson(),
+    };
+  }
+}
+
+class OrderDetails {
+  final String? description;
+  final String? location;
+  final DateTime? preferredDate;
+  final String? estimatedDuration;
+  final String? specialRequirements;
+
+  OrderDetails({
+    this.description,
+    this.location,
+    this.preferredDate,
+    this.estimatedDuration,
+    this.specialRequirements,
+  });
+
+  factory OrderDetails.fromJson(Map<String, dynamic> json) {
+    DateTime? parseDate(String? dateStr) {
+      if (dateStr == null) return null;
+      try {
+        return DateTime.parse(dateStr);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    return OrderDetails(
+      description: json['description']?.toString(),
+      location: json['location']?.toString(),
+      preferredDate: parseDate(json['preferredDate']?.toString()),
+      estimatedDuration: json['estimatedDuration']?.toString(),
+      specialRequirements: json['specialRequirements']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (description != null) 'description': description,
+      if (location != null) 'location': location,
+      if (preferredDate != null)
+        'preferredDate': preferredDate!.toIso8601String(),
+      if (estimatedDuration != null) 'estimatedDuration': estimatedDuration,
+      if (specialRequirements != null)
+        'specialRequirements': specialRequirements,
+    };
+  }
+}
+
+// ==================== CHAT PARTICIPANT MODEL ====================
+
 class ChatParticipant {
-  String userId;
-  String userType;
-  String name;
-  String? profileImage;
-  DateTime lastSeen;
+  final String userId;
+  final String userType; // 'Buyer' or 'Seller'
+  final String name;
+  final String? profileImage;
+  final DateTime? lastSeen; // Optional, may not be in all responses
 
   ChatParticipant({
     required this.userId,
     required this.userType,
     required this.name,
     this.profileImage,
-    required this.lastSeen,
+    this.lastSeen,
   });
 
-  factory ChatParticipant.fromJson(Map<String, dynamic> json) {
+  factory ChatParticipant.fromJson(
+    Map<String, dynamic> json, {
+    String? userType,
+  }) {
     return ChatParticipant(
-      userId: json['userId']?.toString() ?? json['_id']?.toString() ?? '',
-      userType: json['userType']?.toString() ?? 'Unknown',
+      userId: json['_id']?.toString() ?? '',
+      userType: userType ?? (json['userType']?.toString() ?? 'Unknown'),
       name: json['name']?.toString() ?? 'Unknown',
       profileImage: json['profileImage']?.toString(),
       lastSeen: json['lastSeen'] != null
-          ? DateTime.parse(json['lastSeen'].toString())
-          : DateTime.now(),
+          ? DateTime.tryParse(json['lastSeen'].toString())
+          : null,
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': userId,
+      'name': name,
+      if (profileImage != null) 'profileImage': profileImage,
+      if (userType != null) 'userType': userType,
+      if (lastSeen != null) 'lastSeen': lastSeen!.toIso8601String(),
+    };
   }
 
   ChatParticipant copyWith({
@@ -546,5 +315,209 @@ class ChatParticipant {
       profileImage: profileImage ?? this.profileImage,
       lastSeen: lastSeen ?? this.lastSeen,
     );
+  }
+}
+
+// ==================== CHAT MESSAGE MODEL ====================
+
+class ChatMessage {
+  final String id;
+  final String chatId;
+  final String senderId;
+  final String senderName;
+  final String? senderProfileImage;
+  final String message;
+  final List<ChatAttachment> attachments;
+  final bool isRead;
+  final bool isSentByMe;
+  final DateTime createdAt;
+
+  ChatMessage({
+    required this.id,
+    required this.chatId,
+    required this.senderId,
+    required this.senderName,
+    this.senderProfileImage,
+    required this.message,
+    this.attachments = const [],
+    this.isRead = false,
+    required this.isSentByMe,
+    required this.createdAt,
+  });
+
+  factory ChatMessage.fromJson(
+    Map<String, dynamic> json, {
+    required String chatId,
+    required String? currentUserId,
+  }) {
+    final senderId = json['senderId']?.toString() ?? '';
+    final isSentByMe = senderId == currentUserId;
+
+    // Parse attachments
+    List<ChatAttachment> attachments = [];
+    if (json['attachments'] != null) {
+      if (json['attachments'] is List) {
+        attachments = (json['attachments'] as List)
+            .map((item) => ChatAttachment.fromJson(item))
+            .where((a) => a.url.isNotEmpty)
+            .toList();
+      } else if (json['attachments'] is String) {
+        // Handle case where attachments is a single URL string
+        attachments = [ChatAttachment.fromJson(json['attachments'])];
+      }
+    }
+
+    DateTime createdAt = DateTime.now();
+    if (json['createdAt'] != null) {
+      try {
+        createdAt = DateTime.parse(json['createdAt'].toString());
+      } catch (e) {
+        log('Error parsing createdAt: $e');
+      }
+    }
+
+    return ChatMessage(
+      id: json['_id']?.toString() ?? '',
+      chatId: chatId,
+      senderId: senderId,
+      senderName: json['senderName']?.toString() ?? 'Unknown',
+      senderProfileImage: json['senderProfileImage']?.toString(),
+      message: json['message']?.toString() ?? '',
+      attachments: attachments,
+      isRead: json['isRead'] ?? false,
+      isSentByMe: isSentByMe,
+      createdAt: createdAt,
+    );
+  }
+
+  // For sending new messages
+  Map<String, dynamic> toJsonForSend() {
+    return {
+      'message': message,
+      if (attachments.isNotEmpty)
+        'attachments': attachments.map((a) => a.toJson()).toList(),
+    };
+  }
+
+  ChatMessage copyWith({
+    String? id,
+    String? chatId,
+    String? senderId,
+    String? senderName,
+    String? senderProfileImage,
+    String? message,
+    List<ChatAttachment>? attachments,
+    bool? isRead,
+    bool? isSentByMe,
+    DateTime? createdAt,
+  }) {
+    return ChatMessage(
+      id: id ?? this.id,
+      chatId: chatId ?? this.chatId,
+      senderId: senderId ?? this.senderId,
+      senderName: senderName ?? this.senderName,
+      senderProfileImage: senderProfileImage ?? this.senderProfileImage,
+      message: message ?? this.message,
+      attachments: attachments ?? this.attachments,
+      isRead: isRead ?? this.isRead,
+      isSentByMe: isSentByMe ?? this.isSentByMe,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+}
+
+// ==================== ATTACHMENT MODEL ====================
+
+class ChatAttachment {
+  final String url;
+  final String type; // 'image', 'video', 'document', 'file'
+  final String name;
+  final int size;
+
+  ChatAttachment({
+    required this.url,
+    required this.type,
+    required this.name,
+    this.size = 0,
+  });
+
+  factory ChatAttachment.fromJson(dynamic json) {
+    if (json is String) {
+      // If attachment is just a URL string
+      return ChatAttachment(
+        url: json,
+        type: _extractFileType(json),
+        name: _extractFileName(json),
+        size: 0,
+      );
+    } else if (json is Map<String, dynamic>) {
+      return ChatAttachment(
+        url: json['url']?.toString() ?? '',
+        type:
+            json['type']?.toString() ??
+            json['fileType']?.toString() ??
+            _extractFileType(json['url']?.toString() ?? ''),
+        name:
+            json['name']?.toString() ??
+            json['fileName']?.toString() ??
+            _extractFileName(json['url']?.toString() ?? ''),
+        size: json['size'] as int? ?? 0,
+      );
+    } else {
+      return ChatAttachment(url: '', type: '', name: '', size: 0);
+    }
+  }
+
+  static String _extractFileType(String url) {
+    if (url.isEmpty) return 'file';
+    final extension = url.split('.').last.toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].contains(extension)) {
+      return 'image';
+    } else if (['mp4', 'avi', 'mov', 'wmv', 'mkv'].contains(extension)) {
+      return 'video';
+    } else if ([
+      'pdf',
+      'doc',
+      'docx',
+      'txt',
+      'xls',
+      'xlsx',
+    ].contains(extension)) {
+      return 'document';
+    }
+    return 'file';
+  }
+
+  static String _extractFileName(String url) {
+    if (url.isEmpty) return 'file';
+    final segments = url.split('/');
+    return segments.last;
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'url': url, 'type': type, 'name': name, 'size': size};
+  }
+}
+
+// ==================== CHAT SESSION MODEL ====================
+
+class ChatSession {
+  final ChatRoom chat;
+  final List<ChatMessage> messages;
+
+  ChatSession({required this.chat, required this.messages});
+
+  // Get messages sorted by date (oldest first for chat display)
+  List<ChatMessage> get sortedMessages {
+    List<ChatMessage> sorted = List.from(messages);
+    sorted.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    return sorted;
+  }
+
+  // Get messages sorted by date (newest first for preview)
+  List<ChatMessage> get sortedMessagesNewestFirst {
+    List<ChatMessage> sorted = List.from(messages);
+    sorted.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return sorted;
   }
 }

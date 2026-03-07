@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_images.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/views/Buyer/Buyer_home/ADS/ads_widgets.dart';
+import 'package:wood_service/views/Buyer/Buyer_home/ADS/buyer_home_viewmodel.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/filter_widget.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
@@ -31,6 +33,13 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
     super.initState();
     _pageController = PageController();
     _startAutoSlide();
+
+    // Load ads when screen initializes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Access both providers
+      final adsProvider = context.read<BuyerHomeViewModelAds>();
+      adsProvider.loadActiveAds();
+    });
   }
 
   @override
@@ -117,12 +126,16 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
                         // Categories Section
                         _buildCategoriesSection(),
 
+                        // _buildBannerAd(),
+                        // ADS HERE - Another banner ad at position 1
+                        BannerAdWidget(position: 1),
+
                         // NEW Section
                         buildNewSection(),
                         const SizedBox(height: 3),
 
-                        _buildFilterSection(),
-                        const SizedBox(height: 3),
+                        // _buildFilterSection(),
+                        // const SizedBox(height: 3),
 
                         // Filter Widget (Dropdown)
                         const ProductFilterWidget(),
@@ -139,6 +152,82 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  // Native Ad styled like product card
+  Widget _buildBannerAd() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade300),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.shade200,
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Ad Image placeholder
+          Container(
+            height: 100,
+            decoration: const BoxDecoration(
+              color: Colors.amber,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            ),
+            child: const Center(
+              child: Icon(Icons.ad_units, size: 40, color: Colors.white),
+            ),
+          ),
+
+          // Ad Content
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.amber,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        'SPONSORED',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Special Offer!',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+                const Text(
+                  'Check out this amazing deal',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -274,39 +363,39 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
 
   // ! *******
   // ! *******
-  Widget _buildFilterSection() {
-    return Consumer<BuyerHomeViewProvider>(
-      builder: (context, viewModel, child) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: List.generate(
-                  viewModel
-                      .filter
-                      .length, // ✅ FIX: Changed from filteredProducts to filter
-                  (index) => Padding(
-                    padding: context.paddingOnly(
-                      right: index == viewModel.filter.length - 1 ? 0 : 12,
-                    ),
-                    child: buildCategoryChip(
-                      viewModel.filter[index].name,
-                      isSelected: viewModel.filter[index].isSelected,
-                      onTap: () => viewModel.selectFilter(index),
-                      context: context,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            // CustomText("Products"),
-          ],
-        );
-      },
-    );
-  }
+  // Widget _buildFilterSection() {
+  //   return Consumer<BuyerHomeViewProvider>(
+  //     builder: (context, viewModel, child) {
+  //       return Column(
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           SingleChildScrollView(
+  //             scrollDirection: Axis.horizontal,
+  //             child: Row(
+  //               children: List.generate(
+  //                 viewModel
+  //                     .filter
+  //                     .length, // ✅ FIX: Changed from filteredProducts to filter
+  //                 (index) => Padding(
+  //                   padding: context.paddingOnly(
+  //                     right: index == viewModel.filter.length - 1 ? 0 : 12,
+  //                   ),
+  //                   child: buildCategoryChip(
+  //                     viewModel.filter[index].name,
+  //                     isSelected: viewModel.filter[index].isSelected,
+  //                     onTap: () => viewModel.selectFilter(index),
+  //                     context: context,
+  //                   ),
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //           // CustomText("Products"),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
 
   Widget _buildImageSlider() {
     return Consumer<BuyerHomeViewProvider>(

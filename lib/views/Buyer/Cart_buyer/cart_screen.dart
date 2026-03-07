@@ -137,7 +137,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
                                 ? Theme.of(context).colorScheme.onSurface
                                 : Theme.of(context).brightness ==
                                       Brightness.dark
-                                ? AppColors.primary
+                                ? Theme.of(context).colorScheme.primary
                                 : AppColors.yellowButton,
                             shape: RoundedRectangleBorder(
                               borderRadius: context.borderRadius(10),
@@ -150,10 +150,11 @@ class _BuyerCartScreenState extends State<BuyerCartScreen>
                                 : AppStrings.proceedToCheckout,
                             style: TextStyle(
                               fontSize: context.sp(14),
+
                               color:
                                   Theme.of(context).brightness ==
                                       Brightness.dark
-                                  ? AppColors.white
+                                  ? Theme.of(context).colorScheme.onPrimary
                                   : AppColors.black,
                             ),
                           ),

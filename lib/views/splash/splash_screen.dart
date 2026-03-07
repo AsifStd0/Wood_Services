@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_images.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/splash/selection_screen.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 
@@ -107,7 +108,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 context.h(20),
               ),
               child: CustomButtonUtils.login(
-                backgroundColor: colorScheme.primary,
+                // backgroundColor: colorScheme.primary,
+                backgroundColor: Theme.of(context).brightness == Brightness.dark
+                    ? colorScheme.primary
+                    : AppColors.brightOrange,
                 color: colorScheme.onPrimary,
                 onPressed: () {
                   Navigator.of(context).push(
@@ -135,7 +139,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         decoration: BoxDecoration(
           borderRadius: context.borderRadius(4),
           color: _currentPage == i
-              ? colorScheme.primary
+              ? Theme.of(context).brightness == Brightness.dark
+                    ? colorScheme.primary
+                    : AppColors.brightOrange
               : colorScheme.outline.withOpacity(0.5),
         ),
       );

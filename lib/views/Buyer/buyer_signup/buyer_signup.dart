@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
@@ -29,7 +30,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
       appBar: CustomAppBar(
         title: AppStrings.buyerSignup,
         fontSize: context.sp(22),
-        backgroundColor: colorScheme.surface,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? AppColors.darkGrey
+            : AppColors.brightOrange.withOpacity(0.07),
         showBackButton: true,
         onBackPressed: () {
           Navigator.of(context).pop();
@@ -73,7 +76,6 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
 
                               // Personal Information Section
                               _buildPersonalInfoSection(context, viewModel),
-                              SizedBox(height: context.h(20)),
 
                               // Business Information Section
                               _buildBusinessInfoSection(context, viewModel),
@@ -144,7 +146,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           child: Text(
             AppStrings.buyerRegistration,
             style: theme.textTheme.headlineSmall?.copyWith(
-              color: colorScheme.primary,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? colorScheme.primary
+                  : AppColors.brightOrange,
               fontWeight: FontWeight.bold,
               fontSize: context.sp(24),
             ),
@@ -165,6 +169,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
     BuildContext context,
     RegisterViewModel viewModel,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -181,7 +188,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
               height: context.h(120),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                color: colorScheme.surfaceContainerLow,
                 border: Border.all(
                   color: Theme.of(context).colorScheme.primary.withOpacity(0.3),
                   width: 2,
@@ -199,7 +206,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
                   : Icon(
                       Icons.camera_alt_outlined,
                       size: context.sp(40),
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      color: colorScheme.onSurfaceVariant,
                     ),
             ),
           ),
@@ -209,7 +216,7 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           child: Text(
             AppStrings.tapToUploadProfilePicture,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: colorScheme.onSurfaceVariant,
               fontSize: context.sp(12),
             ),
           ),
@@ -222,7 +229,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
     BuildContext context,
     RegisterViewModel viewModel,
   ) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -230,8 +239,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           AppStrings.personalInformation,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            // color: Theme.of(context).colorScheme.primary,
-            color: colorScheme.onSurface,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? colorScheme.primary
+                : AppColors.brightOrange,
             fontSize: context.sp(18),
           ),
         ),
@@ -341,6 +351,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
     BuildContext context,
     RegisterViewModel viewModel,
   ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -387,7 +400,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
           AppStrings.businessInformationOptional,
           fontSize: context.sp(18),
           fontWeight: FontWeight.bold,
-          color: Theme.of(context).colorScheme.primary,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? colorScheme.primary
+              : AppColors.brightOrange,
         ),
         SizedBox(height: context.h(15)),
 
@@ -487,7 +502,9 @@ class _BuyerSignupScreenState extends State<BuyerSignupScreen> {
             ignoring: viewModel.isLoading,
             child: CustomButtonUtils.login(
               title: AppStrings.reisterBuyer,
-              backgroundColor: colorScheme.primary,
+              backgroundColor: Theme.of(context).brightness == Brightness.dark
+                  ? colorScheme.primary
+                  : AppColors.brightOrange,
               color: colorScheme.onPrimary,
               isLoading: false, // Never show button's loading indicator
               disabled: false, // Let opacity handle visual state

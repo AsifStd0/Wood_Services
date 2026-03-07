@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
-import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/product_filter_model.dart';
 
@@ -119,9 +119,14 @@ class _ProductFilterWidgetState extends State<ProductFilterWidget> {
                       ),
                       if (hasActiveFilters)
                         Container(
-                          padding: context.paddingSym(horizontal: 8, vertical: 4),
+                          padding: context.paddingSym(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.primary.withOpacity(0.1),
                             borderRadius: context.borderRadius(12),
                           ),
                           child: Text(
@@ -482,11 +487,11 @@ class _ProductFilterWidgetState extends State<ProductFilterWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Tags (comma-separated)',
+          AppStrings.tagsCommaSeparated,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 4),

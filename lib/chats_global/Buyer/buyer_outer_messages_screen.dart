@@ -29,6 +29,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
       final chatProvider = context.read<BuyerChatProvider>();
       if (chatProvider.chats.isEmpty) {
         chatProvider.loadChats();
+        chatProvider.clearCurrentChat();
       }
     });
   }
@@ -37,6 +38,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Text(
           AppStrings.messages,
           style: TextStyle(
@@ -82,9 +84,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                   Icon(
                     Icons.error,
                     size: context.w(60),
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? AppColors.primary
-                        : AppColors.yellowButton,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   SizedBox(height: context.h(16)),
                   Text(
@@ -169,59 +169,97 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
   Widget _buildChatList(BuyerChatProvider chatProvider) {
     final chats = chatProvider.chats;
     final isSeller = userRole == 'seller';
+    final currentUserId = chatProvider.currentUserId;
+
+    if (chats.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.chat_bubble_outline, size: 64, color: Colors.grey[400]),
+            const SizedBox(height: 16),
+            Text(
+              'No chats yet',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[600],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Start a conversation by placing an order',
+              style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+            ),
+          ],
+        ),
+      );
+    }
 
     return ListView.builder(
-      padding: context.paddingSym(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: chats.length,
       itemBuilder: (context, index) {
         final chat = chats[index];
 
-        // Find the OTHER participant: buyer sees seller, seller sees buyer
-        // In your widget where you display the chat
+        // Get the other participant based on current user
         ChatParticipant? otherParticipant;
-        try {
-          log('🔄 otherParticipant name: ${chat.otherUserName}');
-          log(
-            '🔄 otherParticipant profile image: ${chat.otherParticipantProfileImage}',
-          );
 
-          // Now you can directly use chat.otherParticipant which already has all the data
-          otherParticipant = chat.otherParticipant;
-
-          // Or if you need to create a new ChatParticipant for some reason:
-          if (chat.otherParticipant == null) {
-            otherParticipant = ChatParticipant(
-              userId:
-                  chat.otherUserName, // This is wrong - should use ID, not name
-              userType: chat.isCurrentUserSeller ? 'Buyer' : 'Seller',
-              name: chat.otherUserName,
-              profileImage: chat.otherParticipantProfileImage,
-              lastSeen: DateTime.now(),
+        if (currentUserId != null) {
+          try {
+            // Use the getOtherParticipant method from ChatRoom
+            otherParticipant = chat.getOtherParticipant(currentUserId);
+            log('🔄 otherParticipant name: ${otherParticipant?.name}');
+            log(
+              '🔄 otherParticipant profile image: ${otherParticipant?.profileImage}',
             );
+          } catch (e) {
+            log('🔄 Error getting other participant: $e');
           }
-        } catch (e) {
-          log('🔄 Error: $e');
         }
 
+        // If still null, try to determine based on user role
         if (otherParticipant == null) {
-          return const SizedBox();
+          try {
+            if (isSeller) {
+              otherParticipant = chat.buyer;
+            } else {
+              otherParticipant = chat.seller;
+            }
+          } catch (e) {
+            log('🔄 Error determining participant by role: $e');
+          }
+        }
+
+        // If still no participant, return empty widget
+        if (otherParticipant == null) {
+          return const SizedBox.shrink();
         }
 
         return Card(
-          margin: context.paddingSym(vertical: 4, horizontal: 8),
+          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
             leading: CircleAvatar(
+              radius: 24,
               backgroundColor: Theme.of(context).brightness == Brightness.dark
                   ? AppColors.primary
                   : AppColors.yellowButton,
               backgroundImage:
-                  otherParticipant.profileImage != null &&
-                      otherParticipant.profileImage!.isNotEmpty
+                  (otherParticipant.profileImage != null &&
+                      otherParticipant.profileImage!.isNotEmpty)
                   ? NetworkImage(otherParticipant.profileImage!)
                   : null,
               child:
-                  otherParticipant.profileImage == null ||
-                      otherParticipant.profileImage!.isEmpty
+                  (otherParticipant.profileImage == null ||
+                      otherParticipant.profileImage!.isEmpty)
                   ? Text(
                       otherParticipant.name.isNotEmpty
                           ? otherParticipant.name[0].toUpperCase()
@@ -230,7 +268,7 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                         color: Theme.of(context).brightness == Brightness.dark
                             ? AppColors.white
                             : AppColors.black,
-                        fontSize: context.sp(16),
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     )
@@ -239,44 +277,43 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
             title: Text(
               otherParticipant.name,
               style: TextStyle(
-                fontSize: context.sp(16),
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
-            subtitle: Text(
-              chat.lastMessageText ?? AppStrings.startConversation,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: chat.lastMessageText != null
-                    ? Theme.of(context).colorScheme.onSurfaceVariant
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(height: 4),
                 Text(
-                  _formatTime(chat.updatedAt),
+                  chat.lastMessage ?? AppStrings.startConversation,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: context.sp(12),
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 14,
+                    color: chat.lastMessage != null
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : Theme.of(
+                            context,
+                          ).colorScheme.onSurfaceVariant.withOpacity(0.7),
                   ),
                 ),
-                if (chat.orderDetails?['status'] != null) ...[
-                  SizedBox(height: context.h(4)),
+                if (chat.order.status != 'pending') ...[
+                  const SizedBox(height: 4),
                   Container(
-                    padding: context.paddingSym(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                      color: _getStatusColor(chat.orderDetails!['status']),
-                      borderRadius: context.borderRadius(10),
+                      color: _getStatusColor(chat.order.status),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '${chat.orderDetails!['status']}'.toUpperCase(),
+                      chat.order.status.toUpperCase(),
                       style: TextStyle(
-                        fontSize: context.sp(10),
+                        fontSize: 10,
                         color: Theme.of(context).brightness == Brightness.dark
                             ? AppColors.white
                             : AppColors.black,
@@ -287,16 +324,64 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                 ],
               ],
             ),
+            trailing: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  _formatTime(chat.updatedAt),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                // Optional: Add unread count badge if you have that feature
+                // if (chat.unreadCount > 0)
+                //   Container(
+                //     margin: const EdgeInsets.only(top: 4),
+                //     padding: const EdgeInsets.all(6),
+                //     decoration: BoxDecoration(
+                //       color: Theme.of(context).colorScheme.primary,
+                //       shape: BoxShape.circle,
+                //     ),
+                //     child: Text(
+                //       '${chat.unreadCount}',
+                //       style: TextStyle(
+                //         fontSize: 10,
+                //         color: Theme.of(context).colorScheme.onPrimary,
+                //         fontWeight: FontWeight.bold,
+                //       ),
+                //     ),
+                //   ),
+              ],
+            ),
             onTap: () {
+              // Determine correct IDs for navigation
+              final sellerId = isSeller
+                  ? (currentUserId ?? '')
+                  : chat.seller.userId;
+              final sellerName = chat.seller.name;
+
+              final buyerId = isSeller
+                  ? chat.buyer.userId
+                  : (currentUserId ?? '');
+              final buyerName = chat.buyer.name;
+
+              final otherId = otherParticipant?.userId;
+              final otherName = otherParticipant?.name;
+
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => BuyerChatScreen(
-                    sellerId: isSeller ? otherParticipant!.userId : '',
-                    sellerName: otherParticipant?.name ?? '',
-                    buyerId: isSeller ? otherParticipant!.userId : null,
-                    buyerName: isSeller ? otherParticipant!.name : null,
-                    orderId: chat.orderId,
+                    // Pass the other participant info
+                    sellerId: sellerId,
+                    sellerName: sellerName,
+                    buyerId: buyerId,
+                    buyerName: buyerName,
+                    otherParticipantId: otherId,
+                    otherParticipantName: otherName,
+                    orderId: chat.order.id,
                   ),
                 ),
               );
@@ -311,19 +396,19 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
     switch (status.toLowerCase()) {
       case 'completed':
         return Theme.of(context).brightness == Brightness.dark
-            ? AppColors.primary
+            ? Theme.of(context).colorScheme.primary
             : AppColors.yellowButton;
       case 'pending':
         return Theme.of(context).brightness == Brightness.dark
-            ? AppColors.primary
+            ? Theme.of(context).colorScheme.onPrimary
             : AppColors.yellowButton;
       case 'cancelled':
         return Theme.of(context).brightness == Brightness.dark
-            ? AppColors.primary
+            ? Theme.of(context).colorScheme.onPrimary
             : AppColors.yellowButton;
       case 'accepted':
         return Theme.of(context).brightness == Brightness.dark
-            ? AppColors.primary
+            ? Theme.of(context).colorScheme.onPrimary
             : AppColors.yellowButton;
       default:
         return Theme.of(context).colorScheme.onSurfaceVariant;
