@@ -4,7 +4,7 @@ import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
 
 class MessageBubble extends StatelessWidget {
-  final BuyerChatModel message;
+  final ChatMessage message;
   final bool isSentByMe;
 
   const MessageBubble({

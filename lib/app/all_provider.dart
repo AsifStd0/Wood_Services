@@ -5,6 +5,7 @@ import 'package:wood_service/app/app_theme_provider.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
 import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/views/Buyer/Buyer_home/ADS/buyer_home_viewmodel.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
 import 'package:wood_service/views/Buyer/Favorite_Screen/favorite_provider.dart';
@@ -53,6 +54,9 @@ List<SingleChildWidget> appProviders = [
   ChangeNotifierProvider<BuyerHomeViewProvider>(
     create: (context) => locator<BuyerHomeViewProvider>(),
   ),
+  ChangeNotifierProvider<BuyerHomeViewModelAds>(
+    create: (_) => locator<BuyerHomeViewModelAds>(),
+  ), // Add this
 
   ChangeNotifierProvider<BuyerCartViewModel>(
     create: (context) => locator<BuyerCartViewModel>(),

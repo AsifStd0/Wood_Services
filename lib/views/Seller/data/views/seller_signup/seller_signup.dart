@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/views/seller_login/seller_login.dart';
 import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
 // import 'package:wood_service/views/Seller/signup.dart/seller_signup_provider.dart';
@@ -94,11 +95,15 @@ class SellerSignupScreen extends StatelessWidget {
 
   Widget _buildSubmitButton(BuildContext context, RegisterViewModel viewModel) {
     // final viewModel = context.watch<RegisterViewModel>();
-
+    final colorScheme = Theme.of(context).colorScheme;
     return CustomButtonUtils.login(
       title: AppStrings.registerSeller,
-      backgroundColor: Theme.of(context).colorScheme.primary,
-      color: Theme.of(context).colorScheme.onPrimary,
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? colorScheme.primary
+          : AppColors.brightOrange,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? colorScheme.onPrimary
+          : colorScheme.onPrimary,
       onPressed: viewModel.isLoading
           ? null
           : () {
