@@ -322,15 +322,15 @@ class ProfileMenuSection extends StatelessWidget {
           ),
           const Divider(height: 1),
           _buildMenuHeader(context, AppStrings.preferences),
-          _buildMenuTile(
-            context: context,
-            icon: Icons.language_outlined,
-            title: AppStrings.language,
-            subtitle: provider.language,
-            onTap: () {
-              _showLanguageDialog(context, provider);
-            },
-          ),
+          // _buildMenuTile(
+          //   context: context,
+          //   icon: Icons.language_outlined,
+          //   title: AppStrings.language,
+          //   subtitle: provider.language,
+          //   onTap: () {
+          //     _showLanguageDialog(context, provider);
+          //   },
+          // ),
           _buildMenuTile(
             context: context,
             icon: Icons.dark_mode_outlined,

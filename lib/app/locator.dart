@@ -1,43 +1,4 @@
-// app/locator.dart
-import 'package:dio/dio.dart';
-import 'package:get_it/get_it.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:wood_service/app/app_theme_provider.dart';
-import 'package:wood_service/app/config.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_service.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/views/Buyer/Buyer_home/ADS/buyer_ads_service.dart';
-import 'package:wood_service/views/Buyer/Buyer_home/ADS/buyer_home_viewmodel.dart';
-import 'package:wood_service/views/Buyer/Buyer_home/buyer_product_service.dart';
-import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
-import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
-import 'package:wood_service/views/Buyer/Favorite_Screen/favorite_provider.dart';
-import 'package:wood_service/views/Buyer/buyer_main/buyer_main_provider.dart';
-import 'package:wood_service/views/Buyer/order_screen/buyer_order_provider.dart';
-import 'package:wood_service/views/Buyer/order_screen/buyer_order_repository.dart';
-import 'package:wood_service/views/Buyer/profile_buyer/profile_provider.dart';
-import 'package:wood_service/views/Buyer/profile_buyer/profile_service.dart';
-import 'package:wood_service/views/Seller/data/services/auth_service.dart';
-import 'package:wood_service/views/Seller/data/services/notification_service.dart';
-import 'package:wood_service/views/Seller/data/services/seller_settings_service.dart';
-import 'package:wood_service/views/Seller/data/services/seller_stats_service.dart';
-import 'package:wood_service/views/Seller/data/views/order_data/order_provider.dart';
-import 'package:wood_service/views/Seller/data/views/order_data/order_repository_seller.dart';
-import 'package:wood_service/views/Seller/data/views/seller_home/visit_requests_provider.dart';
-import 'package:wood_service/views/Seller/data/views/seller_home/visit_requests_service.dart';
-import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
-import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/selller_setting_provider.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/setting_data/seller_settings_repository.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/setting_data/seller_settings_repository_impl.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/status/seller_stats_provider.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/SellerAds/seller_ad_provider.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/SellerAds/seller_ad_service.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_provider.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_services.dart';
-import 'package:wood_service/views/visit_request_buyer_resp/visit_provider.dart';
-import 'package:wood_service/views/visit_request_buyer_resp/visit_services.dart';
+import 'package:wood_service/app/index.dart';
 
 final GetIt locator = GetIt.instance;
 
@@ -78,21 +39,6 @@ Future<void> setupLocator() async {
       ),
     );
 
-    // // Add interceptors for logging (optional)
-    // if (Config.isDevelopment) {
-    //   dio.interceptors.add(
-    //     LogInterceptor(
-    //       request: true,
-    //       requestHeader: true,
-    //       requestBody: true,
-    //       responseHeader: true,
-    //       responseBody: true,
-    //       error: true,
-    //     ),
-    //   );
-    // }
-
-    // Add auth interceptor - NOW storage is ready!
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
