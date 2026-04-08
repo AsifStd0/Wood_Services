@@ -1,28 +1,4 @@
-// app/providers.dart
-import 'package:provider/provider.dart';
-import 'package:provider/single_child_widget.dart';
-import 'package:wood_service/app/app_theme_provider.dart';
-import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/views/Buyer/Buyer_home/ADS/buyer_home_viewmodel.dart';
-import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
-import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
-import 'package:wood_service/views/Buyer/Favorite_Screen/favorite_provider.dart';
-import 'package:wood_service/views/Buyer/buyer_main/buyer_main_provider.dart';
-import 'package:wood_service/views/Buyer/order_screen/buyer_order_provider.dart';
-import 'package:wood_service/views/Buyer/payment/rating/review_provider.dart';
-import 'package:wood_service/views/Seller/data/services/auth_service.dart';
-import 'package:wood_service/views/Seller/data/views/noification_seller/notification_provider.dart';
-import 'package:wood_service/views/Seller/data/views/order_data/order_provider.dart';
-import 'package:wood_service/views/Seller/data/views/seller_home/visit_requests_provider.dart';
-import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
-import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/selller_setting_provider.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/status/seller_stats_provider.dart';
-import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/SellerAds/seller_ad_provider.dart';
-import 'package:wood_service/views/visit_request_buyer_resp/visit_provider.dart';
-import 'package:wood_service/views/visit_request_buyer_resp/visit_services.dart';
+import 'package:wood_service/app/index.dart';
 
 List<SingleChildWidget> appProviders = [
   // App theme (dark mode) – must be high so MaterialApp can use it
@@ -56,7 +32,7 @@ List<SingleChildWidget> appProviders = [
   ),
   ChangeNotifierProvider<BuyerHomeViewModelAds>(
     create: (_) => locator<BuyerHomeViewModelAds>(),
-  ), // Add this
+  ),
 
   ChangeNotifierProvider<BuyerCartViewModel>(
     create: (context) => locator<BuyerCartViewModel>(),
@@ -65,14 +41,10 @@ List<SingleChildWidget> appProviders = [
     create: (context) => locator<FavoriteProvider>(),
   ),
 
-  // ChangeNotifierProvider<SellerStatsProvider>(
-  //   create: (context) => locator<SellerStatsProvider>(),
-  // ),
   ChangeNotifierProvider<OrdersViewModel>(
     create: (context) => locator<OrdersViewModel>(),
   ),
-  ChangeNotifierProvider(create: (_) => ReviewProvider()), // Add this
-  // OrdersViewModel
+  ChangeNotifierProvider(create: (_) => ReviewProvider()),
   ChangeNotifierProvider<BuyerChatProvider>(
     create: (context) => locator<BuyerChatProvider>(),
   ),
@@ -85,9 +57,8 @@ List<SingleChildWidget> appProviders = [
 
   // ✅ This is correct - Provider creates the instance
   ChangeNotifierProvider<BuyerVisitRequestProvider>(
-    create: (context) => BuyerVisitRequestProvider(
-      service: locator<BuyerVisitRequestService>(), // Get service from GetIt
-    ),
+    create: (context) =>
+        BuyerVisitRequestProvider(service: locator<BuyerVisitRequestService>()),
   ),
   ChangeNotifierProvider<SellerStatsProvider>(
     create: (context) => locator<SellerStatsProvider>(),

@@ -335,24 +335,6 @@ class _BuyerOuterMessagesScreenState extends State<BuyerOuterMessagesScreen> {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                // Optional: Add unread count badge if you have that feature
-                // if (chat.unreadCount > 0)
-                //   Container(
-                //     margin: const EdgeInsets.only(top: 4),
-                //     padding: const EdgeInsets.all(6),
-                //     decoration: BoxDecoration(
-                //       color: Theme.of(context).colorScheme.primary,
-                //       shape: BoxShape.circle,
-                //     ),
-                //     child: Text(
-                //       '${chat.unreadCount}',
-                //       style: TextStyle(
-                //         fontSize: 10,
-                //         color: Theme.of(context).colorScheme.onPrimary,
-                //         fontWeight: FontWeight.bold,
-                //       ),
-                //     ),
-                //   ),
               ],
             ),
             onTap: () {
