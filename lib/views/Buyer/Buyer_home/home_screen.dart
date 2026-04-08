@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_images.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
-import 'package:wood_service/views/Buyer/Buyer_home/ADS/ads_widgets.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/ADS/buyer_home_viewmodel.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/filter_widget.dart';
@@ -128,7 +127,7 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
 
                         // _buildBannerAd(),
                         // ADS HERE - Another banner ad at position 1
-                        BannerAdWidget(position: 1),
+                        // BannerAdWidget(position: 1),
 
                         // NEW Section
                         buildNewSection(),
