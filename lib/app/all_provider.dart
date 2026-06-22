@@ -40,6 +40,9 @@ List<SingleChildWidget> appProviders = [
   ChangeNotifierProvider<FavoriteProvider>(
     create: (context) => locator<FavoriteProvider>(),
   ),
+  ChangeNotifierProvider<BuyerProfileViewProvider>(
+    create: (context) => locator<BuyerProfileViewProvider>(),
+  ),
 
   ChangeNotifierProvider<OrdersViewModel>(
     create: (context) => locator<OrdersViewModel>(),
