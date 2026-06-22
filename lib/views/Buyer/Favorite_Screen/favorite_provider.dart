@@ -5,15 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:wood_service/app/config.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/Favorite_Screen/buyer_favorite_product_model.dart';
 import 'package:wood_service/views/Buyer/Favorite_Screen/favorite_services.dart';
 
 class FavoriteProvider extends ChangeNotifier {
   // ========== DEPENDENCIES ==========
   // final StorageService _storage = locator<StorageService>();
-  final UnifiedLocalStorageServiceImpl _storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl _storage = locator<localStorageServiceImpl>();
 
   // ========== STATE VARIABLES ==========
   final Map<String, bool> _favorites = {}; // productId -> isFavorited

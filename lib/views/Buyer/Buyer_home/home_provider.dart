@@ -3,7 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_product_service.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/product_filter_model.dart';
@@ -52,12 +52,12 @@ class BuyerHomeViewProvider extends ChangeNotifier {
     Category(name: "Entryway", isSelected: false),
   ];
 
-  final List<Category> _filter = [
-    Category(name: "Sofa", isSelected: false),
-    Category(name: "Tv Table", isSelected: false),
-    Category(name: "Lights", isSelected: false),
-    Category(name: "Bed", isSelected: false),
-  ];
+  // final List<Category> _filter = [
+  //   Category(name: "Sofa", isSelected: false),
+  //   Category(name: "Tv Table", isSelected: false),
+  //   Category(name: "Lights", isSelected: false),
+  //   Category(name: "Bed", isSelected: false),
+  // ];
 
   final List<String> _allOptions = [
     "Indoor",
@@ -68,7 +68,7 @@ class BuyerHomeViewProvider extends ChangeNotifier {
 
   // Getters for UI data
   List<Category> get categories => _categories;
-  List<Category> get filter => _filter;
+  // List<Category> get filter => _filter;
   List<String> get allOptions => _allOptions;
 
   // ========== ADVANCED FILTERS ==========
@@ -156,7 +156,7 @@ class BuyerHomeViewProvider extends ChangeNotifier {
   /// Get user location from storage
   String? get userLocation {
     try {
-      final storage = locator<UnifiedLocalStorageServiceImpl>();
+      final storage = locator<localStorageServiceImpl>();
       final user = storage.getUserModel();
       if (user?.address != null) {
         // If address is a Map, extract city/state
@@ -427,7 +427,7 @@ class BuyerHomeViewProvider extends ChangeNotifier {
       }
 
       // Load favorite status from server to ensure accuracy
-      final storage = locator<UnifiedLocalStorageServiceImpl>();
+      final storage = locator<localStorageServiceImpl>();
       final token = storage.getToken();
       if (token != null && token.isNotEmpty) {
         final productIds = _products.map((p) => p.id).toList();
@@ -547,12 +547,12 @@ class BuyerHomeViewProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectFilter(int index) {
-    for (int i = 0; i < _filter.length; i++) {
-      _filter[i] = _filter[i].copyWith(isSelected: i == index);
-    }
-    notifyListeners();
-  }
+  // void selectFilter(int index) {
+  //   for (int i = 0; i < _filter.length; i++) {
+  //     _filter[i] = _filter[i].copyWith(isSelected: i == index);
+  //   }
+  //   notifyListeners();
+  // }
 
   void selectOption(String option) {
     _selectedOption = option;
@@ -636,9 +636,9 @@ class BuyerHomeViewProvider extends ChangeNotifier {
     }
 
     // Reset filter
-    for (var filterItem in _filter) {
-      filterItem = filterItem.copyWith(isSelected: false);
-    }
+    // for (var filterItem in _filter) {
+    //   filterItem = filterItem.copyWith(isSelected: false);
+    // }
 
     // Reset advanced filters
     _selectedOption = null;

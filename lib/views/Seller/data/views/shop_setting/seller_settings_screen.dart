@@ -63,8 +63,8 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
-            actions: [
-              TextButton(
+        actions: [
+          TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text(
                   AppStrings.cancel,
@@ -77,24 +77,24 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                     : () async {
                         Navigator.pop(ctx);
                         final success = await provider.logout();
-                        if (success && context.mounted) {
-                          Navigator.pushAndRemoveUntil(
-                            context,
+              if (success && context.mounted) {
+                Navigator.pushAndRemoveUntil(
+                  context,
                             MaterialPageRoute(
                               builder: (_) => const OnboardingScreen(),
                             ),
-                            (route) => false,
-                          );
-                        } else if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                  (route) => false,
+                );
+              } else if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
                               content: Text(AppStrings.logoutFailed),
                               backgroundColor: colorScheme.error,
                               behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      },
+                  ),
+                );
+              }
+            },
                 style: FilledButton.styleFrom(
                   backgroundColor: colorScheme.error,
                   foregroundColor: colorScheme.onError,
@@ -131,12 +131,12 @@ class _SellerSettingsScreenContent extends StatelessWidget {
         actions: [
           Consumer<SellerSettingsProvider>(
             builder: (context, provider, _) => IconButton(
-              icon: Icon(
+                icon: Icon(
                 provider.isEditing ? Icons.close_rounded : Icons.edit_rounded,
                 color: colorScheme.onSurface,
               ),
               tooltip: provider.isEditing ? AppStrings.cancel : AppStrings.editProfile,
-              onPressed: () {
+                onPressed: () {
                 if (provider.isEditing) {
                   provider.setEditing(false);
                 } else {
@@ -176,13 +176,13 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                 ],
               ),
             );
-          }
+        }
 
-          return SingleChildScrollView(
+        return SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(context.w(20), context.h(16), context.w(20), context.h(32)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
                 _buildShopHeaderCard(context, provider),
                 SizedBox(height: context.h(24)),
 
@@ -229,10 +229,10 @@ class _SellerSettingsScreenContent extends StatelessWidget {
 
                 _buildLogoutSection(context, provider),
                 SizedBox(height: context.h(32)),
-              ],
-            ),
-          );
-        },
+            ],
+          ),
+        );
+      },
       ),
     );
   }
@@ -352,10 +352,10 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
+        children: [
+          Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
+            decoration: BoxDecoration(
                   color: colorScheme.primary.withOpacity(0.6),
                   // color: colorScheme.primary.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
@@ -371,13 +371,13 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+          Text(
                 subtitle,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: AppColors.textSecondary,
-                ),
-              ),
-            ],
+            ),
+          ),
+        ],
           ),
         ),
       ),
@@ -448,15 +448,15 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
                   provider.currentUser?.shopName?.isNotEmpty == true
                       ? provider.currentUser!.shopName!
                       : 'Your Shop Name',
                   style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w700,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -704,10 +704,10 @@ class _SellerSettingsScreenContent extends StatelessWidget {
                 child: Icon(icon, color: colorScheme.onSurface, size: 22),
               ),
               const SizedBox(width: 14),
-              Text(
+          Text(
                 title,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w700,
                   color: colorScheme.onSurface,
                 ),
               ),
@@ -732,8 +732,8 @@ class _SellerSettingsScreenContent extends StatelessWidget {
           controller: provider.nameController,
           icon: Icons.person_rounded,
           isEditing: provider.isEditing,
-        ),
-        const SizedBox(height: 16),
+          ),
+          const SizedBox(height: 16),
         buildInfoField(
           context: context,
           label: AppStrings.email,
@@ -760,35 +760,35 @@ class _SellerSettingsScreenContent extends StatelessWidget {
   ) {
     return Column(
       children: [
-        buildInfoField(
+          buildInfoField(
           context: context,
-          label: 'Business Name',
+            label: 'Business Name',
           controller: provider.businessNameController,
-          icon: Icons.business_rounded,
+            icon: Icons.business_rounded,
           isEditing: provider.isEditing,
-        ),
-        const SizedBox(height: 16),
-        buildInfoField(
+          ),
+          const SizedBox(height: 16),
+          buildInfoField(
           context: context,
-          label: 'Shop Name',
+            label: 'Shop Name',
           controller: provider.shopNameController,
-          icon: Icons.store_rounded,
+            icon: Icons.store_rounded,
           isEditing: provider.isEditing,
-        ),
-        const SizedBox(height: 16),
-        buildInfoTextArea(
+          ),
+          const SizedBox(height: 16),
+          buildInfoTextArea(
           context: context,
-          label: 'Business Description',
+            label: 'Business Description',
           controller: provider.descriptionController,
-          icon: Icons.description_rounded,
+            icon: Icons.description_rounded,
           isEditing: provider.isEditing,
-        ),
-        const SizedBox(height: 16),
-        buildInfoField(
+          ),
+          const SizedBox(height: 16),
+          buildInfoField(
           context: context,
-          label: 'Business Address',
+            label: 'Business Address',
           controller: provider.addressController,
-          icon: Icons.location_on_rounded,
+            icon: Icons.location_on_rounded,
           isEditing: provider.isEditing,
         ),
       ],

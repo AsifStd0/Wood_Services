@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chating.dart';
+import 'package:wood_service/chats_global/buyer_chating.dart';
 import 'package:wood_service/views/Buyer/Model/buyer_order_model.dart';
 import 'package:wood_service/views/Buyer/order_screen/buyer_order_repository.dart';
 

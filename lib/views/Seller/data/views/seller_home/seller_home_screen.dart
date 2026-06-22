@@ -7,8 +7,8 @@ import 'package:wood_service/views/Seller/data/views/noification_seller/seller_n
 import 'package:wood_service/views/Seller/data/views/seller_home/seller_widgets.dart';
 import 'package:wood_service/views/Seller/data/views/seller_home/visit_requests_provider.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
-
-class SellerHomeScreen extends StatefulWidget {
+      
+      class SellerHomeScreen extends StatefulWidget {
   const SellerHomeScreen({super.key});
 
   @override
@@ -62,12 +62,12 @@ class _SellerHomeScreenState extends State<SellerHomeScreen> {
         value: _visitProvider,
         child: Consumer<VisitRequestsProvider>(
           builder: (context, visitProvider, child) {
-            return Column(
-              children: [
-                // Header with Stats
+          return Column(
+            children: [
+              // Header with Stats
                 HeaderStatsWidget(visitProvider: visitProvider),
 
-                // Filter Tabs
+              // Filter Tabs
                 FilterTabsWidget(
                   selectedStatus: _selectedStatus,
                   onStatusChanged: (status) {

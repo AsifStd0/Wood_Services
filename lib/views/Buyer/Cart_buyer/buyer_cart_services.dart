@@ -2,13 +2,12 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_model.dart';
 
 class BuyerCartService {
   final Dio _dio = locator<Dio>();
-  final UnifiedLocalStorageServiceImpl storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl storage = locator<localStorageServiceImpl>();
   String? get token => storage.getToken();
 
   // Add these methods to your BuyerCartService class
@@ -99,7 +98,7 @@ class BuyerCartService {
   Future<String?> getToken() async {
     // Implement your token retrieval logic
     // Example:
-    final storage = locator<UnifiedLocalStorageServiceImpl>();
+    final storage = locator<localStorageServiceImpl>();
     await storage.initialize();
     return storage.getToken();
   }

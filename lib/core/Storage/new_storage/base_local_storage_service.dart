@@ -1,6 +1,7 @@
 // base_local_storage_service.dart
 
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 
 abstract class BaseLocalStorageService {
   Future<void> initialize();

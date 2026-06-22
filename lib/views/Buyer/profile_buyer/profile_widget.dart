@@ -12,7 +12,7 @@ import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Buyer/order_screen/order_screen.dart';
 import 'package:wood_service/views/Buyer/profile_buyer/profile_provider.dart';
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 import 'package:wood_service/views/splash/splash_screen.dart';
 import 'package:wood_service/views/visit_request_buyer_resp/visit_screen.dart';
 
@@ -322,15 +322,15 @@ class ProfileMenuSection extends StatelessWidget {
           ),
           const Divider(height: 1),
           _buildMenuHeader(context, AppStrings.preferences),
-          _buildMenuTile(
-            context: context,
-            icon: Icons.language_outlined,
-            title: AppStrings.language,
-            subtitle: provider.language,
-            onTap: () {
-              _showLanguageDialog(context, provider);
-            },
-          ),
+          // _buildMenuTile(
+          //   context: context,
+          //   icon: Icons.language_outlined,
+          //   title: AppStrings.language,
+          //   subtitle: provider.language,
+          //   onTap: () {
+          //     _showLanguageDialog(context, provider);
+          //   },
+          // ),
           _buildMenuTile(
             context: context,
             icon: Icons.dark_mode_outlined,

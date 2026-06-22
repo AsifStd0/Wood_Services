@@ -85,84 +85,84 @@ class _BasicTabState extends State<BasicTab> {
             AppStrings.productTitleRequired,
             style: _buildLabelStyle(context: context, fontSize: 16),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           CustomTextFormField(
             controller: _titleController,
             hintText: AppStrings.hintProductTitle,
             onChanged: (value) => productProvider.updateTitle(value),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Short Description
           Text(
             AppStrings.shortDescriptionRequired,
             style: _buildLabelStyle(context: context, fontSize: 16),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           Text(
             AppStrings.brieflyDescribeProduct,
             style: _buildSubtitleStyle(context: context),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           CustomTextFormField(
             controller: _shortDescController,
             minline: 3,
             maxLines: 3,
-            hintText: 'Enter short description...',
+            hintText: AppStrings.hintShortDescription,
             onChanged: (value) => productProvider.updateShortDescription(value),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Long Description
           Text(
-            'Long Description *',
+            AppStrings.longDescriptionRequired,
             style: _buildLabelStyle(context: context, fontSize: 16),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           Text(
-            'Detailed product information',
+            AppStrings.detailedProductInfo,
             style: _buildSubtitleStyle(context: context),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           CustomTextFormField(
             controller: _descriptionController,
             minline: 6,
             maxLines: 6,
-            hintText: 'Enter detailed description...',
+            hintText: AppStrings.hintDetailedDescription,
             onChanged: (value) => productProvider.updateDescription(value),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Product Type
           Text(
-            'Product Type *',
+            AppStrings.productTypeRequired,
             style: _buildLabelStyle(context: context, fontSize: 16),
           ),
-          const SizedBox(height: 5),
+          SizedBox(height: context.h(5)),
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Colors.grey.withOpacity(0.5)),
+              borderRadius: context.borderRadius(10),
+              border: Border.all(color: colorScheme.outline.withOpacity(0.5)),
             ),
             child: DropdownButtonFormField<String>(
               key: ValueKey('productType_${_productType}'),
               value: _productType.isNotEmpty ? _productType : null,
               decoration: InputDecoration(
-                hintText: 'Select a Product Type',
+                hintText: AppStrings.selectProductType,
                 fillColor: colorScheme.surface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: context.borderRadius(8),
                   borderSide: BorderSide(color: colorScheme.outline),
                 ),
               ),
-              items: const [
+              items: [
                 DropdownMenuItem(
-                  value: 'Ready Product',
-                  child: Text('Ready Product'),
+                  value: AppStrings.readyProduct,
+                  child: Text(AppStrings.readyProduct),
                 ),
                 DropdownMenuItem(
-                  value: 'Customize Product',
-                  child: Text('Customize Product'),
+                  value: AppStrings.customizeProduct,
+                  child: Text(AppStrings.customizeProduct),
                 ),
               ],
               onChanged: (value) {
@@ -172,30 +172,30 @@ class _BasicTabState extends State<BasicTab> {
               },
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Category
           Text(
-            'Category *',
+            AppStrings.categoryRequired,
             style: _buildLabelStyle(context: context, fontSize: 16),
           ),
-          const SizedBox(height: 5),
+          SizedBox(height: context.h(5)),
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: context.borderRadius(10),
               border: Border.all(color: colorScheme.outline.withOpacity(0.5)),
             ),
             child: DropdownButtonFormField<String>(
               key: ValueKey('category_${_category}'),
               value: _category.isNotEmpty ? _category : null,
               decoration: InputDecoration(
-                hintText: 'Select a category',
+                hintText: AppStrings.selectCategory,
                 fillColor: colorScheme.surface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: context.borderRadius(8),
                   borderSide: BorderSide(color: colorScheme.outline),
                 ),
-                contentPadding: const EdgeInsets.symmetric(
+                contentPadding: context.paddingSym(
                   horizontal: 12,
                   vertical: 16,
                 ),
@@ -230,20 +230,20 @@ class _BasicTabState extends State<BasicTab> {
               },
             ),
           ),
-          const SizedBox(height: 24),
+          SizedBox(height: context.h(24)),
 
           // Tags
           Text('Tags', style: _buildLabelStyle(context: context, fontSize: 16)),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           Text(
-            'Add keywords to help customers find your product',
+            AppStrings.addTagsHint,
             style: _buildSubtitleStyle(context: context),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           _buildTagInput(context, productProvider, product),
-          const SizedBox(height: 12),
+          SizedBox(height: context.h(12)),
           _buildTagChips(context, productProvider, product),
-          const SizedBox(height: 80),
+          SizedBox(height: context.h(80)),
         ],
       ),
     );
@@ -262,11 +262,11 @@ class _BasicTabState extends State<BasicTab> {
         Expanded(
           child: CustomTextFormField(
             controller: tagController,
-            hintText: 'e.g., handmade, organic, premium',
+            hintText: AppStrings.hintTagExample,
             onChanged: (value) {},
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: context.w(12)),
         ElevatedButton(
           onPressed: () {
             final tag = tagController.text.trim();
@@ -283,7 +283,7 @@ class _BasicTabState extends State<BasicTab> {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          child: const Text('Add'),
+          child: Text(AppStrings.addLabel),
         ),
       ],
     );
@@ -304,7 +304,7 @@ class _BasicTabState extends State<BasicTab> {
       children: product.tags.map((tag) {
         return Chip(
           label: Text(tag, style: _buildSubtitleStyle(context: context)),
-          deleteIcon: Icon(Icons.close, size: 16, color: colorScheme.onPrimary),
+          deleteIcon: Icon(Icons.close, size: context.sp(16), color: colorScheme.onPrimary),
           onDeleted: () {
             final newTags = List<String>.from(product.tags)..remove(tag);
             provider.updateTags(newTags);
@@ -318,17 +318,17 @@ class _BasicTabState extends State<BasicTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.only(top: 10, bottom: 10),
+      padding: context.paddingSym(vertical: 10),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.borderRadius(12),
         border: Border.all(color: colorScheme.outline.withOpacity(0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: _buildLabelStyle(context: context, fontSize: 18)),
-          const SizedBox(height: 4),
+          SizedBox(height: context.h(4)),
           Text(subtitle, style: _buildSubtitleStyle(context: context)),
         ],
       ),
@@ -342,7 +342,7 @@ class _BasicTabState extends State<BasicTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return TextStyle(
-      fontSize: fontSize,
+      fontSize: context.sp(fontSize),
       fontWeight: FontWeight.w600,
       color: colorScheme.onSurface,
     );
@@ -352,7 +352,7 @@ class _BasicTabState extends State<BasicTab> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return TextStyle(
-      fontSize: 14,
+      fontSize: context.sp(14),
       color: colorScheme.onSurface.withOpacity(0.7),
     );
   }

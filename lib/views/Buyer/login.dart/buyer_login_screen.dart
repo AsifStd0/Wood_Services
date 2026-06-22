@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/buyer_signup/buyer_signup.dart';
 import 'package:wood_service/views/Buyer/forgot_password/forgot_password.dart';
-import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_provider.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 import 'package:wood_service/widgets/custom_text_style.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -234,7 +235,9 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       height: context.h(54),
                       width: context.w(54),
                       decoration: BoxDecoration(
-                        color: colorScheme.primary,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? colorScheme.primary
+                            : AppColors.brightOrange,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -260,7 +263,12 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                           CustomText(
                             AppStrings.welcomeBuyer,
                             type: CustomTextType.headingLittleLarge,
-                            color: colorScheme.primary,
+                            // color: colorScheme.primary,
+                            // if theme is dark then color: colorScheme.onPrimary else color:
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? colorScheme.onPrimary
+                                : AppColors.brightOrange,
                           ),
                           SizedBox(height: context.h(2)),
                           Text(
@@ -343,7 +351,11 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                           child: Text(
                             AppStrings.forgotPassword,
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.primary,
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? colorScheme.onPrimary
+                                  : AppColors.brightOrange,
                               fontWeight: FontWeight.w600,
                               fontSize: context.sp(14),
                             ),
@@ -359,9 +371,10 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                         child: CustomButtonUtils.login(
                           // color: colorScheme.primary,
                           color: colorScheme.onPrimary,
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.primary,
+                          backgroundColor:
+                              Theme.of(context).brightness == Brightness.dark
+                              ? colorScheme.primary
+                              : AppColors.brightOrange,
                           title: viewModel.isLoginLoading
                               ? AppStrings.loggingIn
                               : AppStrings.login,
@@ -423,27 +436,6 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen>
                       ),
 
                       SizedBox(height: context.h(16)),
-
-                      // Social buttons
-                      Row(
-                        children: [
-                          Expanded(
-                            child: CustomButtonUtils.googleSignIn(
-                              onPressed: () {
-                                // TODO: Add Google sign-in logic
-                              },
-                            ),
-                          ),
-                          SizedBox(width: context.w(12)),
-                          Expanded(
-                            child: CustomButtonUtils.appleSignIn(
-                              onPressed: () {
-                                // TODO: Add Apple sign-in logic
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
@@ -506,6 +498,9 @@ class AuthBottomText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -515,7 +510,9 @@ class AuthBottomText extends StatelessWidget {
           child: Text(
             actionText,
             style: TextStyle(
-              color: Theme.of(context).colorScheme.primary,
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? colorScheme.primary
+                  : AppColors.brightOrange,
               fontWeight: FontWeight.w600,
               fontSize: context.sp(14),
             ),

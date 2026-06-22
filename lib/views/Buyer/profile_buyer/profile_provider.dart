@@ -5,12 +5,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/profile_buyer/profile_service.dart';
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 
 class BuyerProfileViewProvider extends ChangeNotifier {
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
   final BuyerProfileService _profileService;
 
   // Profile data from UserModel
@@ -47,9 +48,9 @@ class BuyerProfileViewProvider extends ChangeNotifier {
 
   // Constructor
   BuyerProfileViewProvider({
-    UnifiedLocalStorageServiceImpl? storage,
+    localStorageServiceImpl? storage,
     BuyerProfileService? profileService,
-  }) : _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>(),
+  }) : _storage = storage ?? locator<localStorageServiceImpl>(),
        _profileService = profileService ?? BuyerProfileService() {
     loadProfile();
     initializeSettings();

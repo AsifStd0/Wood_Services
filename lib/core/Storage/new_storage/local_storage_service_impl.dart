@@ -3,9 +3,10 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wood_service/core/Storage/new_storage/base_local_storage_service.dart';
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 
-class UnifiedLocalStorageServiceImpl implements BaseLocalStorageService {
+class localStorageServiceImpl implements BaseLocalStorageService {
   static const String _userDataKey = 'user_data';
   static const String _tokenKey = 'auth_token';
   static const String _isLoggedInKey = 'is_logged_in';

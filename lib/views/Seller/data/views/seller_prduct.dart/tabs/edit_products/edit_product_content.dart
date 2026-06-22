@@ -40,7 +40,7 @@ class EditProductContent extends StatelessWidget {
             // Main Content
             Column(
               children: [
-                _buildTabBar(viewModel),
+                _buildTabBar(context, viewModel),
                 Expanded(
                   child: IndexedStack(
                     index: viewModel.currentTabIndex,
@@ -62,18 +62,17 @@ class EditProductContent extends StatelessWidget {
     );
   }
 
-  Widget _buildTabBar(SellerProductProvider viewModel) {
+  Widget _buildTabBar(BuildContext context, SellerProductProvider viewModel) {
     final tabs = [AppStrings.basic, AppStrings.pricing, AppStrings.inventory, AppStrings.variants, AppStrings.media];
-    const primaryColor = Color(0xFF667EEA);
-    const completedColor = Color(0xFF6BCF7F);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Colors.grey.withOpacity(0.1))),
+        color: colorScheme.surface,
+        border: Border(bottom: BorderSide(color: colorScheme.outline.withOpacity(0.1))),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.05),
+            color: colorScheme.shadow.withOpacity(0.05),
             blurRadius: 3,
             offset: const Offset(0, 1),
           ),
@@ -85,11 +84,12 @@ class EditProductContent extends StatelessWidget {
           children: List.generate(
             tabs.length,
             (index) => _buildTabItem(
+              context,
               viewModel,
               tabs[index],
               index,
-              primaryColor,
-              completedColor,
+              colorScheme.primary,
+              colorScheme.primary,
             ),
           ),
         ),
@@ -98,6 +98,7 @@ class EditProductContent extends StatelessWidget {
   }
 
   Widget _buildTabItem(
+    BuildContext context,
     SellerProductProvider viewModel,
     String title,
     int index,
@@ -106,11 +107,12 @@ class EditProductContent extends StatelessWidget {
   ) {
     final isActive = viewModel.currentTabIndex == index;
     final isCompleted = index < viewModel.currentTabIndex;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(
       onTap: () => viewModel.setCurrentTab(index),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: context.paddingSym(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
@@ -128,15 +130,15 @@ class EditProductContent extends StatelessWidget {
               primaryColor,
               completedColor,
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: context.w(8)),
             Text(
               title,
               style: TextStyle(
                 color: isActive || isCompleted
                     ? primaryColor
-                    : Colors.grey[600],
+                    : colorScheme.onSurfaceVariant,
                 fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-                fontSize: 14,
+                fontSize: context.sp(14),
               ),
             ),
           ],

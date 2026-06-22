@@ -1,17 +1,18 @@
 // services/buyer_product_service.dart
 import 'dart:developer';
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 
 class BuyerProductService {
   final Dio _dio;
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
 
-  BuyerProductService({Dio? dio, UnifiedLocalStorageServiceImpl? storage})
+  BuyerProductService({Dio? dio, localStorageServiceImpl? storage})
     : _dio = dio ?? locator<Dio>(),
-      _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>();
+      _storage = storage ?? locator<localStorageServiceImpl>();
 
   /// Fetch services/products from API
   /// GET /api/buyer/services?page=1&limit=10&category=...&search=...&minPrice=...&maxPrice=...&location=...&tags=...&inStock=...&sort=...
@@ -62,7 +63,7 @@ class BuyerProductService {
       log('   Query params: $queryParams');
 
       final response = await _dio.get(
-        '/buyer/services',
+        ApiEndpoints.buyerServices,
         queryParameters: queryParams,
       );
 
@@ -187,7 +188,7 @@ class BuyerProductService {
       log('📤 Endpoint: /api/visit-requests');
 
       final response = await _dio.post(
-        '/visit-requests',
+        ApiEndpoints.visitRequests,
         data: body,
         options: Options(
           headers: {

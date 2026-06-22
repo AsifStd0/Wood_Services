@@ -202,7 +202,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(result['message'] ?? AppStrings.failedToPlaceOrder),
-              backgroundColor: Colors.red,
+              backgroundColor: AppColors.error,
               duration: const Duration(seconds: 3),
             ),
           );
@@ -398,7 +398,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
     return Container(
       padding: context.paddingAll(12),
       decoration: BoxDecoration(
-        color: Colors.blue.shade50,
+        color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
         borderRadius: context.borderRadius(12),
       ),
       child: Column(
@@ -450,7 +450,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
           fillcolor: Theme.of(context).colorScheme.surfaceContainerHighest,
         ),
 
-        const SizedBox(height: 12),
+        SizedBox(height: context.h(12)),
 
         CustomTextFormField(
           controller: _locationController,
@@ -462,7 +462,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
           fillcolor: Theme.of(context).colorScheme.surfaceContainerHighest,
         ),
 
-        const SizedBox(height: 12),
+        SizedBox(height: context.h(12)),
 
         // Preferred Date
         InkWell(
@@ -494,13 +494,15 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
                       .toString()
                       .split(' ')[0],
               style: TextStyle(
-                color: _selectedDate != null ? Colors.black : Colors.grey,
+                color: _selectedDate != null
+                    ? Theme.of(context).colorScheme.onSurface
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
         ),
 
-        const SizedBox(height: 12),
+        SizedBox(height: context.h(12)),
 
         // Estimated Duration
         CustomTextFormField(
@@ -513,7 +515,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
           fillcolor: Theme.of(context).colorScheme.surfaceContainerHighest,
         ),
 
-        const SizedBox(height: 12),
+        SizedBox(height: context.h(12)),
 
         CustomTextFormField(
           controller: _specialRequirementsController,
@@ -541,7 +543,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
             color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.h(12)),
 
         // Use Sale Price
         CheckboxListTile(
@@ -565,7 +567,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
           activeColor: Theme.of(context).colorScheme.primary,
         ),
 
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
 
         // Payment Method
         Text(
@@ -632,7 +634,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
           Text(
             AppStrings.priceSummary,
             style: TextStyle(
-              fontSize: 18,
+              fontSize: context.sp(18),
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,
             ),
@@ -648,7 +650,7 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
             '\$${subtotal.toStringAsFixed(2)}',
           ),
           _buildPriceRow(
-            'Tax (${widget.product.taxRate ?? 0}%)',
+            AppStrings.taxLabel.replaceFirst('%s', '${widget.product.taxRate ?? 0}'),
             '\$${tax.toStringAsFixed(2)}',
           ),
           const Divider(),
@@ -754,8 +756,8 @@ class _BuyNowBottomSheetState extends State<BuyNowBottomSheet> {
               ),
               child: _isLoading
                   ? SizedBox(
-                      height: 20,
-                      width: 20,
+                      height: context.h(20),
+                      width: context.w(20),
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation<Color>(

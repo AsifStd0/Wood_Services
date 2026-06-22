@@ -1,18 +1,19 @@
 // services/notification_service.dart
 import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/models/seller_notificaion_model.dart';
 
 class NotificationService {
   final Dio _dio;
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
 
-  NotificationService({Dio? dio, UnifiedLocalStorageServiceImpl? storage})
+  NotificationService({Dio? dio, localStorageServiceImpl? storage})
     : _dio = dio ?? locator<Dio>(),
-      _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>();
+      _storage = storage ?? locator<localStorageServiceImpl>();
 
   String? _getToken() {
     try {
@@ -34,7 +35,7 @@ class NotificationService {
       }
 
       final response = await _dio.get(
-        '/notifications',
+        ApiEndpoints.notifications,
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -88,7 +89,7 @@ class NotificationService {
       }
 
       final response = await _dio.put(
-        '/notifications/$notificationId/read',
+        ApiEndpoints.notificationRead(notificationId),
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -136,7 +137,7 @@ class NotificationService {
       }
 
       final response = await _dio.put(
-        '/notifications/read-all',
+        ApiEndpoints.notificationsReadAll,
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -184,7 +185,7 @@ class NotificationService {
       }
 
       final response = await _dio.delete(
-        '/notifications/$notificationId',
+        ApiEndpoints.notificationById(notificationId),
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -220,32 +221,32 @@ class NotificationService {
   }
 
   /// POST /fcm-token - Register FCM device token for push notifications
-  Future<bool> registerFcmToken(String deviceToken) async {
-    try {
-      log('📱 Registering FCM token...');
+  // Future<bool> registerFcmToken(String deviceToken) async {
+  //   try {
+  //     log('📱 Registering FCM token...');
 
-      final token = _getToken();
-      if (token == null || token.isEmpty) return false;
+  //     final token = _getToken();
+  //     if (token == null || token.isEmpty) return false;
 
-      await _dio.post(
-        ApiEndpoints.fcmToken,
-        data: {'device_token': deviceToken},
-        options: Options(
-          headers: {
-            'Authorization': 'Bearer $token',
-            'Accept': 'application/json',
-          },
-        ),
-      );
+  //     await _dio.post(
+  //       ApiEndpoints.fcmToken,
+  //       data: {'device_token': deviceToken},
+  //       options: Options(
+  //         headers: {
+  //           'Authorization': 'Bearer $token',
+  //           'Accept': 'application/json',
+  //         },
+  //       ),
+  //     );
 
-      log('✅ FCM token registered');
-      return true;
-    } on DioException catch (e) {
-      log('❌ Dio error registering FCM token: ${e.message}');
-      return false;
-    } catch (e) {
-      log('❌ Error registering FCM token: $e');
-      return false;
-    }
-  }
+  //     log('✅ FCM token registered');
+  //     return true;
+  //   } on DioException catch (e) {
+  //     log('❌ Dio error registering FCM token: ${e.message}');
+  //     return false;
+  //   } catch (e) {
+  //     log('❌ Error registering FCM token: $e');
+  //     return false;
+  //   }
+  // }
 }

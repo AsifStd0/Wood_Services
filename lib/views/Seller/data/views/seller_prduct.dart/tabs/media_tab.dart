@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_provider.dart';
@@ -30,7 +31,7 @@ class _MediaTabState extends State<MediaTab> {
                 AppStrings.mediaGallery,
                 AppStrings.uploadProductMedia,
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: context.h(24)),
 
               // Featured Image
               _buildMediaSection(
@@ -43,7 +44,7 @@ class _MediaTabState extends State<MediaTab> {
                   productProvider.product.images,
                 ),
               ),
-              const SizedBox(height: 32),
+              SizedBox(height: context.h(32)),
 
               // Existing Images (for edit mode)
               if (productProvider.existingImageUrls.isNotEmpty) ...[
@@ -57,7 +58,7 @@ class _MediaTabState extends State<MediaTab> {
                     productProvider.existingImageUrls,
                   ),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: context.h(32)),
               ],
 
               // Image Gallery
@@ -70,7 +71,7 @@ class _MediaTabState extends State<MediaTab> {
                   productProvider.product.images,
                 ),
               ),
-              const SizedBox(height: 32),
+              SizedBox(height: context.h(32)),
 
               // Uploaded Images Preview
               if (productProvider.selectedImages.isNotEmpty) ...[
@@ -78,7 +79,7 @@ class _MediaTabState extends State<MediaTab> {
                   productProvider,
                   productProvider.product.images,
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: context.h(32)),
               ],
 
               // Validation message
@@ -86,20 +87,20 @@ class _MediaTabState extends State<MediaTab> {
                   productProvider.selectedImages.isEmpty &&
                   productProvider.existingImageUrls.isEmpty)
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: context.paddingAll(12),
                   decoration: BoxDecoration(
-                    color: Colors.orange[50],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orange),
+                    color: AppColors.warning.withOpacity(0.15),
+                    borderRadius: context.borderRadius(8),
+                    border: Border.all(color: AppColors.warning),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.warning, color: Colors.orange[800]),
-                      const SizedBox(width: 8),
+                      Icon(Icons.warning, color: AppColors.warning, size: context.sp(24)),
+                      SizedBox(width: context.w(8)),
                       Expanded(
                         child: Text(
-                          'Please upload at least one product image before ${productProvider.isEditMode ? "updating" : "publishing"}',
-                          style: TextStyle(color: Colors.orange[800]),
+                          AppStrings.uploadOneImageRequired.replaceFirst('%s', productProvider.isEditMode ? AppStrings.updating : AppStrings.publishing),
+                          style: TextStyle(color: AppColors.warning, fontSize: context.sp(14)),
                         ),
                       ),
                     ],
@@ -112,7 +113,7 @@ class _MediaTabState extends State<MediaTab> {
         // Loading overlay
         if (productProvider.isLoading)
           Container(
-            color: Colors.black54,
+            color: Theme.of(context).colorScheme.scrim.withOpacity(0.7),
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

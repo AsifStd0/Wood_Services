@@ -4,12 +4,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:http/http.dart' as http;
 // import 'package:cached_network_image/cached_network_image.dart';
 
 // lib/views/Buyer/widgets/reviews_preview_section.dart
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 
 class ReviewsPreviewSection extends StatefulWidget {
   final String productId;
@@ -104,7 +105,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
   }
 
   Future<String?> _getToken() async {
-    final storage = UnifiedLocalStorageServiceImpl();
+    final storage = localStorageServiceImpl();
     await storage.initialize();
     return storage.getToken();
   }
@@ -132,7 +133,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                     ),
                   ),
                   if (totalReviews > 0) ...[
-                    const SizedBox(height: 4),
+                    SizedBox(height: context.h(4)),
                     Row(
                       children: [
                         // Star Rating
@@ -143,24 +144,32 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                                 : index < averageRating.ceil()
                                 ? Icons.star_half
                                 : Icons.star_border,
-                            size: 18,
-                            color: Colors.amber,
+                            size: context.sp(18),
+                            color: AppColors.warning,
                           );
                         }),
-                        const SizedBox(width: 8),
+                        SizedBox(width: context.w(8)),
                         Text(
                           averageRating.toStringAsFixed(1),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 18,
+                            fontSize: context.sp(18),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: context.w(8)),
                         Text(
-                          '($totalReviews ${totalReviews == 1 ? 'review' : 'reviews'})',
+                          totalReviews == 1
+                              ? AppStrings.reviewsCountFormat.replaceFirst(
+                                  '%s',
+                                  '$totalReviews',
+                                )
+                              : AppStrings.reviewsCountPluralFormat
+                                    .replaceFirst('%s', '$totalReviews'),
                           style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[600],
+                            fontSize: context.sp(14),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -168,7 +177,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
 
                     // Rating Distribution (Optional)
                     if (_stats['ratingDistribution'] != null) ...[
-                      const SizedBox(height: 8),
+                      SizedBox(height: context.h(8)),
                       _buildRatingDistribution(),
                     ],
                   ],
@@ -178,7 +187,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
           ],
         ),
 
-        const SizedBox(height: 20),
+        SizedBox(height: context.h(20)),
 
         // Loading State
         if (_isLoading)
@@ -198,19 +207,19 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                   children: [
                     Icon(
                       Icons.error_outline,
-                      size: 48,
+                      size: context.sp(48),
                       color: colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: context.h(12)),
                     Text(
                       AppStrings.unableToLoadReviews,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.sp(16),
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: context.h(8)),
                     ElevatedButton(
                       onPressed: _loadReviews,
                       child: Text(AppStrings.retry),
@@ -234,23 +243,23 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                   children: [
                     Icon(
                       Icons.reviews_outlined,
-                      size: 48,
+                      size: context.sp(48),
                       color: colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: context.h(12)),
                     Text(
                       AppStrings.noReviews,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.sp(16),
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: context.h(8)),
                     Text(
                       AppStrings.beFirstToReview,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: context.sp(14),
                         color: colorScheme.onSurfaceVariant,
                       ),
                       textAlign: TextAlign.center,
@@ -269,7 +278,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                   children: [
                     ProductReviewWidget(review: review),
                     if (_reviews.indexOf(review) < _reviews.length - 1)
-                      const SizedBox(height: 16),
+                      SizedBox(height: context.h(16)),
                   ],
                 );
               }),
@@ -281,35 +290,48 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
 
   Widget _buildRatingDistribution() {
     final distribution = _stats['ratingDistribution'] ?? {};
+    final theme = Theme.of(context);
 
     return Column(
       children: [
         for (int rating = 5; rating >= 1; rating--)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            padding: context.paddingSym(vertical: 2),
             child: Row(
               children: [
                 Text(
                   '$rating',
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: context.sp(14),
+                  ),
                 ),
-                const SizedBox(width: 8),
-                Icon(Icons.star, size: 16, color: Colors.amber),
-                const SizedBox(width: 8),
+                SizedBox(width: context.w(8)),
+                Icon(
+                  Icons.star,
+                  size: context.sp(16),
+                  color: AppColors.warning,
+                ),
+                SizedBox(width: context.w(8)),
                 Expanded(
                   child: LinearProgressIndicator(
                     value:
                         (distribution['$rating'] ?? 0) / (_stats['total'] ?? 1),
-                    backgroundColor: Colors.grey[200],
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.amber),
-                    minHeight: 6,
-                    borderRadius: BorderRadius.circular(3),
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.warning,
+                    ),
+                    minHeight: context.h(6),
+                    borderRadius: BorderRadius.circular(context.r(3)),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.w(8)),
                 Text(
                   '${((distribution['$rating'] ?? 0) / (_stats['total'] ?? 1) * 100).toInt()}%',
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -331,7 +353,7 @@ class ProductReviewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buyerName = review['buyerName'] ?? 'Anonymous';
+    final buyerName = review['buyerName'] ?? AppStrings.anonymous;
     final rating = review['rating'] ?? 0;
     final comment = review['comment'] ?? '';
     final title = review['title'] ?? '';
@@ -353,16 +375,17 @@ class ProductReviewWidget extends StatelessWidget {
       }
     }
 
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.only(bottom: 12),
+      padding: context.paddingAll(16),
+      margin: context.marginOnly(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        color: colorScheme.surface,
+        borderRadius: context.borderRadius(12),
+        border: Border.all(color: colorScheme.outlineVariant),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: colorScheme.shadow.withOpacity(0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -377,16 +400,18 @@ class ProductReviewWidget extends StatelessWidget {
             children: [
               // Buyer Avatar
               Container(
-                width: 40,
-                height: 40,
+                width: context.w(40),
+                height: context.h(40),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.grey[300]!),
+                  border: Border.all(color: colorScheme.outlineVariant),
                 ),
-                child: ClipOval(child: _buildAvatar(fullImageUrl, buyerName)),
+                child: ClipOval(
+                  child: _buildAvatar(context, fullImageUrl, buyerName),
+                ),
               ),
 
-              const SizedBox(width: 12),
+              SizedBox(width: context.w(12)),
 
               // Buyer Info
               Expanded(
@@ -398,9 +423,9 @@ class ProductReviewWidget extends StatelessWidget {
                         Expanded(
                           child: Text(
                             buyerName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              fontSize: 16,
+                              fontSize: context.sp(16),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -410,29 +435,29 @@ class ProductReviewWidget extends StatelessWidget {
                         // Verified Purchase Badge
                         if (verifiedPurchase && showVerifiedBadge)
                           Container(
-                            padding: const EdgeInsets.symmetric(
+                            padding: context.paddingSym(
                               horizontal: 6,
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.green[50],
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: Colors.green),
+                              color: AppColors.success.withOpacity(0.15),
+                              borderRadius: context.borderRadius(4),
+                              border: Border.all(color: AppColors.success),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.verified_rounded,
-                                  size: 12,
-                                  color: Colors.green[700],
+                                  size: context.sp(12),
+                                  color: AppColors.success,
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: context.w(4)),
                                 Text(
-                                  'Verified',
+                                  AppStrings.verified,
                                   style: TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.green[800],
+                                    fontSize: context.sp(10),
+                                    color: AppColors.success,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -442,7 +467,7 @@ class ProductReviewWidget extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 4),
+                    SizedBox(height: context.h(4)),
 
                     // Rating Stars
                     Row(
@@ -453,20 +478,20 @@ class ProductReviewWidget extends StatelessWidget {
                               : (rating as num).toInt();
                           return Icon(
                             index < ratingInt ? Icons.star : Icons.star_border,
-                            size: 18,
+                            size: context.sp(18),
                             color: index < ratingInt
-                                ? Colors.amber
-                                : Colors.grey[400],
+                                ? AppColors.warning
+                                : colorScheme.onSurfaceVariant,
                           );
                         }),
-                        const SizedBox(width: 8),
+                        SizedBox(width: context.w(8)),
                         Text(
                           (rating is int)
                               ? rating.toString()
                               : (rating as num).toStringAsFixed(1),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                            fontSize: context.sp(14),
                           ),
                         ),
                       ],
@@ -475,7 +500,10 @@ class ProductReviewWidget extends StatelessWidget {
                     // Review Date
                     Text(
                       _formatDate(createdAt),
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      style: TextStyle(
+                        fontSize: context.sp(12),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -483,41 +511,44 @@ class ProductReviewWidget extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 12),
+          SizedBox(height: context.h(12)),
 
           // Review Title (if exists)
           if (title.isNotEmpty) ...[
             Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: context.sp(15),
+              ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.h(8)),
           ],
 
           // Review Comment
           Text(
             comment,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: context.sp(14),
               height: 1.5,
-              color: Colors.grey[800],
+              color: colorScheme.onSurface,
             ),
           ),
 
           // Product Name (Optional)
           if (productName.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: context.h(8)),
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: context.paddingAll(6),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(6),
+                color: colorScheme.surfaceContainerHighest,
+                borderRadius: context.borderRadius(6),
               ),
               child: Text(
-                'Purchased: $productName',
+                AppStrings.purchasedLabel.replaceFirst('%s', productName),
                 style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
+                  fontSize: context.sp(12),
+                  color: colorScheme.onSurfaceVariant,
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -526,14 +557,28 @@ class ProductReviewWidget extends StatelessWidget {
 
           // Helpful Votes
           if (helpfulCount > 0) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: context.h(12)),
             Row(
               children: [
-                Icon(Icons.thumb_up_rounded, size: 16, color: Colors.grey[600]),
-                const SizedBox(width: 6),
+                Icon(
+                  Icons.thumb_up_rounded,
+                  size: context.sp(16),
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                SizedBox(width: context.w(6)),
                 Text(
-                  '$helpfulCount ${helpfulCount == 1 ? 'person' : 'people'} found this helpful',
-                  style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                  AppStrings.foundHelpfulFormat
+                      .replaceFirst('%s', '$helpfulCount')
+                      .replaceFirst(
+                        '%s',
+                        helpfulCount == 1
+                            ? AppStrings.personFoundHelpful
+                            : AppStrings.peopleFoundHelpful,
+                      ),
+                  style: TextStyle(
+                    fontSize: context.sp(13),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -543,7 +588,7 @@ class ProductReviewWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar(String? imageUrl, String buyerName) {
+  Widget _buildAvatar(BuildContext ctx, String? imageUrl, String buyerName) {
     if (imageUrl != null && imageUrl.isNotEmpty) {
       // Validate and fix the image URL
       final String fixedImageUrl = _fixImageUrl(imageUrl);
@@ -551,8 +596,8 @@ class ProductReviewWidget extends StatelessWidget {
       return Image.network(
         fixedImageUrl,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildInitialsAvatar(buyerName);
+        errorBuilder: (_, error, stackTrace) {
+          return _buildInitialsAvatar(ctx, buyerName);
         },
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
@@ -567,20 +612,21 @@ class ProductReviewWidget extends StatelessWidget {
         },
       );
     } else {
-      return _buildInitialsAvatar(buyerName);
+      return _buildInitialsAvatar(ctx, buyerName);
     }
   }
 
-  Widget _buildInitialsAvatar(String buyerName) {
+  Widget _buildInitialsAvatar(BuildContext ctx, String buyerName) {
+    final colorScheme = Theme.of(ctx).colorScheme;
     return Container(
-      color: Colors.blue[100],
+      color: colorScheme.primaryContainer.withOpacity(0.5),
       child: Center(
         child: Text(
           buyerName.isNotEmpty ? buyerName[0].toUpperCase() : '?',
           style: TextStyle(
-            color: Colors.blue[700],
+            color: colorScheme.primary,
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: ctx.sp(16),
           ),
         ),
       ),

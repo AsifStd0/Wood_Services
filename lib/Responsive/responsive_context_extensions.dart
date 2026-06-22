@@ -49,14 +49,13 @@ extension ResponsiveContextExtension on BuildContext {
     double? top,
     double? right,
     double? bottom,
-  }) =>
-      ResponsiveSize.paddingOnly(
-        this,
-        left: left,
-        top: top,
-        right: right,
-        bottom: bottom,
-      );
+  }) => ResponsiveSize.paddingOnly(
+    this,
+    left: left,
+    top: top,
+    right: right,
+    bottom: bottom,
+  );
 
   EdgeInsets marginAll(double value) => ResponsiveSize.marginAll(this, value);
 
@@ -72,14 +71,13 @@ extension ResponsiveContextExtension on BuildContext {
     double? top,
     double? right,
     double? bottom,
-  }) =>
-      ResponsiveSize.marginOnly(
-        this,
-        left: left,
-        top: top,
-        right: right,
-        bottom: bottom,
-      );
+  }) => ResponsiveSize.marginOnly(
+    this,
+    left: left,
+    top: top,
+    right: right,
+    bottom: bottom,
+  );
 
   BorderRadius borderRadius(double radius) =>
       ResponsiveSize.borderRadius(this, radius);

@@ -175,7 +175,10 @@ class ShopPreviewCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            AppStrings.productsCount.replaceFirst('%s', '$totalProducts'),
+                            AppStrings.productsCount.replaceFirst(
+                              '%s',
+                              '$totalProducts',
+                            ),
                             style: TextStyle(
                               fontSize: 11,
                               color: Colors.grey.shade600,
@@ -314,31 +317,10 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
     }
   }
 
-  // Future<void> _loadMyVisitRequests() async {
-  //   try {
-  //     final viewModel = Provider.of<BuyerHomeViewProvider>(context, listen: false);
-  //     _myVisitRequests = await viewModel.getMyVisitRequests();
-
-  //     // Update local status based on actual requests
-  //     final sellerId = widget.product.sellerId?.toString();
-  //     if (sellerId != null) {
-  //       final myRequest = _myVisitRequests.firstWhere(
-  //         (req) => req['seller']?['id'] == sellerId,
-  //         orElse: () => {},
-  //       );
-
-  //       if (myRequest.isNotEmpty) {
-  //         setState(() {
-  //           _visitStatus = myRequest['status']?.toString();
-  //         });
-  //       }
-  //     }
-  //   } catch (error) {
-  //     print('Error loading visit requests: $error');
-  //   }
-  // }
-
-  Future<void> _requestVisit() async {
+  Future<void> _requestVisit({
+    required String preferredDate,
+    required String preferredTime,
+  }) async {
     // API uses serviceId (product/service ID), not sellerId
     final serviceId = widget.product.id;
     final sellerId = widget.product.sellerId?.toString();
@@ -381,7 +363,8 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
         description: description, // Use description instead of message
         message: description, // Keep for backward compatibility
         address: address, // Optional address
-        preferredDate: _selectedDate,
+        preferredDate: preferredDate,
+
         preferredTime: _selectedTime,
         specialRequirements: null, // Can be added to UI if needed
         context: context,
@@ -496,89 +479,108 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Request Shop Visit'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Request to visit: ${widget.product.sellerInfo?['businessName'] ?? 'Unknown Shop'}',
-                style: const TextStyle(fontSize: 14),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Message field
-              TextField(
-                controller: _messageController,
-                decoration: InputDecoration(
-                  labelText: 'Message (Optional)',
-                  hintText: 'Tell the seller why you want to visit...',
-                  border: OutlineInputBorder(),
-                  fillColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
+        content: StatefulBuilder(
+          builder: (context, setState) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Request to visit: ${widget.product.sellerInfo?['businessName'] ?? 'Unknown Shop'}',
+                  style: const TextStyle(fontSize: 14),
                 ),
-                maxLines: 3,
-              ),
+                const SizedBox(height: 16),
 
-              const SizedBox(height: 16),
-
-              // Date picker
-              ElevatedButton.icon(
-                onPressed: () async {
-                  final selectedDate = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.now(),
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
-                  );
-                  if (selectedDate != null) {
-                    setState(() {
-                      _selectedDate =
-                          '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
-                    });
-                  }
-                },
-                icon: Icon(
-                  Icons.calendar_today,
-                  color: Theme.of(context).colorScheme.primary,
+                // Message field
+                TextField(
+                  controller: _messageController,
+                  decoration: InputDecoration(
+                    labelText: 'Message (Optional)',
+                    hintText: 'Tell the seller why you want to visit...',
+                    border: OutlineInputBorder(),
+                    fillColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
+                  ),
+                  maxLines: 3,
                 ),
-                label: Text(
-                  _selectedDate ?? 'Select Preferred Date',
-                  style: TextStyle(
+                const SizedBox(height: 16),
+
+                // Date picker
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  onPressed: () async {
+                    final selectedDate = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                    );
+                    if (selectedDate != null) {
+                      setState(() {
+                        _selectedDate =
+                            '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+                      });
+                    }
+                  },
+                  icon: Icon(
+                    Icons.calendar_today,
                     color: Theme.of(context).colorScheme.primary,
                   ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Time picker
-              ElevatedButton.icon(
-                onPressed: () async {
-                  final selectedTime = await showTimePicker(
-                    context: context,
-                    initialTime: TimeOfDay.now(),
-                  );
-                  if (selectedTime != null) {
-                    setState(() {
-                      _selectedTime =
-                          '${selectedTime.hour}:${selectedTime.minute.toString().padLeft(2, '0')}';
-                    });
-                  }
-                },
-                icon: Icon(
-                  Icons.access_time,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                label: Text(
-                  _selectedTime ?? 'Select Preferred Time',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
+                  label: Text(
+                    _selectedDate ?? 'Select Preferred Date',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+
+                // Time picker
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  onPressed: () async {
+                    final selectedTime = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.now(),
+                    );
+                    if (selectedTime != null) {
+                      setState(() {
+                        _selectedTime = selectedTime.format(context);
+                      });
+                      print(_selectedTime); // debug check
+                    }
+                  },
+                  icon: Icon(
+                    Icons.access_time,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  label: Text(
+                    _selectedTime ?? 'Select Preferred Time',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -590,7 +592,23 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
             ),
           ),
           ElevatedButton(
-            onPressed: _isRequestingVisit ? null : _requestVisit,
+            onPressed: () {
+              if (_selectedDate != null && _selectedTime != null) {
+                _requestVisit(
+                  preferredDate: _selectedDate!,
+                  preferredTime: _selectedTime!,
+                );
+                Navigator.pop(context);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Please select both date and time'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            },
+            //  _isRequestingVisit ? null : _requestVisit,
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.primary,
               foregroundColor: Theme.of(context).colorScheme.onPrimary,

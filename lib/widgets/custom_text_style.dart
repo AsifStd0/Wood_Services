@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 
 class AppCustomTextStyle {
   // Headline Text Styles
   static TextStyle headlineLarge(BuildContext context) {
     return Theme.of(context).textTheme.headlineLarge?.copyWith(
-          fontSize: 32,
+          fontSize: context.sp(32),
           fontWeight: FontWeight.w400,
           color: AppColors.textPrimary,
         ) ??
-        const TextStyle(
-          fontSize: 32,
+        TextStyle(
+          fontSize: context.sp(32),
           fontWeight: FontWeight.w400,
           color: AppColors.textPrimary,
         );
@@ -18,12 +19,12 @@ class AppCustomTextStyle {
 
   static TextStyle headlineMedium(BuildContext context) {
     return Theme.of(context).textTheme.headlineMedium?.copyWith(
-          fontSize: 28,
+          fontSize: context.sp(28),
           fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,
         ) ??
-        const TextStyle(
-          fontSize: 28,
+        TextStyle(
+          fontSize: context.sp(28),
           fontWeight: FontWeight.w400,
           color: AppColors.textPrimary,
         );
@@ -31,12 +32,12 @@ class AppCustomTextStyle {
 
   static TextStyle headlineSmall(BuildContext context) {
     return Theme.of(context).textTheme.headlineSmall?.copyWith(
-          fontSize: 24,
+          fontSize: context.sp(24),
           fontWeight: FontWeight.w400,
           color: AppColors.textPrimary,
         ) ??
-        const TextStyle(
-          fontSize: 24,
+        TextStyle(
+          fontSize: context.sp(24),
           fontWeight: FontWeight.w400,
           color: AppColors.textPrimary,
         );
@@ -45,12 +46,12 @@ class AppCustomTextStyle {
   // Title Text Styles
   static TextStyle titleLarge(BuildContext context) {
     return Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontSize: 22,
+          fontSize: context.sp(22),
           fontWeight: FontWeight.w400,
           color: AppColors.textPrimary,
         ) ??
-        const TextStyle(
-          fontSize: 22,
+        TextStyle(
+          fontSize: context.sp(22),
           fontWeight: FontWeight.w400,
           color: AppColors.textPrimary,
         );
@@ -58,13 +59,13 @@ class AppCustomTextStyle {
 
   static TextStyle titleMedium(BuildContext context) {
     return Theme.of(context).textTheme.titleMedium?.copyWith(
-          fontSize: 16,
+          fontSize: context.sp(16),
           fontWeight: FontWeight.w500,
           letterSpacing: 0.15,
           color: AppColors.textPrimary,
         ) ??
-        const TextStyle(
-          fontSize: 16,
+        TextStyle(
+          fontSize: context.sp(16),
           fontWeight: FontWeight.w500,
           letterSpacing: 0.15,
           color: AppColors.textPrimary,
@@ -74,13 +75,13 @@ class AppCustomTextStyle {
   // Body Text Styles
   static TextStyle bodyLarge(BuildContext context) {
     return Theme.of(context).textTheme.bodyLarge?.copyWith(
-          fontSize: 16,
+          fontSize: context.sp(16),
           fontWeight: FontWeight.w400,
           letterSpacing: 0.5,
           color: AppColors.textPrimary,
         ) ??
-        const TextStyle(
-          fontSize: 16,
+        TextStyle(
+          fontSize: context.sp(16),
           fontWeight: FontWeight.w400,
           letterSpacing: 0.5,
           color: AppColors.textPrimary,
@@ -89,13 +90,13 @@ class AppCustomTextStyle {
 
   static TextStyle bodyMedium(BuildContext context) {
     return Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontSize: 14,
+          fontSize: context.sp(14),
           fontWeight: FontWeight.w400,
           letterSpacing: 0.25,
           color: AppColors.textPrimary,
         ) ??
-        const TextStyle(
-          fontSize: 14,
+        TextStyle(
+          fontSize: context.sp(14),
           fontWeight: FontWeight.w400,
           letterSpacing: 0.25,
           color: AppColors.textPrimary,
@@ -120,7 +121,7 @@ class AppCustomTextStyle {
     return bodyMedium(context).copyWith(
       fontWeight: FontWeight.w500,
       color: AppColors.white,
-      fontSize: 17,
+      fontSize: context.sp(17),
     );
   }
 

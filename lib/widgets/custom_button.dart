@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 
 enum ButtonType { primary, secondary, outline, textButton, buyButton }
@@ -140,29 +141,29 @@ class CustomButton extends StatelessWidget {
     }
   }
 
-  double _getBorderRadius() {
+  double _getBorderRadius(BuildContext context) {
     return borderRadius ??
         (size == ButtonSize.small
-            ? 6.0
+            ? context.r(6)
             : size == ButtonSize.medium
-            ? 8.0
+            ? context.r(8)
             : size == ButtonSize.large
-            ? 12.0
-            : 16.0);
+            ? context.r(12)
+            : context.r(16));
   }
 
-  EdgeInsetsGeometry _getPadding() {
+  EdgeInsetsGeometry _getPadding(BuildContext context) {
     if (padding != null) return padding!;
 
     switch (size) {
       case ButtonSize.small:
-        return const EdgeInsets.symmetric(horizontal: 12, vertical: 8);
+        return context.paddingSym(horizontal: 12, vertical: 8);
       case ButtonSize.medium:
-        return const EdgeInsets.symmetric(horizontal: 16, vertical: 12);
+        return context.paddingSym(horizontal: 16, vertical: 12);
       case ButtonSize.large:
-        return const EdgeInsets.symmetric(horizontal: 20, vertical: 16);
+        return context.paddingSym(horizontal: 20, vertical: 16);
       case ButtonSize.extraLarge:
-        return const EdgeInsets.symmetric(horizontal: 24, vertical: 20);
+        return context.paddingSym(horizontal: 24, vertical: 20);
     }
   }
 
@@ -224,8 +225,8 @@ class CustomButton extends StatelessWidget {
     final borderColor = _isEnabled
         ? _getBorderColor(context)
         : _getDisabledBorderColor(context);
-    final borderRadius = _getBorderRadius();
-    final padding = _getPadding();
+    final borderRadius = _getBorderRadius(context);
+    final padding = _getPadding(context);
     final elevation = _getElevation();
 
     return SizedBox(
@@ -241,7 +242,7 @@ class CustomButton extends StatelessWidget {
           elevation: elevation,
           padding: padding,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(borderRadius),
+            borderRadius: context.borderRadius(borderRadius),
             side: BorderSide(color: borderColor, width: borderWidth),
           ),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -257,7 +258,7 @@ class CustomButton extends StatelessWidget {
                 children: [
                   if (prefixIcon != null) ...[
                     prefixIcon!,
-                    const SizedBox(width: 8),
+                    SizedBox(width: context.w(8)),
                   ],
                   Flexible(
                     child: DefaultTextStyle(
@@ -266,7 +267,7 @@ class CustomButton extends StatelessWidget {
                     ),
                   ),
                   if (suffixIcon != null) ...[
-                    const SizedBox(width: 8),
+                    SizedBox(width: context.w(8)),
                     suffixIcon!,
                   ],
                 ],
@@ -275,8 +276,8 @@ class CustomButton extends StatelessWidget {
             if (isLoading)
               Positioned.fill(
                 child: SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: context.w(20),
+                  height: context.h(20),
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(foregroundColor),

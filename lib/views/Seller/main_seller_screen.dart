@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:wood_service/app/app_theme_provider.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_outer_messages_screen.dart';
-import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
+import 'package:wood_service/app/app_theme_provider.dart';
+import 'package:wood_service/chats_global/buyer_outer_messages_screen.dart';
+import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/views/Seller/data/views/order_data/order_screen_seller.dart';
 import 'package:wood_service/views/Seller/data/views/seller_home/seller_home_screen.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/add_product_screen.dart';
@@ -54,13 +54,22 @@ class _MainSellerScreenState extends State<MainSellerScreen> {
         selectedItemColor: Colors.blue,
         unselectedItemColor: Colors.grey,
         items: [
-          BottomNavigationBarItem(icon: Icon(Icons.home, size: context.sp(24)), label: AppStrings.home),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home, size: context.sp(24)),
+            label: AppStrings.home,
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.shopping_bag, size: context.sp(24)),
             label: AppStrings.orders,
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.add, size: context.sp(24)), label: AppStrings.add),
-          BottomNavigationBarItem(icon: Icon(Icons.chat, size: context.sp(24)), label: AppStrings.chat),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.add, size: context.sp(24)),
+            label: AppStrings.add,
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.chat, size: context.sp(24)),
+            label: AppStrings.chat,
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.settings, size: context.sp(24)),
             label: AppStrings.settings,

@@ -2,13 +2,13 @@ import 'dart:developer' as developer;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
-import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
-import 'package:wood_service/views/Buyer/buyer_main/buyer_main.dart';
+import 'package:wood_service/views/Buyer/Buyer_main/buyer_main.dart';
 import 'package:wood_service/views/Buyer/payment/rating/review_provider.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
@@ -46,21 +46,21 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
   bool _isLoading = false;
   final List<File> _selectedImages = []; // Up to 5 images
 
-  final List<String> _ratingTitles = [
-    'Very Dissatisfied',
-    'Dissatisfied',
-    'Neutral',
-    'Satisfied',
-    'Very Satisfied',
-  ];
+  List<String> _getRatingTitles() => [
+        AppStrings.veryDissatisfied,
+        AppStrings.dissatisfied,
+        AppStrings.neutral,
+        AppStrings.satisfied,
+        AppStrings.verySatisfied,
+      ];
 
-  final List<Color> _ratingColors = [
-    Colors.red,
-    Colors.orange,
-    Colors.yellow,
-    Colors.lightGreen,
-    Colors.green,
-  ];
+  List<Color> _getRatingColors() => [
+        AppColors.error,
+        AppColors.warning,
+        AppColors.yellowButton,
+        AppColors.primaryLight,
+        AppColors.success,
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -86,23 +86,23 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
           children: [
             // Header
             _buildHeaderSection(),
-            const SizedBox(height: 15),
+            SizedBox(height: context.h(15)),
 
             // Order Info
             _buildOrderInfo(),
-            const SizedBox(height: 15),
+            SizedBox(height: context.h(15)),
 
             // Rating Section
             _buildRatingSection(),
-            const SizedBox(height: 15),
+            SizedBox(height: context.h(15)),
 
             // Review Section
             _buildReviewSection(),
-            const SizedBox(height: 15),
+            SizedBox(height: context.h(15)),
 
             // Image Upload Section
             _buildImageUploadSection(),
-            const SizedBox(height: 10),
+            SizedBox(height: context.h(10)),
 
             // Submit Button
             _buildSubmitButton(),
@@ -118,14 +118,14 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
       child: _isLoading
           ? CustomButtonUtils.login(
               backgroundColor: AppColors.brightOrange.withOpacity(0.7),
-              title: 'Submitting...',
+              title: AppStrings.submitting,
               onPressed: null,
               child: SizedBox(
-                height: 20,
-                width: 20,
+                height: context.h(20),
+                width: context.w(20),
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
                 ),
               ),
             )
@@ -133,8 +133,8 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
               backgroundColor:
                   (_selectedRating > 0 && _reviewController.text.isNotEmpty)
                   ? AppColors.brightOrange
-                  : Colors.grey.shade400,
-              title: 'Submit Review',
+                  : AppColors.mediumGrey,
+              title: AppStrings.submitReview,
               onPressed:
                   (_selectedRating > 0 && _reviewController.text.isNotEmpty)
                   ? _submitReview
@@ -146,9 +146,9 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
   Future<void> _submitReview() async {
     if (_selectedRating == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a rating'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: Text(AppStrings.pleaseSelectRating),
+          backgroundColor: AppColors.warning,
         ),
       );
       return;
@@ -156,9 +156,9 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
 
     if (_reviewController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please write a review comment'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: Text(AppStrings.pleaseWriteReviewComment),
+          backgroundColor: AppColors.warning,
         ),
       );
       return;
@@ -192,7 +192,7 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result['message'] ?? 'Failed to submit review'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.error,
             duration: const Duration(seconds: 3),
           ),
         );
@@ -214,9 +214,9 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
   Future<void> _pickImages() async {
     if (_selectedImages.length >= 5) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('You can only upload up to 5 images'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: Text(AppStrings.onlyUploadMaxImages),
+          backgroundColor: AppColors.warning,
         ),
       );
       return;
@@ -241,9 +241,9 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Only $remainingSlots image(s) added (max 5 allowed)',
+                AppStrings.onlyNImagesAdded.replaceAll('%s', '$remainingSlots'),
               ),
-              backgroundColor: Colors.orange,
+              backgroundColor: AppColors.warning,
             ),
           );
         }
@@ -266,19 +266,24 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
   }
 
   Widget _buildImageUploadSection() {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Upload Images (Optional)',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 6),
         Text(
-          'Add photos to your review (up to 5 images)',
-          style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+          AppStrings.uploadImagesOptional,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.h(6)),
+        Text(
+          AppStrings.addPhotosToReview,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        SizedBox(height: context.h(12)),
 
         // Image Grid
         if (_selectedImages.isNotEmpty)
@@ -296,7 +301,7 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
               return Stack(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(context.r(8)),
                     child: Image.file(
                       _selectedImages[index],
                       fit: BoxFit.cover,
@@ -305,20 +310,20 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
                     ),
                   ),
                   Positioned(
-                    top: 4,
-                    right: 4,
+                    top: context.h(4),
+                    right: context.w(4),
                     child: GestureDetector(
                       onTap: () => _removeImage(index),
                       child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
+                        padding: context.paddingAll(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.error,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.close,
-                          color: Colors.white,
-                          size: 16,
+                          color: AppColors.white,
+                          size: context.sp(16),
                         ),
                       ),
                     ),
@@ -334,12 +339,14 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
         if (_selectedImages.length < 5)
           ElevatedButton.icon(
             onPressed: _pickImages,
-            icon: const Icon(Icons.add_photo_alternate),
-            label: Text('Add Images (${_selectedImages.length}/5)'),
+            icon: Icon(Icons.add_photo_alternate, size: context.sp(24)),
+            label: Text(
+              AppStrings.addImagesCount.replaceAll('%s', '${_selectedImages.length}'),
+            ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.grey.shade200,
-              foregroundColor: Colors.black87,
-              minimumSize: const Size(double.infinity, 48),
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              foregroundColor: theme.colorScheme.onSurface,
+              minimumSize: Size(double.infinity, context.h(48)),
             ),
           ),
       ],
@@ -347,49 +354,53 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
   }
 
   Widget _buildHeaderSection() {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'How was your order?',
-          style: TextStyle(
-            fontSize: 23,
+          AppStrings.howWasYourOrder,
+          style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: theme.colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: context.h(4)),
         Text(
-          'Share your experience to help us improve',
-          style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
+          AppStrings.shareExperienceToImprove,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
   }
 
   Widget _buildOrderInfo() {
+    final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: context.paddingAll(16),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        color: theme.colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(context.r(12)),
+        border: Border.all(color: theme.colorScheme.outline.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Order #${widget.orderItemId}',
-            style: TextStyle(
-              fontSize: 16,
+            AppStrings.orderFormat.replaceAll('%s', widget.orderItemId),
+            style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: Colors.black,
+              color: theme.colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           Text(
-            'Items: ${widget.items.join(', ')}',
-            style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+            '${AppStrings.itemsLabel}: ${widget.items.join(', ')}',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ),
@@ -397,20 +408,19 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
   }
 
   Widget _buildRatingSection() {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Overall Rating',
-          style: TextStyle(
-            fontSize: 17,
+          AppStrings.overallRating,
+          style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: theme.colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: context.h(10)),
 
-        // Star Rating
         Center(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -422,30 +432,28 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
                   });
                 },
                 child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  margin: EdgeInsets.symmetric(horizontal: context.w(10)),
                   child: Icon(
                     index < _selectedRating ? Icons.star : Icons.star_border,
                     color: _selectedRating > 0
                         ? AppColors.brightOrange
-                        : Colors.grey.shade400,
-                    size: 30,
+                        : theme.colorScheme.onSurfaceVariant,
+                    size: context.sp(30),
                   ),
                 ),
               );
             }),
           ),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: context.h(10)),
 
-        // Rating Title
         if (_selectedRating > 0)
           Center(
             child: Text(
-              _ratingTitles[_selectedRating - 1],
-              style: TextStyle(
-                fontSize: 18,
+              _getRatingTitles()[_selectedRating - 1],
+              style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: _ratingColors[_selectedRating - 1],
+                color: _getRatingColors()[_selectedRating - 1],
               ),
             ),
           ),
@@ -454,40 +462,38 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
   }
 
   Widget _buildReviewSection() {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Share Your Experience',
-          style: TextStyle(
-            fontSize: 18,
+          AppStrings.shareYourExperience,
+          style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: theme.colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: context.h(6)),
         Text(
-          'Tell us more about your experience with this order',
-          style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+          AppStrings.tellUsAboutExperience,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
-        const SizedBox(height: 5),
+        SizedBox(height: context.h(5)),
 
         CustomTextFormField(
           controller: _reviewController,
-          hintText:
-              'What did you like? What could be improved?\n\nYou can write about:\n• Product quality\n• Delivery experience\n• Seller communication\n• Overall satisfaction',
+          hintText: AppStrings.reviewHintDetailed,
           maxLines: 8,
-          fillcolor: Colors.grey.shade50,
-          onChanged: (value) {
-            print('Review: $value');
-          },
+          fillcolor: theme.colorScheme.surfaceContainerLowest,
+          onChanged: (value) {},
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.h(8)),
         Text(
-          'Your review will help other buyers make better decisions',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey.shade500,
+          AppStrings.reviewHelpBuyers,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
             fontStyle: FontStyle.italic,
           ),
         ),
@@ -515,21 +521,23 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
       builder: (context) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.check_circle, color: Colors.green, size: 24),
-            const SizedBox(width: 8),
-            const Text('Thank You!'),
+            Icon(Icons.check_circle, color: AppColors.success, size: context.sp(24)),
+            SizedBox(width: context.w(8)),
+            Text(AppStrings.thankYou),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Your review has been submitted successfully.'),
-            const SizedBox(height: 8),
+            Text(AppStrings.reviewSubmittedSuccessfully),
+            SizedBox(height: context.h(8)),
             if (_reviewController.text.isNotEmpty)
-              const Text(
-                'Your feedback helps us improve our service!',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+              Text(
+                AppStrings.feedbackHelpsImprove,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
           ],
         ),
@@ -537,16 +545,13 @@ class _OrderRatingScreenState extends State<OrderRatingScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              // context.push('/order_confirmation');
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) {
-                    return BuyerMainScreen();
-                  },
+                  builder: (_) => BuyerMainScreen(),
                 ),
               );
             },
-            child: const Text('Order Review'),
+            child: Text(AppStrings.orderReview),
           ),
         ],
       ),

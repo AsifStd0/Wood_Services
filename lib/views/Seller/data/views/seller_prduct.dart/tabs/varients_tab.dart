@@ -42,12 +42,12 @@ class _VariantsTabState extends State<VariantsTab> {
           Text(
             AppStrings.productVariants,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: context.sp(20),
               fontWeight: FontWeight.w600,
               color: colorScheme.onSurface,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.h(8)),
           Text(
             AppStrings.addVariantOptions,
             style: TextStyle(color: colorScheme.onSurface.withOpacity(0.7)),
@@ -67,7 +67,7 @@ class _VariantsTabState extends State<VariantsTab> {
                 // Type selection
                 Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: context.borderRadius(10),
                     border: Border.all(
                       color: colorScheme.outline.withOpacity(0.5),
                     ),
@@ -82,7 +82,7 @@ class _VariantsTabState extends State<VariantsTab> {
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: colorScheme.outline),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(
+                      contentPadding: context.paddingSym(
                         horizontal: 12,
                         vertical: 16,
                       ),
@@ -103,17 +103,17 @@ class _VariantsTabState extends State<VariantsTab> {
                     },
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.h(16)),
 
                 // Variant Name/Value
                 CustomTextFormField(
                   controller: _variantColorController,
-                  hintText: 'e.g., Small, Red, Wood',
+                  hintText: AppStrings.variantExampleHint,
                   onChanged: (value) {
                     // Controller already handles this
                   },
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.h(16)),
 
                 // Price adjustment
                 CustomTextFormField(
@@ -180,7 +180,7 @@ class _VariantsTabState extends State<VariantsTab> {
                     size: 60,
                     color: colorScheme.onSurface.withOpacity(0.7),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.h(16)),
                   Text(
                     'No variants added yet',
                     style: TextStyle(

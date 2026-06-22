@@ -2,17 +2,18 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/visit_request_buyer_resp/visit_request_model.dart';
 
 class BuyerVisitRequestService {
   final Dio _dio;
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
 
-  BuyerVisitRequestService({Dio? dio, UnifiedLocalStorageServiceImpl? storage})
+  BuyerVisitRequestService({Dio? dio, localStorageServiceImpl? storage})
     : _dio = dio ?? locator<Dio>(),
-      _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>();
+      _storage = storage ?? locator<localStorageServiceImpl>();
 
   String? _getToken() {
     try {
@@ -45,7 +46,7 @@ class BuyerVisitRequestService {
       }
 
       final response = await _dio.get(
-        '/visit-requests/buyer',
+        ApiEndpoints.buyerVisitRequestsList,
         queryParameters: queryParams,
         options: Options(
           headers: {
@@ -107,8 +108,8 @@ class BuyerVisitRequestService {
 
       // Try different endpoint variations
       final endpoints = [
-        '/visit-requests/$requestId/cancel',
-        '/visit-requests/$requestId/status', // Might need to update status instead
+        ApiEndpoints.visitRequestCancel(requestId),
+        ApiEndpoints.visitRequestStatus(requestId), // Might need to update status instead
       ];
 
       for (final endpoint in endpoints) {
@@ -167,7 +168,7 @@ class BuyerVisitRequestService {
       }
 
       final response = await _dio.get(
-        '/visit-requests/$requestId',
+        ApiEndpoints.visitRequestById(requestId),
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',

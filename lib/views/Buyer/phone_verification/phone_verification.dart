@@ -5,7 +5,7 @@ import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
-import 'package:wood_service/views/Buyer/buyer_main/buyer_main.dart';
+import 'package:wood_service/views/Buyer/Buyer_main/buyer_main.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 
 class PhoneVerificationScreen extends StatefulWidget {

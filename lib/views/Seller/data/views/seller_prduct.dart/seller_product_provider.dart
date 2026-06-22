@@ -8,26 +8,28 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/app/config.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/views/seller_prduct.dart/seller_product_model.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_model.dart'
     as uploaded;
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_services.dart';
 
 class SellerProductProvider extends ChangeNotifier {
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
   final Dio _dio;
   final UploadedProductService? _productService;
 
   SellerProductProvider({
-    UnifiedLocalStorageServiceImpl? storage,
+    localStorageServiceImpl? storage,
     Dio? dio,
     UploadedProductService? productService,
-  }) : _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>(),
+  }) : _storage = storage ?? locator<localStorageServiceImpl>(),
        _dio = dio ?? Dio(),
        _productService = productService {
     // Initialize Dio with correct base URL
-    _dio.options.baseUrl = 'http://3.27.171.3/api';
+    _dio.options.baseUrl = Config.apiBaseUrl;
     _dio.options.connectTimeout = const Duration(seconds: 30);
     _dio.options.receiveTimeout = const Duration(seconds: 30);
     _dio.options.headers = {
@@ -440,7 +442,7 @@ class SellerProductProvider extends ChangeNotifier {
       log('🌐 ===================');
 
       final response = await _dio.post(
-        '/seller/services',
+        ApiEndpoints.sellerServices,
         data: formData,
         options: Options(
           headers: {
@@ -581,7 +583,7 @@ class SellerProductProvider extends ChangeNotifier {
       }
 
       final response = await _dio.get(
-        '/seller/services/$productId',
+        ApiEndpoints.sellerServiceById(productId),
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -839,7 +841,7 @@ class SellerProductProvider extends ChangeNotifier {
       log('🌐 Updating product: ${_product.id}');
 
       final response = await _dio.put(
-        '/seller/services/${_product.id}',
+        ApiEndpoints.sellerServiceById(_product.id!),
         data: formData,
         options: Options(
           headers: {
@@ -978,7 +980,7 @@ class SellerProductProvider extends ChangeNotifier {
 
       // Call API to delete image
       final response = await _dio.delete(
-        '/seller/services/$productId/images',
+        ApiEndpoints.sellerServiceImages(productId),
         data: {'imageUrl': imagePath},
         options: Options(
           headers: {

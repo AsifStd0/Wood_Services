@@ -2,18 +2,16 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:wood_service/app/config.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/chats_global/buyer_chat_model.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 
 class BuyerChatService {
   final Dio _dio = locator<Dio>();
-  final UnifiedLocalStorageServiceImpl _storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl _storage = locator<localStorageServiceImpl>();
 
-  // Base URL
-  static final String _baseUrl = Config.baseUrl + '/api';
+
 
   Future<String?> _getAuthToken() async {
     try {
@@ -43,7 +41,7 @@ class BuyerChatService {
 
       final options = await _getRequestOptions();
       final response = await _dio.get(
-        '$_baseUrl/chats/order/$orderId',
+        ApiEndpoints.chatByOrderId(orderId),
         options: options,
       );
 
@@ -58,15 +56,14 @@ class BuyerChatService {
         final chat = ChatRoom.fromJson(chatData, currentUserId: currentUserId);
 
         // Parse messages
-        final List<BuyerChatModel> messages = [];
+        final List<ChatMessage> messages = [];
         final messagesData = chatData['messages'] as List? ?? [];
 
         for (var msg in messagesData) {
-          final message = BuyerChatModel.fromJson(
+          final message = ChatMessage.fromJson(
             msg,
-            currentUserId: currentUserId!,
             chatId: chat.id,
-            chatData: chatData,
+            currentUserId: currentUserId,
           );
           messages.add(message);
         }
@@ -88,78 +85,11 @@ class BuyerChatService {
     }
   }
 
-  // Create a new chat for an order - FIXED VERSION
-  Future<ChatSession> createChatForOrder({
-    required String orderId,
-    required String sellerId,
-  }) async {
-    try {
-      log('📤 Creating new chat for order: $orderId');
-
-      final options = await _getRequestOptions();
-
-      // Get current user info
-      final userInfo = await _getCurrentUserInfo();
-      final buyerId = userInfo['userId']?.toString();
-
-      if (buyerId == null) throw Exception('Buyer ID not found');
-
-      // IMPORTANT: Based on your API documentation, try different endpoints
-
-      // Try Option 1: POST to /api/chats (if endpoint exists)
-      try {
-        final response = await _dio.post(
-          '$_baseUrl/chats',
-          data: {'orderId': orderId, 'sellerId': sellerId, 'buyerId': buyerId},
-          options: options,
-        );
-
-        if (response.data['success'] == true) {
-          log('✅ Chat created successfully using POST /api/chats');
-          return _parseChatResponse(response.data);
-        }
-      } on DioException catch (e) {
-        log('⚠️ POST /api/chats failed: ${e.response?.statusCode}');
-        // Continue to try other methods
-      }
-
-      // Try Option 2: Maybe chat is automatically created when first message is sent?
-      // In this case, we'll just return an empty chat session
-      log('⚠️ Chat creation endpoint not found, returning empty chat');
-
-      return ChatSession(
-        chat: ChatRoom(
-          id: 'temp_${DateTime.now().millisecondsSinceEpoch}',
-          participants: [
-            ChatParticipant(
-              userId: sellerId,
-              userType: 'Seller',
-              name: 'Seller',
-              lastSeen: DateTime.now(),
-            ),
-            ChatParticipant(
-              userId: buyerId,
-              userType: 'Buyer',
-              name: userInfo['userName'] ?? 'Buyer',
-              lastSeen: DateTime.now(),
-            ),
-          ],
-          updatedAt: DateTime.now(),
-          orderId: orderId,
-        ),
-        messages: [],
-      );
-    } catch (e) {
-      log('❌ Error creating chat: $e');
-      rethrow;
-    }
-  }
-
-  // Try to send message directly - maybe chat is auto-created on first message
-  Future<BuyerChatModel> sendMessageDirect({
+  // Send message directly
+  Future<ChatMessage> sendMessageDirect({
     required String orderId,
     required String message,
-    required String sellerId,
+    required String otherParticipantId,
     List<Map<String, dynamic>>? attachments,
   }) async {
     try {
@@ -168,12 +98,10 @@ class BuyerChatService {
       final token = await _getAuthToken();
       if (token == null) throw Exception('Not authenticated');
 
-      // ✅ FIX: Always send a message, even if it's empty
+      // Prepare message
       String finalMessage = message;
-
-      // If message is empty but we have attachments, use a default message
       if (message.isEmpty && attachments != null && attachments.isNotEmpty) {
-        finalMessage = '📷 Image'; // or '📎 Attachment'
+        finalMessage = '📷 Image'; // Default for images
       }
 
       // Create FormData
@@ -195,7 +123,7 @@ class BuyerChatService {
       }
 
       final response = await _dio.post(
-        '$_baseUrl/chats/order/$orderId/message',
+        ApiEndpoints.chatSendMessageByOrderId(orderId),
         data: formData,
         options: Options(
           headers: {
@@ -217,11 +145,10 @@ class BuyerChatService {
         if (messagesData.isNotEmpty) {
           final lastMessage = messagesData.last;
 
-          return BuyerChatModel.fromJson(
+          return ChatMessage.fromJson(
             lastMessage,
-            currentUserId: currentUserId!,
             chatId: chatData['_id']?.toString() ?? '',
-            chatData: chatData,
+            currentUserId: currentUserId,
           );
         }
 
@@ -242,61 +169,29 @@ class BuyerChatService {
   }
 
   // Main send message method
-  Future<BuyerChatModel> sendMessage({
+  Future<ChatMessage> sendMessage({
     required String orderId,
     required String message,
-    required String sellerId,
+    required String otherParticipantId,
     List<Map<String, dynamic>>? attachments,
   }) async {
     try {
-      // Try to get existing chat first
-      try {
-        final chat = await getChatByOrder(orderId);
-        log('✅ Chat exists, sending message...');
-
-        return await sendMessageDirect(
-          orderId: orderId,
-          message: message,
-          sellerId: sellerId,
-          attachments: attachments,
-        );
-      } on DioException catch (e) {
-        if (e.response?.statusCode == 404) {
-          log(
-            '⚠️ Chat not found, trying to send message directly (might auto-create chat)',
-          );
-
-          // Try to send message directly - chat might be auto-created
-          return await sendMessageDirect(
-            orderId: orderId,
-            message: message,
-            sellerId: sellerId,
-            attachments: attachments,
-          );
-        }
-        rethrow;
-      } catch (e) {
-        if (e.toString().contains('Chat not found')) {
-          log('⚠️ Chat not found, trying to send message directly');
-
-          return await sendMessageDirect(
-            orderId: orderId,
-            message: message,
-            sellerId: sellerId,
-            attachments: attachments,
-          );
-        }
-        rethrow;
-      }
+      // Try to send message directly - API will handle chat creation if needed
+      return await sendMessageDirect(
+        orderId: orderId,
+        message: message,
+        otherParticipantId: otherParticipantId,
+        attachments: attachments,
+      );
     } catch (e) {
       log('❌ Error in sendMessage: $e');
       rethrow;
     }
   }
 
-  // Open chat - simplified version
+  // Open chat - get or create
   Future<ChatSession> openChat({
-    required String sellerId,
+    required String otherParticipantId,
     required String orderId,
   }) async {
     try {
@@ -305,36 +200,45 @@ class BuyerChatService {
       // Try to get existing chat
       try {
         return await getChatByOrder(orderId);
-      } on DioException catch (e) {
-        if (e.response?.statusCode == 404) {
+      } on Exception catch (e) {
+        if (e.toString().contains('Chat not found')) {
           log('⚠️ Chat not found, returning empty chat session');
 
           // Get current user info
           final userInfo = await _getCurrentUserInfo();
-          final buyerId = userInfo['userId']?.toString() ?? '';
+          final currentUserId = userInfo['userId']?.toString() ?? '';
+          final currentUserType = userInfo['userType']?.toString() ?? 'Buyer';
+          final isSeller = currentUserType.toLowerCase() == 'seller';
 
-          return ChatSession(
-            chat: ChatRoom(
-              id: 'temp_$orderId',
-              participants: [
-                ChatParticipant(
-                  userId: sellerId,
-                  userType: 'Seller',
-                  name: 'Seller',
-                  lastSeen: DateTime.now(),
-                ),
-                ChatParticipant(
-                  userId: buyerId,
-                  userType: 'Buyer',
-                  name: userInfo['userName'] ?? 'Buyer',
-                  lastSeen: DateTime.now(),
-                ),
-              ],
-              updatedAt: DateTime.now(),
-              orderId: orderId,
+          // Create a temporary chat room
+          final chatRoom = ChatRoom(
+            id: 'temp_$orderId',
+            order: OrderData(
+              id: orderId,
+              status: 'pending',
+              orderDetails: null,
+            ),
+            buyer: ChatParticipant(
+              userId: isSeller ? otherParticipantId : currentUserId,
+              userType: 'Buyer',
+              name: isSeller ? 'Buyer' : userInfo['userName'] ?? 'Buyer',
+              profileImage: null,
+            ),
+            seller: ChatParticipant(
+              userId: isSeller ? currentUserId : otherParticipantId,
+              userType: 'Seller',
+              name: isSeller ? userInfo['userName'] ?? 'Seller' : 'Seller',
+              profileImage: null,
             ),
             messages: [],
+            lastMessage: null,
+            lastMessageAt: null,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+            currentUserId: currentUserId,
           );
+
+          return ChatSession(chat: chatRoom, messages: []);
         }
         rethrow;
       }
@@ -344,12 +248,13 @@ class BuyerChatService {
     }
   }
 
+  // Get all chats
   Future<List<ChatRoom>> getChats() async {
     try {
       log('📤 Getting all chats...');
 
       final options = await _getRequestOptions();
-      final response = await _dio.get('$_baseUrl/chats', options: options);
+      final response = await _dio.get(ApiEndpoints.chats, options: options);
 
       if (response.data['success'] == true) {
         // Get current user info
@@ -368,7 +273,7 @@ class BuyerChatService {
           log('📊 Found ${chatsData.length} chats in data.chats');
         } else {
           log('⚠️ No chats data found in response');
-          throw Exception('No chats data found');
+          return [];
         }
 
         // Parse chats
@@ -384,8 +289,7 @@ class BuyerChatService {
             log('✅ Successfully parsed chat: ${chatRoom.id}');
           } catch (e) {
             log('❌ Error parsing chat ${i + 1}: $e');
-            log('❌ Chat data: ${chatsData[i]}');
-            // Continue with other chats instead of failing completely
+            // Continue with other chats
           }
         }
 
@@ -395,7 +299,7 @@ class BuyerChatService {
         return chatRooms;
       }
 
-      throw Exception('Failed to load chats: ${response.data['message']}');
+      return [];
     } on DioException catch (e) {
       log('❌ DioError getting chats: ${e.message}');
       throw Exception(e.response?.data['message'] ?? 'Network error');
@@ -403,32 +307,6 @@ class BuyerChatService {
       log('❌ Error getting chats: $e');
       rethrow;
     }
-  }
-
-  ChatSession _parseChatResponse(Map<String, dynamic> responseData) {
-    final chatData = responseData['data']?['chat'] ?? responseData;
-
-    // Get current user info
-    // final currentUserInfo = _getCurrentUserInfo();
-    final currentUserId = _storage.getUserData()?['_id']?.toString() ?? '';
-
-    final chat = ChatRoom.fromJson(chatData, currentUserId: currentUserId);
-
-    // Parse messages
-    final List<BuyerChatModel> messages = [];
-    final messagesData = chatData['messages'] as List? ?? [];
-
-    for (var msg in messagesData) {
-      final message = BuyerChatModel.fromJson(
-        msg,
-        currentUserId: currentUserId,
-        chatId: chat.id,
-        chatData: chatData,
-      );
-      messages.add(message);
-    }
-
-    return ChatSession(chat: chat, messages: messages);
   }
 
   Future<Map<String, dynamic>> _getCurrentUserInfo() async {
@@ -453,7 +331,7 @@ class BuyerChatService {
 
 class ChatSession {
   final ChatRoom chat;
-  final List<BuyerChatModel> messages;
+  final List<ChatMessage> messages;
 
   ChatSession({required this.chat, required this.messages});
 }

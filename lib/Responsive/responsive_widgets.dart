@@ -101,7 +101,7 @@ class ResponsiveSizedBox extends StatelessWidget {
 
   const ResponsiveSizedBox({super.key, this.width, this.height, this.child});
 
-  ResponsiveSizedBox.square({super.key, required double size, this.child})
+  const ResponsiveSizedBox.square({super.key, required double size, this.child})
     : width = size,
       height = size;
 

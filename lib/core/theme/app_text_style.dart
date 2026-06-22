@@ -545,17 +545,17 @@ class CustomText extends StatelessWidget {
 }
 
 // // Quick constructors for common use cases
-// CustomText.heading(String text, {CustomTextType type = CustomTextType.headingMedium, Color? color}) 
+// CustomText.heading(String text, {CustomTextType type = CustomTextType.headingMedium, Color? color})
 //   : this(text, type: type, color: color);
 
-// CustomText.body(String text, {CustomTextType type = CustomTextType.bodyMedium, Color? color}) 
+// CustomText.body(String text, {CustomTextType type = CustomTextType.bodyMedium, Color? color})
 //   : this(text, type: type, color: color);
 
-// CustomText.caption(String text, {CustomTextType type = CustomTextType.captionMedium, Color? color}) 
+// CustomText.caption(String text, {CustomTextType type = CustomTextType.captionMedium, Color? color})
 //   : this(text, type: type, color: color);
 
 // // With max lines and overflow
-// CustomText.ellipsis(String text, {CustomTextType type = CustomTextType.bodyMedium, int maxLines = 1}) 
+// CustomText.ellipsis(String text, {CustomTextType type = CustomTextType.bodyMedium, int maxLines = 1})
 //   : this(text, type: type, maxLines: maxLines, overflow: TextOverflow.ellipsis);
 
 // // 🎯 HEADINGS
@@ -574,7 +574,7 @@ class CustomText extends StatelessWidget {
 // CustomText("Rs. 1500", type: CustomTextType.discountText),
 
 // // 🎯 BODY TEXT
-// CustomText("This is a detailed description of the product with all the features and benefits explained in depth.", 
+// CustomText("This is a detailed description of the product with all the features and benefits explained in depth.",
 //   type: CustomTextType.bodyLarge),
 // CustomText("Regular body text for paragraphs", type: CustomTextType.bodyMedium),
 

@@ -10,7 +10,7 @@ import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/favorite_button.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_provider.dart';
-import 'package:wood_service/views/Buyer/product_detail/product_detail.dart';
+import 'package:wood_service/views/Buyer/product_detail/product_detail_second_widget.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 
 Widget buildCategoryChip(

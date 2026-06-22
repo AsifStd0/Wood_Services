@@ -1,19 +1,21 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 
 /// Buyer Profile Service
 /// Handles all API calls for buyer profile operations
 class BuyerProfileService {
   final Dio _dio;
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
 
-  BuyerProfileService({Dio? dio, UnifiedLocalStorageServiceImpl? storage})
+  BuyerProfileService({Dio? dio, localStorageServiceImpl? storage})
     : _dio = dio ?? locator<Dio>(),
-      _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>();
+      _storage = storage ?? locator<localStorageServiceImpl>();
 
   /// Get current user profile from API
   Future<UserModel> getProfile() async {
@@ -26,7 +28,7 @@ class BuyerProfileService {
       log('🔄 Fetching profile from API...');
 
       final response = await _dio.get(
-        '/auth/me',
+        ApiEndpoints.authMe,
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -114,7 +116,7 @@ class BuyerProfileService {
       }
 
       final response = await _dio.put(
-        '/auth/profile',
+        ApiEndpoints.authProfile,
         data: formData,
         options: Options(
           headers: {

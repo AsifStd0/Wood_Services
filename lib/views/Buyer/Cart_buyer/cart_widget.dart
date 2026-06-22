@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/app/config.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
-import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_model.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/buyer_cart_provider.dart';
@@ -237,12 +237,17 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                   Positioned.fill(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withOpacity(0.5),
                         borderRadius: context.borderRadius(12),
                       ),
                       child: Center(
                         child: Container(
-                          padding: context.paddingSym(horizontal: 6, vertical: 2),
+                          padding: context.paddingSym(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: Theme.of(context).colorScheme.error,
                             borderRadius: context.borderRadius(4),
@@ -289,7 +294,9 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withOpacity(0.6),
                                   fontSize: context.sp(12),
                                 ),
                               ),
@@ -332,7 +339,9 @@ Widget buildCartItemCard(BuildContext context, BuyerCartItem item, int index) {
                             '\$${item.price.toStringAsFixed(2)} × ${item.quantity}',
                             style: TextStyle(
                               fontSize: context.sp(11),
-                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withOpacity(0.6),
                             ),
                           ),
                           if (isOutOfStock)
@@ -602,7 +611,10 @@ Widget buildHeaderBar(BuyerCartViewModel cartViewModel, BuildContext context) {
             ),
             if (cartViewModel.outOfStockItems.isNotEmpty)
               Text(
-                AppStrings.outOfStockCount.replaceAll('%s', '${cartViewModel.outOfStockItems.length}'),
+                AppStrings.outOfStockCount.replaceAll(
+                  '%s',
+                  '${cartViewModel.outOfStockItems.length}',
+                ),
                 style: TextStyle(
                   fontSize: context.sp(11),
                   color: Theme.of(context).colorScheme.error,
@@ -755,7 +767,7 @@ void proceedToCheckout(BuildContext context, BuyerCartViewModel cartViewModel) {
   if (cartViewModel.cartItems.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Your cart is empty'),
+        content: Text(AppStrings.cartEmpty),
         backgroundColor: Theme.of(context).colorScheme.error,
       ),
     );

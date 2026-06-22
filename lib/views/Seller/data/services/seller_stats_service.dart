@@ -3,13 +3,12 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/models/seller_stats_model.dart';
 
 class SellerStatsService {
   final Dio _dio = locator<Dio>();
-  final UnifiedLocalStorageServiceImpl _storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl _storage = locator<localStorageServiceImpl>();
   // services/seller_stats_service.dart - FIXED VERSION
   Future<SellerStatsModel> getSellerStats() async {
     try {

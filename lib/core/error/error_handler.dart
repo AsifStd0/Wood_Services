@@ -34,9 +34,7 @@ class ErrorHandler {
     }
 
     // Generic exception
-    return UnknownException(
-      error.toString(),
-    );
+    return UnknownException(error.toString());
   }
 
   /// Handle Dio-specific errors
@@ -47,15 +45,14 @@ class ErrorHandler {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        return NetworkException('Connection timeout. Please check your internet connection.');
+        return NetworkException(
+          'Connection timeout. Please check your internet connection.',
+        );
 
       case DioExceptionType.badResponse:
         final statusCode = error.response?.statusCode;
         final message = _extractErrorMessage(error.response?.data);
-        return ApiException.fromStatusCode(
-          statusCode ?? 500,
-          message,
-        );
+        return ApiException.fromStatusCode(statusCode ?? 500, message);
 
       case DioExceptionType.cancel:
         return AppException(
@@ -65,7 +62,9 @@ class ErrorHandler {
         );
 
       case DioExceptionType.connectionError:
-        return NetworkException('No internet connection. Please check your network.');
+        return NetworkException(
+          'No internet connection. Please check your network.',
+        );
 
       case DioExceptionType.badCertificate:
         return AppException(
@@ -143,6 +142,8 @@ class ErrorHandler {
   /// Check if error is server-related
   static bool isServerError(AppException exception) {
     return exception is ServerException ||
-        (exception is ApiException && exception.statusCode != null && exception.statusCode! >= 500);
+        (exception is ApiException &&
+            exception.statusCode != null &&
+            exception.statusCode! >= 500);
   }
 }
