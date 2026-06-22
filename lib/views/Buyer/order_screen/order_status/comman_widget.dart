@@ -3,16 +3,15 @@ import 'package:intl/intl.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Model/buyer_order_model.dart';
 
-/// Common widget for displaying order cards across all order status tabs
 class OrderCardWidget extends StatelessWidget {
   final BuyerOrder order;
   final OrderStatusBuyer status;
-  final Widget? customContent; // For status-specific content
-  final List<Widget>? actionButtons; // Custom action buttons
-  final bool showProgressBar; // Show progress bar for accepted orders
-  final bool showReviewSection; // Show review section for completed orders
-  final bool showDeclineReason; // Show decline reason for declined orders
-  final VoidCallback? onRateOrder; // Callback for rating order
+  final Widget? customContent;
+  final List<Widget>? actionButtons;
+  final bool showProgressBar;
+  final bool showReviewSection;
+  final bool showDeclineReason;
+  final VoidCallback? onRateOrder;
 
   const OrderCardWidget({
     super.key,
@@ -32,10 +31,10 @@ class OrderCardWidget extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Container(
-      margin: context.paddingOnly(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: context.borderRadius(16),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: theme.shadowColor.withOpacity(0.08),
@@ -47,50 +46,41 @@ class OrderCardWidget extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(height: context.h(4), color: order.statusColor),
+          Container(height: 4, color: order.statusColor),
           Padding(
-            padding: context.paddingAll(14),
+            padding: const EdgeInsets.all(8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildOrderHeader(context),
-                const SizedBox(height: 16),
-
+                const SizedBox(height: 4),
                 _buildProductInfo(context),
-                const SizedBox(height: 16),
-
-                // Custom Content (timeline, progress, review, etc.)
+                const SizedBox(height: 6),
                 if (customContent != null) ...[
                   customContent!,
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 6),
                 ],
-
                 if (showProgressBar) ...[
                   _buildProgressBar(context),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 6),
                 ],
-
-                // Review Section (for completed orders)
                 if (showReviewSection) ...[
                   _buildReviewSection(context),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 6),
                 ],
-
                 if (showDeclineReason) ...[
                   _buildDeclineReason(context),
-                  const SizedBox(height: 16),
+                  // const SizedBox(height: 6),
                 ],
-
                 _buildOrderDetailsRow(context),
-                const SizedBox(height: 14),
-
+                const SizedBox(height: 6),
                 Divider(
                   height: 1,
                   color: theme.colorScheme.outline.withOpacity(0.2),
                 ),
-                const SizedBox(height: 14),
-
+                // const SizedBox(height: 14),
                 if (actionButtons != null && actionButtons!.isNotEmpty)
                   _buildActionButtons(context),
               ],
@@ -126,7 +116,6 @@ class OrderCardWidget extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 '#${order.orderId}',
-
                 style: theme.textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
@@ -241,10 +230,13 @@ class OrderCardWidget extends StatelessWidget {
             children: [
               Icon(Icons.store_outlined, size: 14, color: colorScheme.primary),
               const SizedBox(width: 6),
-              Text(
-                order.items.first.sellerName,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+              Expanded(
+                child: Text(
+                  order.items.first.sellerName,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 16),
@@ -315,11 +307,14 @@ class OrderCardWidget extends StatelessWidget {
   Widget _buildReviewSection(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isReviewed = order.reviewed;
+
+    // Check if already reviewed - check both reviewed flag AND if review data exists
+    final isReviewed = order.reviewed == true || order.review != null;
 
     if (isReviewed) {
+      // Already reviewed - show thank you message with the actual review
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
           color: colorScheme.primaryContainer.withOpacity(0.4),
           borderRadius: BorderRadius.circular(12),
@@ -360,12 +355,25 @@ class OrderCardWidget extends StatelessWidget {
                         (index) => Icon(
                           Icons.star_rounded,
                           size: 14,
-                          color: index < order.review!['rating']
-                              ? colorScheme.tertiary
+                          color: index < (order.review!['rating'] as int? ?? 0)
+                              ? Colors.amber
                               : colorScheme.outline,
                         ),
                       ),
                     ),
+                    if (order.review!['comment'] != null &&
+                        order.review!['comment'].toString().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        '"${order.review!['comment']}"',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                          fontStyle: FontStyle.italic,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ],
                 ],
               ),
@@ -374,6 +382,7 @@ class OrderCardWidget extends StatelessWidget {
         ),
       );
     } else {
+      // Not reviewed yet - show rate button
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
@@ -438,53 +447,24 @@ class OrderCardWidget extends StatelessWidget {
   Widget _buildDeclineReason(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isCancelled = order.status == OrderStatusBuyer.cancelled;
-    final declinedDate = isCancelled
-        ? (order.cancelledAt ?? order.requestedAt)
-        : (order.rejectedAt ?? order.requestedAt);
-    final reason = isCancelled ? 'Cancelled by buyer' : 'Rejected by seller';
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: colorScheme.errorContainer.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.error.withOpacity(0.3)),
+        color: colorScheme.errorContainer.withOpacity(0.3),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colorScheme.error.withOpacity(0.2)),
       ),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: colorScheme.error,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              isCancelled ? Icons.cancel_rounded : Icons.block_rounded,
-              color: colorScheme.onError,
-              size: 20,
-            ),
-          ),
+          Icon(Icons.error_outline, color: colorScheme.error, size: 20),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Reason: $reason',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurface,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${isCancelled ? 'Cancelled' : 'Rejected'} on: ${DateFormat('MMM dd, yyyy').format(declinedDate)}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+            child: Text(
+              'Order was declined. Please contact support for more information.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.error,
+              ),
             ),
           ),
         ],
@@ -502,32 +482,24 @@ class OrderCardWidget extends StatelessWidget {
         Row(
           children: [
             Icon(
-              Icons.calendar_today_rounded,
-              size: 16,
+              Icons.calendar_today_outlined,
+              size: 14,
               color: colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Text(
-              'Ordered: ${order.formattedDate}',
+              order.formattedDate,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: colorScheme.primaryContainer.withOpacity(0.5),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: colorScheme.primary.withOpacity(0.3)),
-          ),
-          child: Text(
-            order.formattedTotal,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colorScheme.primary,
-            ),
+        Text(
+          order.formattedTotal,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: colorScheme.primary,
           ),
         ),
       ],
@@ -535,11 +507,25 @@ class OrderCardWidget extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      alignment: WrapAlignment.end,
-      children: actionButtons!,
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    // Use Row with Expanded to ensure buttons are always side by side
+    return Row(
+      children: actionButtons!.asMap().entries.map((entry) {
+        final index = entry.key;
+        final button = entry.value;
+
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: index == 0 ? 0 : 4,
+              right: index == actionButtons!.length - 1 ? 0 : 4,
+            ),
+            child: button,
+          ),
+        );
+      }).toList(),
     );
   }
 }

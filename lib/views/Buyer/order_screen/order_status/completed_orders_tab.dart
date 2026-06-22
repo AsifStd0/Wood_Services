@@ -15,14 +15,14 @@ class CompletedOrdersTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (orders.isEmpty) {
-      return OrderEmptyState(
-        message: AppStrings.noCompletedOrders,
+      return const OrderEmptyState(
+        message: 'No completed orders',
         icon: Icons.verified_outlined,
       );
     }
 
     return ListView.builder(
-      padding: EdgeInsets.fromLTRB(context.w(16), context.h(16), context.w(16), context.h(24)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       itemCount: orders.length,
       itemBuilder: (context, index) {
         return _buildOrderCard(context, orders[index]);
@@ -37,31 +37,20 @@ class CompletedOrdersTab extends StatelessWidget {
       showReviewSection: true,
       onRateOrder: () => _rateOrder(context, order),
       actionButtons: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => _reorder(context, order),
-            icon: Icon(Icons.shopping_cart_outlined, size: context.sp(18)),
-            label: Text(AppStrings.reorder),
-            style: OutlinedButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.w(12),
-                vertical: context.h(10),
-              ),
-            ),
+        OutlinedButton.icon(
+          onPressed: () => _reorder(context, order),
+          icon: const Icon(Icons.shopping_cart_outlined, size: 18),
+          label: const Text('Reorder'),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
         ),
-        SizedBox(width: context.w(8)),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => _downloadInvoice(context, order),
-            icon: Icon(Icons.download_outlined, size: context.sp(18)),
-            label: Text(AppStrings.invoice),
-            style: OutlinedButton.styleFrom(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.w(12),
-                vertical: context.h(10),
-              ),
-            ),
+        OutlinedButton.icon(
+          onPressed: () => _downloadInvoice(context, order),
+          icon: const Icon(Icons.download_outlined, size: 18),
+          label: const Text('Invoice'),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
         ),
       ],
@@ -69,17 +58,37 @@ class CompletedOrdersTab extends StatelessWidget {
   }
 
   void _rateOrder(BuildContext context, BuyerOrder order) {
+    // Check if already reviewed
+    // if (order.reviewed == true) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(
+    //       content: Text('You have already reviewed this order'),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   return;
+    // }
+    if (order.reviewed == true || order.review != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('You have already reviewed this order'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
     int selectedRating = 0;
     final reviewTextController = TextEditingController();
-
     final theme = Theme.of(context);
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: Text(AppStrings.rateYourOrder),
+            title: const Text('Rate Your Order'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -90,19 +99,17 @@ class CompletedOrdersTab extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: context.h(8)),
+                  const SizedBox(height: 8),
                   if (order.items.isNotEmpty)
                     Text(
                       order.items.first.productName,
                       textAlign: TextAlign.center,
                     ),
-                  SizedBox(height: context.h(16)),
-
-                  Text(AppStrings.howWouldYouRateOrder),
-                  SizedBox(height: context.h(8)),
-
+                  const SizedBox(height: 16),
+                  const Text('How would you rate this order?'),
+                  const SizedBox(height: 8),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(5, (index) {
                       return GestureDetector(
                         onTap: () {
@@ -111,40 +118,27 @@ class CompletedOrdersTab extends StatelessWidget {
                           });
                         },
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: context.w(4)),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                            child: Icon(
-                              Icons.star_rounded,
-                              size: context.sp(32),
-                              color: index < selectedRating
-                                  ? AppColors.warning
-                                  : theme.colorScheme.onSurfaceVariant,
-                              shadows: index < selectedRating
-                                  ? [
-                                      BoxShadow(
-                                        color: AppColors.warning.withOpacity(0.4),
-                                        blurRadius: 8,
-                                        spreadRadius: 0,
-                                      ),
-                                    ]
-                                  : null,
-                            ),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Icon(
+                            Icons.star_rounded,
+                            size: 32,
+                            color: index < selectedRating
+                                ? Colors.amber
+                                : theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       );
                     }),
                   ),
-                  SizedBox(height: context.h(16)),
-                  Text(AppStrings.addReviewOptional),
-                  SizedBox(height: context.h(8)),
+                  const SizedBox(height: 16),
+                  const Text('Add a review (optional)'),
+                  const SizedBox(height: 8),
                   TextField(
                     controller: reviewTextController,
                     maxLines: 3,
-                    decoration: InputDecoration(
-                      hintText: AppStrings.shareExperienceHint,
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      hintText: 'Share your experience...',
+                      border: OutlineInputBorder(),
                     ),
                   ),
                 ],
@@ -153,29 +147,43 @@ class CompletedOrdersTab extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(AppStrings.cancel),
+                child: const Text('Cancel'),
               ),
               ElevatedButton(
                 onPressed: selectedRating > 0
-                    ? () {
-                        final provider = ctx.read<BuyerOrderProvider>();
-                        provider.submitReview(
-                          order.orderId,
-                          rating: selectedRating,
-                          comment: reviewTextController.text.isNotEmpty
-                              ? reviewTextController.text
-                              : null,
-                        );
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(ctx).showSnackBar(
-                          SnackBar(
-                            content: Text(AppStrings.thankYouForReview),
-                            backgroundColor: AppColors.success,
-                          ),
-                        );
+                    ? () async {
+                        try {
+                          final provider = ctx.read<BuyerOrderProvider>();
+                          await provider.submitReview(
+                            order.orderId,
+                            rating: selectedRating,
+                            comment: reviewTextController.text.isNotEmpty
+                                ? reviewTextController.text
+                                : null,
+                          );
+                          if (ctx.mounted) {
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              const SnackBar(
+                                content: Text('Thank you for your review!'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
+                        } catch (e) {
+                          if (ctx.mounted) {
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              SnackBar(
+                                content: Text('Failed to submit review: $e'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        }
                       }
                     : null,
-                child: Text(AppStrings.submitReview),
+                child: const Text('Submit Review'),
               ),
             ],
           );

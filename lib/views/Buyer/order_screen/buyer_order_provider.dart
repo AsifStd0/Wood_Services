@@ -116,36 +116,57 @@ class BuyerOrderProvider with ChangeNotifier {
       rethrow;
     }
   }
-
-  Future<void> submitReview(
-    String orderId, {
-    required int rating,
-    String? comment,
-    // List<Map<String, dynamic>>? itemReviews,
-  }) async {
-    try {
-      log('orders ----- 00000 ');
-
-      await _repository.submitReview(
-        orderId,
-        rating: rating,
-        comment: comment,
-        // itemReviews: itemReviews,
-      );
-      log('orders -----');
-      // Update local order
-      final index = _orders.indexWhere((order) => order.id == orderId);
-      if (index != -1) {
-        // In a real app, you would fetch the updated order
-        notifyListeners();
-      }
-
-      log('✅ Review submitted for order: $orderId');
-    } catch (e) {
-      log('❌ Error submitting review: $e');
-      rethrow;
+Future<void> submitReview(
+  String orderId, {
+  required int rating,
+  String? comment,
+}) async {
+  try {
+    log('📝 Submitting review for order: $orderId');
+    
+    // Find the order index
+    final orderIndex = _orders.indexWhere((o) => o.orderId == orderId);
+    if (orderIndex == -1) {
+      log('❌ Order not found locally');
+      throw Exception('Order not found');
     }
+    
+    final order = _orders[orderIndex];
+    
+    // Check if already reviewed
+    if (order.reviewed == true) {
+      log('⚠️ Order already reviewed locally');
+      // Instead of throwing, show a user-friendly message
+      throw Exception('You have already reviewed this order');
+    }
+
+    // Submit the review to API
+    await _repository.submitReview(
+      orderId,
+      rating: rating,
+      comment: comment,
+    );
+    
+    // Update local order state after successful review
+    _orders[orderIndex] = _orders[orderIndex].copyWith(
+      reviewed: true,
+      review: {
+        'rating': rating,
+        'comment': comment ?? '',
+        'submittedAt': DateTime.now().toIso8601String(),
+      },
+    );
+    
+    // Notify listeners to update the UI
+    notifyListeners();
+    
+    log('✅ Review submitted successfully for order: $orderId');
+  } catch (e) {
+    log('❌ Error submitting review: $e');
+    // Rethrow so the UI can handle it
+    rethrow;
   }
+}
 
   // Add this method to filter orders by status
   List<BuyerOrder> getFilteredOrders(OrderStatusBuyer status) {
