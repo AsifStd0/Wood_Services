@@ -72,13 +72,21 @@ class UserModel {
       businessLicense: json['businessLicense']?.toString(),
       taxCertificate: json['taxCertificate']?.toString(),
       identityProof: json['identityProof']?.toString(),
-      isVerified: json['isVerified'] == true || json['isVerified'] == 1 || json['isVerified']?.toString().toLowerCase() == 'true',
-      isActive: json['isActive'] == null || json['isActive'] == true || json['isActive'] == 1 || json['isActive']?.toString().toLowerCase() == 'true',
+      isVerified:
+          json['isVerified'] == true ||
+          json['isVerified'] == 1 ||
+          json['isVerified']?.toString().toLowerCase() == 'true',
+      isActive:
+          json['isActive'] == null ||
+          json['isActive'] == true ||
+          json['isActive'] == 1 ||
+          json['isActive']?.toString().toLowerCase() == 'true',
     );
   }
 
   Map<String, dynamic> toJson() => _$UserModelToJson(this);
 
+// asif
   // ✅ ADD THIS METHOD
   Map<String, dynamic> toFormData() {
     final data = <String, dynamic>{};
