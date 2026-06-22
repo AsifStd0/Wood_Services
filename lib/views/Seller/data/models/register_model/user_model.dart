@@ -51,8 +51,31 @@ class UserModel {
     this.isActive = true,
   });
 
-  factory UserModel.fromJson(Map<String, dynamic> json) =>
-      _$UserModelFromJson(json);
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    return UserModel(
+      id: json['id']?.toString(),
+      name: json['name']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      password: json['password']?.toString(),
+      phone: json['phone']?.toString(),
+      countryCode: json['countryCode']?.toString(),
+      role: json['role']?.toString() ?? '',
+      address: json['address']?.toString(),
+      businessName: json['businessName']?.toString(),
+      shopName: json['shopName']?.toString(),
+      businessDescription: json['businessDescription']?.toString(),
+      businessAddress: json['businessAddress']?.toString(),
+      iban: json['iban']?.toString(),
+      profileImage: json['profileImage']?.toString(),
+      shopLogo: json['shopLogo']?.toString(),
+      shopBanner: json['shopBanner']?.toString(),
+      businessLicense: json['businessLicense']?.toString(),
+      taxCertificate: json['taxCertificate']?.toString(),
+      identityProof: json['identityProof']?.toString(),
+      isVerified: json['isVerified'] == true || json['isVerified'] == 1 || json['isVerified']?.toString().toLowerCase() == 'true',
+      isActive: json['isActive'] == null || json['isActive'] == true || json['isActive'] == 1 || json['isActive']?.toString().toLowerCase() == 'true',
+    );
+  }
 
   Map<String, dynamic> toJson() => _$UserModelToJson(this);
 
