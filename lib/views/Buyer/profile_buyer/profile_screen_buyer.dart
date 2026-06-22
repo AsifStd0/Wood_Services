@@ -42,24 +42,21 @@ class _ProfileScreenBuyerState extends State<ProfileScreenBuyer>
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => locator<BuyerProfileViewProvider>(),
-      child: Scaffold(
-        appBar: CustomAppBar(title: AppStrings.profile, showBackButton: false),
-        body: Consumer<BuyerProfileViewProvider>(
-          builder: (context, provider, child) {
-            if (provider.isLoading && provider.currentUser == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
+    return Scaffold(
+      appBar: CustomAppBar(title: AppStrings.profile, showBackButton: false),
+      body: Consumer<BuyerProfileViewProvider>(
+        builder: (context, provider, child) {
+          if (provider.isLoading && provider.currentUser == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-            if (!provider.isLoggedIn) {
-              return const Center(child: CircularProgressIndicator());
-            }
+          if (!provider.isLoggedIn) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-            final user = provider.currentUser!;
-            return _buildProfileContent(context, provider, user);
-          },
-        ),
+          final user = provider.currentUser!;
+          return _buildProfileContent(context, provider, user);
+        },
       ),
     );
   }
