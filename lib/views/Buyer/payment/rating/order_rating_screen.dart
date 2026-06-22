@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
-import 'package:wood_service/views/Buyer/buyer_main/buyer_main.dart';
+import 'package:wood_service/views/Buyer/Buyer_main/buyer_main.dart';
 import 'package:wood_service/views/Buyer/payment/rating/review_provider.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';

@@ -37,37 +37,37 @@ class ShopPreviewCard extends StatelessWidget {
           return Container(
             margin: context.paddingSym(vertical: 8),
             padding: context.paddingAll(12),
-        decoration: BoxDecoration(
+            decoration: BoxDecoration(
               color: colorScheme.surface,
               borderRadius: context.borderRadius(12),
               border: Border.all(color: colorScheme.outline.withOpacity(0.3)),
-          boxShadow: [
-            BoxShadow(
+              boxShadow: [
+                BoxShadow(
                   color: theme.shadowColor.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Shop Logo with verification badge
+            child: Row(
+              children: [
+                // Shop Logo with verification badge
                 Stack(
                   children: [
-            Stack(
-              children: [
-                Container(
+                    Stack(
+                      children: [
+                        Container(
                           width: context.w(40),
                           height: context.h(40),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.grey.shade300),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.grey.shade300),
                           ),
                           child: shopLogo != null && shopLogo.isNotEmpty
                               ? ClipOval(
                                   child: Image.network(
                                     shopLogo,
-                            fit: BoxFit.cover,
+                                    fit: BoxFit.cover,
                                     width: context.w(40),
                                     height: context.h(40),
                                     errorBuilder: (context, error, stackTrace) {
@@ -111,131 +111,134 @@ class ShopPreviewCard extends StatelessWidget {
                                 ),
                         ),
                       ],
-                ),
-                if (verificationStatus == 'verified')
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                          padding: context.paddingAll(2),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.green),
-                      ),
-                      child: Icon(
-                        Icons.verified,
-                        color: Colors.green,
-                        size: 12,
-                      ),
                     ),
-                  ),
-              ],
-            ),
+                    if (verificationStatus == 'verified')
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Container(
+                          padding: context.paddingAll(2),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.green),
+                          ),
+                          child: Icon(
+                            Icons.verified,
+                            color: Colors.green,
+                            size: 12,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
 
-            const SizedBox(width: 12),
+                const SizedBox(width: 12),
 
-            // Shop Name and Details
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    shopName,
+                // Shop Name and Details
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        shopName,
                         style: TextStyle(
                           fontSize: context.sp(15),
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
 
-                  const SizedBox(height: 4),
+                      const SizedBox(height: 4),
 
-                  // Seller Name
-                  Text(
-                    sellerName,
+                      // Seller Name
+                      Text(
+                        sellerName,
                         style: TextStyle(
                           fontSize: context.sp(12),
                           color: Colors.grey.shade600,
                         ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  Row(
-                    children: [
-                      // Products count
-                      Icon(
-                        Icons.inventory,
-                        size: 12,
-                        color: Colors.blue.shade600,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                            AppStrings.productsCount.replaceFirst('%s', '$totalProducts'),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey.shade600,
-                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
 
-                      const SizedBox(width: 12),
+                      const SizedBox(height: 4),
 
-                      // Verification status badge
-                      if (verificationStatus != 'verified')
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
+                      Row(
+                        children: [
+                          // Products count
+                          Icon(
+                            Icons.inventory,
+                            size: 12,
+                            color: Colors.blue.shade600,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.shade50,
-                            borderRadius: BorderRadius.circular(4),
+                          const SizedBox(width: 4),
+                          Text(
+                            AppStrings.productsCount.replaceFirst(
+                              '%s',
+                              '$totalProducts',
+                            ),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+
+                          const SizedBox(width: 12),
+
+                          // Verification status badge
+                          if (verificationStatus != 'verified')
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.orange.shade50,
+                                borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
                                   color: Colors.orange.shade200,
                                 ),
-                          ),
-                          child: Text(
-                            verificationStatus.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 9,
-                              color: Colors.orange.shade800,
-                              fontWeight: FontWeight.w500,
+                              ),
+                              child: Text(
+                                verificationStatus.toUpperCase(),
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  color: Colors.orange.shade800,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
 
-                      if (verificationStatus == 'verified')
-                        Row(
-                          children: [
+                          if (verificationStatus == 'verified')
+                            Row(
+                              children: [
                                 Icon(
                                   Icons.verified,
                                   size: 12,
                                   color: Colors.green,
                                 ),
-                            const SizedBox(width: 4),
-                            Text(
+                                const SizedBox(width: 4),
+                                Text(
                                   AppStrings.verified,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.green.shade700,
-                                fontWeight: FontWeight.w500,
-                              ),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.green.shade700,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                        ],
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
+                ),
 
                 Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-          ],
-        ),
+              ],
+            ),
           );
         },
       ),
@@ -314,31 +317,10 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
     }
   }
 
-  // Future<void> _loadMyVisitRequests() async {
-  //   try {
-  //     final viewModel = Provider.of<BuyerHomeViewProvider>(context, listen: false);
-  //     _myVisitRequests = await viewModel.getMyVisitRequests();
-
-  //     // Update local status based on actual requests
-  //     final sellerId = widget.product.sellerId?.toString();
-  //     if (sellerId != null) {
-  //       final myRequest = _myVisitRequests.firstWhere(
-  //         (req) => req['seller']?['id'] == sellerId,
-  //         orElse: () => {},
-  //       );
-
-  //       if (myRequest.isNotEmpty) {
-  //         setState(() {
-  //           _visitStatus = myRequest['status']?.toString();
-  //         });
-  //       }
-  //     }
-  //   } catch (error) {
-  //     print('Error loading visit requests: $error');
-  //   }
-  // }
-
-  Future<void> _requestVisit() async {
+  Future<void> _requestVisit({
+    required String preferredDate,
+    required String preferredTime,
+  }) async {
     // API uses serviceId (product/service ID), not sellerId
     final serviceId = widget.product.id;
     final sellerId = widget.product.sellerId?.toString();
@@ -381,7 +363,8 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
         description: description, // Use description instead of message
         message: description, // Keep for backward compatibility
         address: address, // Optional address
-        preferredDate: _selectedDate,
+        preferredDate: preferredDate,
+
         preferredTime: _selectedTime,
         specialRequirements: null, // Can be added to UI if needed
         context: context,
@@ -496,89 +479,108 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Request Shop Visit'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Request to visit: ${widget.product.sellerInfo?['businessName'] ?? 'Unknown Shop'}',
-                style: const TextStyle(fontSize: 14),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Message field
-              TextField(
-                controller: _messageController,
-                decoration: InputDecoration(
-                  labelText: 'Message (Optional)',
-                  hintText: 'Tell the seller why you want to visit...',
-                  border: OutlineInputBorder(),
-                  fillColor: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest,
+        content: StatefulBuilder(
+          builder: (context, setState) => SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Request to visit: ${widget.product.sellerInfo?['businessName'] ?? 'Unknown Shop'}',
+                  style: const TextStyle(fontSize: 14),
                 ),
-                maxLines: 3,
-              ),
+                const SizedBox(height: 16),
 
-              const SizedBox(height: 16),
-
-              // Date picker
-              ElevatedButton.icon(
-                onPressed: () async {
-                  final selectedDate = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.now(),
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
-                  );
-                  if (selectedDate != null) {
-                    setState(() {
-                      _selectedDate =
-                          '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
-                    });
-                  }
-                },
-                icon: Icon(
-                  Icons.calendar_today,
-                  color: Theme.of(context).colorScheme.primary,
+                // Message field
+                TextField(
+                  controller: _messageController,
+                  decoration: InputDecoration(
+                    labelText: 'Message (Optional)',
+                    hintText: 'Tell the seller why you want to visit...',
+                    border: OutlineInputBorder(),
+                    fillColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
+                  ),
+                  maxLines: 3,
                 ),
-                label: Text(
-                  _selectedDate ?? 'Select Preferred Date',
-                  style: TextStyle(
+                const SizedBox(height: 16),
+
+                // Date picker
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  onPressed: () async {
+                    final selectedDate = await showDatePicker(
+                      context: context,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                    );
+                    if (selectedDate != null) {
+                      setState(() {
+                        _selectedDate =
+                            '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+                      });
+                    }
+                  },
+                  icon: Icon(
+                    Icons.calendar_today,
                     color: Theme.of(context).colorScheme.primary,
                   ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Time picker
-              ElevatedButton.icon(
-                onPressed: () async {
-                  final selectedTime = await showTimePicker(
-                    context: context,
-                    initialTime: TimeOfDay.now(),
-                  );
-                  if (selectedTime != null) {
-                    setState(() {
-                      _selectedTime =
-                          '${selectedTime.hour}:${selectedTime.minute.toString().padLeft(2, '0')}';
-                    });
-                  }
-                },
-                icon: Icon(
-                  Icons.access_time,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                label: Text(
-                  _selectedTime ?? 'Select Preferred Time',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
+                  label: Text(
+                    _selectedDate ?? 'Select Preferred Date',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+
+                // Time picker
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    foregroundColor: Theme.of(context).colorScheme.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                  onPressed: () async {
+                    final selectedTime = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.now(),
+                    );
+                    if (selectedTime != null) {
+                      setState(() {
+                        _selectedTime = selectedTime.format(context);
+                      });
+                      print(_selectedTime); // debug check
+                    }
+                  },
+                  icon: Icon(
+                    Icons.access_time,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  label: Text(
+                    _selectedTime ?? 'Select Preferred Time',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -590,7 +592,23 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
             ),
           ),
           ElevatedButton(
-            onPressed: _isRequestingVisit ? null : _requestVisit,
+            onPressed: () {
+              if (_selectedDate != null && _selectedTime != null) {
+                _requestVisit(
+                  preferredDate: _selectedDate!,
+                  preferredTime: _selectedTime!,
+                );
+                Navigator.pop(context);
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Please select both date and time'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            },
+            //  _isRequestingVisit ? null : _requestVisit,
             style: ElevatedButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.primary,
               foregroundColor: Theme.of(context).colorScheme.onPrimary,
@@ -1045,28 +1063,28 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
                         ),
                 ),
               ],
-                ),
-                if (verificationStatus == 'verified')
-                  Container(
-                    decoration: BoxDecoration(
+            ),
+            if (verificationStatus == 'verified')
+              Container(
+                decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
                       color: Theme.of(
                         context,
                       ).colorScheme.shadow.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
                     ),
+                  ],
+                ),
                 child: Icon(
                   Icons.verified,
                   color: Theme.of(context).colorScheme.primary,
                   size: 18,
-                  ),
-            ),
+                ),
+              ),
 
             const SizedBox(height: 16),
 
@@ -1150,42 +1168,42 @@ class _SimpleShopDialogState extends State<SimpleShopDialog> {
                       icon: Icons.location_on,
                       title: 'Location',
                       value: shopLocation,
-            ),
+                    ),
 
-            // Visit Request Status
-            if (_visitStatus != null)
-              Container(
-                margin: const EdgeInsets.only(top: 16),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: _getStatusColor(_visitStatus!).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
+                  // Visit Request Status
+                  if (_visitStatus != null)
+                    Container(
+                      margin: const EdgeInsets.only(top: 16),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(_visitStatus!).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
                           color: _getStatusColor(
                             _visitStatus!,
                           ).withOpacity(0.3),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      _getStatusIcon(_visitStatus!),
-                      color: _getStatusColor(_visitStatus!),
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _getStatusMessage(_visitStatus!, shopName),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _getStatusColor(_visitStatus!),
                         ),
                       ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            _getStatusIcon(_visitStatus!),
+                            color: _getStatusColor(_visitStatus!),
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _getStatusMessage(_visitStatus!, shopName),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: _getStatusColor(_visitStatus!),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,

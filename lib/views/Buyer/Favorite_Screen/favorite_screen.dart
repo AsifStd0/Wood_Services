@@ -10,6 +10,7 @@ import 'package:wood_service/views/Buyer/Buyer_home/favorite_button.dart';
 import 'package:wood_service/views/Buyer/Favorite_Screen/buyer_favorite_product_model.dart';
 import 'package:wood_service/views/Buyer/Favorite_Screen/favorite_provider.dart';
 import 'package:wood_service/views/Buyer/product_detail/product_detail.dart';
+import 'package:wood_service/views/Buyer/product_detail/product_detail_second_widget.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 

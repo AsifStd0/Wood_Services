@@ -2,7 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_model.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_service.dart';
 
@@ -50,9 +50,7 @@ class SellerOwnAdProvider extends ChangeNotifier {
   SellerOwnAdProvider({SellerOwnAdService? service})
     : _service =
           service ??
-          SellerOwnAdService(
-            storage: locator<UnifiedLocalStorageServiceImpl>(),
-          );
+          SellerOwnAdService(storage: locator<localStorageServiceImpl>());
 
   /// Load ads
   Future<void> loadAds({ProductAdStatus? status, bool refresh = false}) async {

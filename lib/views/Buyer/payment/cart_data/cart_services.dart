@@ -4,17 +4,14 @@ import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:wood_service/app/config.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 
 class CartServices {
   // Instance members
-  final UnifiedLocalStorageServiceImpl storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl storage = locator<localStorageServiceImpl>();
   String? _cachedToken;
 
-  CartServices({
-    required UnifiedLocalStorageServiceImpl storage,
-  }); // Constructor
+  CartServices({required localStorageServiceImpl storage}); // Constructor
 
   // Instance getter
   String get baseUrl => Config.apiBaseUrl;

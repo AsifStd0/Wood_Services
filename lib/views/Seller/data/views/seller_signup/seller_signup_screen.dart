@@ -8,7 +8,7 @@ import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/views/Seller/data/views/seller_login/seller_login.dart';
-import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_provider.dart';
 // import 'package:wood_service/views/Seller/signup.dart/seller_signup_provider.dart';
 import 'package:wood_service/views/Seller/data/views/seller_signup/signup_widget.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';

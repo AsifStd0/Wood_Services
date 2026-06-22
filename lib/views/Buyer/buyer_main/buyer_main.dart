@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:wood_service/app/app_theme_provider.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
-import 'package:wood_service/views/Buyer/buyer_main/buyer_main_provider.dart';
+import 'package:wood_service/views/Buyer/Buyer_main/buyer_main_provider.dart';
 
 class BuyerMainScreen extends StatefulWidget {
   const BuyerMainScreen({super.key});

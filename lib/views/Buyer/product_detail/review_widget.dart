@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 
 // lib/views/Buyer/widgets/reviews_preview_section.dart
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 
 class ReviewsPreviewSection extends StatefulWidget {
   final String productId;
@@ -105,7 +105,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
   }
 
   Future<String?> _getToken() async {
-    final storage = UnifiedLocalStorageServiceImpl();
+    final storage = localStorageServiceImpl();
     await storage.initialize();
     return storage.getToken();
   }
@@ -132,7 +132,7 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                    if (totalReviews > 0) ...[
+                  if (totalReviews > 0) ...[
                     SizedBox(height: context.h(4)),
                     Row(
                       children: [
@@ -159,11 +159,17 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                         SizedBox(width: context.w(8)),
                         Text(
                           totalReviews == 1
-                              ? AppStrings.reviewsCountFormat.replaceFirst('%s', '$totalReviews')
-                              : AppStrings.reviewsCountPluralFormat.replaceFirst('%s', '$totalReviews'),
+                              ? AppStrings.reviewsCountFormat.replaceFirst(
+                                  '%s',
+                                  '$totalReviews',
+                                )
+                              : AppStrings.reviewsCountPluralFormat
+                                    .replaceFirst('%s', '$totalReviews'),
                           style: TextStyle(
                             fontSize: context.sp(14),
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -295,17 +301,26 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
               children: [
                 Text(
                   '$rating',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: context.sp(14)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: context.sp(14),
+                  ),
                 ),
                 SizedBox(width: context.w(8)),
-                Icon(Icons.star, size: context.sp(16), color: AppColors.warning),
+                Icon(
+                  Icons.star,
+                  size: context.sp(16),
+                  color: AppColors.warning,
+                ),
                 SizedBox(width: context.w(8)),
                 Expanded(
                   child: LinearProgressIndicator(
                     value:
                         (distribution['$rating'] ?? 0) / (_stats['total'] ?? 1),
                     backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.warning),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.warning,
+                    ),
                     minHeight: context.h(6),
                     borderRadius: BorderRadius.circular(context.r(3)),
                   ),
@@ -313,7 +328,10 @@ class _ReviewsPreviewSectionState extends State<ReviewsPreviewSection> {
                 SizedBox(width: context.w(8)),
                 Text(
                   '${((distribution['$rating'] ?? 0) / (_stats['total'] ?? 1) * 100).toInt()}%',
-                  style: TextStyle(fontSize: context.sp(12), color: theme.colorScheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -388,7 +406,9 @@ class ProductReviewWidget extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: colorScheme.outlineVariant),
                 ),
-                child: ClipOval(child: _buildAvatar(context, fullImageUrl, buyerName)),
+                child: ClipOval(
+                  child: _buildAvatar(context, fullImageUrl, buyerName),
+                ),
               ),
 
               SizedBox(width: context.w(12)),
@@ -480,7 +500,10 @@ class ProductReviewWidget extends StatelessWidget {
                     // Review Date
                     Text(
                       _formatDate(createdAt),
-                      style: TextStyle(fontSize: context.sp(12), color: colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: context.sp(12),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -494,7 +517,10 @@ class ProductReviewWidget extends StatelessWidget {
           if (title.isNotEmpty) ...[
             Text(
               title,
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: context.sp(15)),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: context.sp(15),
+              ),
             ),
             SizedBox(height: context.h(8)),
           ],
@@ -534,13 +560,25 @@ class ProductReviewWidget extends StatelessWidget {
             SizedBox(height: context.h(12)),
             Row(
               children: [
-                Icon(Icons.thumb_up_rounded, size: context.sp(16), color: colorScheme.onSurfaceVariant),
+                Icon(
+                  Icons.thumb_up_rounded,
+                  size: context.sp(16),
+                  color: colorScheme.onSurfaceVariant,
+                ),
                 SizedBox(width: context.w(6)),
                 Text(
                   AppStrings.foundHelpfulFormat
                       .replaceFirst('%s', '$helpfulCount')
-                      .replaceFirst('%s', helpfulCount == 1 ? AppStrings.personFoundHelpful : AppStrings.peopleFoundHelpful),
-                  style: TextStyle(fontSize: context.sp(13), color: colorScheme.onSurfaceVariant),
+                      .replaceFirst(
+                        '%s',
+                        helpfulCount == 1
+                            ? AppStrings.personFoundHelpful
+                            : AppStrings.peopleFoundHelpful,
+                      ),
+                  style: TextStyle(
+                    fontSize: context.sp(13),
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

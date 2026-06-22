@@ -1,13 +1,13 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 
 class VisitRequestsService {
   final Dio _dio = locator<Dio>();
-  final UnifiedLocalStorageServiceImpl _storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl _storage = locator<localStorageServiceImpl>();
 
   /// GET /api/visit-requests/seller
   Future<Map<String, dynamic>> getVisitRequests({
@@ -29,7 +29,7 @@ class VisitRequestsService {
       }
 
       final response = await _dio.get(
-        '/visit-requests/seller',
+        ApiEndpoints.sellerVisitRequestsList,
         queryParameters: queryParams,
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
@@ -93,7 +93,7 @@ class VisitRequestsService {
       log('📦 Request Body: $body');
 
       final response = await _dio.put(
-        '/visit-requests/$requestId/status',
+        ApiEndpoints.visitRequestStatus(requestId),
         data: body,
         options: Options(
           headers: {
@@ -245,7 +245,7 @@ class VisitRequestsService {
       log('🔍 Fetching visit request details: $requestId');
 
       final response = await _dio.get(
-        '/visit-requests/$requestId',
+        ApiEndpoints.visitRequestById(requestId),
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
 

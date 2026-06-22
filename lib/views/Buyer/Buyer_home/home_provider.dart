@@ -3,7 +3,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_home_model.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/buyer_product_service.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/product_filter_model.dart';
@@ -156,7 +156,7 @@ class BuyerHomeViewProvider extends ChangeNotifier {
   /// Get user location from storage
   String? get userLocation {
     try {
-      final storage = locator<UnifiedLocalStorageServiceImpl>();
+      final storage = locator<localStorageServiceImpl>();
       final user = storage.getUserModel();
       if (user?.address != null) {
         // If address is a Map, extract city/state
@@ -427,7 +427,7 @@ class BuyerHomeViewProvider extends ChangeNotifier {
       }
 
       // Load favorite status from server to ensure accuracy
-      final storage = locator<UnifiedLocalStorageServiceImpl>();
+      final storage = locator<localStorageServiceImpl>();
       final token = storage.getToken();
       if (token != null && token.isNotEmpty) {
         final productIds = _products.map((p) => p.id).toList();

@@ -2,18 +2,16 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:wood_service/app/config.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/chats_global/buyer_chat_model.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 
 class BuyerChatService {
   final Dio _dio = locator<Dio>();
-  final UnifiedLocalStorageServiceImpl _storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl _storage = locator<localStorageServiceImpl>();
 
-  // Base URL
-  static final String _baseUrl = Config.baseUrl + '/api';
+
 
   Future<String?> _getAuthToken() async {
     try {
@@ -43,7 +41,7 @@ class BuyerChatService {
 
       final options = await _getRequestOptions();
       final response = await _dio.get(
-        '$_baseUrl/chats/order/$orderId',
+        ApiEndpoints.chatByOrderId(orderId),
         options: options,
       );
 
@@ -125,7 +123,7 @@ class BuyerChatService {
       }
 
       final response = await _dio.post(
-        '$_baseUrl/chats/order/$orderId/message',
+        ApiEndpoints.chatSendMessageByOrderId(orderId),
         data: formData,
         options: Options(
           headers: {
@@ -256,7 +254,7 @@ class BuyerChatService {
       log('📤 Getting all chats...');
 
       final options = await _getRequestOptions();
-      final response = await _dio.get('$_baseUrl/chats', options: options);
+      final response = await _dio.get(ApiEndpoints.chats, options: options);
 
       if (response.data['success'] == true) {
         // Get current user info

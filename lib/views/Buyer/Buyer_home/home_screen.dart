@@ -360,41 +360,6 @@ class _SellerHomeScreenState extends State<BuyerHomeScreen> {
     );
   }
 
-  // ! *******
-  // ! *******
-  // Widget _buildFilterSection() {
-  //   return Consumer<BuyerHomeViewProvider>(
-  //     builder: (context, viewModel, child) {
-  //       return Column(
-  //         crossAxisAlignment: CrossAxisAlignment.start,
-  //         children: [
-  //           SingleChildScrollView(
-  //             scrollDirection: Axis.horizontal,
-  //             child: Row(
-  //               children: List.generate(
-  //                 viewModel
-  //                     .filter
-  //                     .length, // ✅ FIX: Changed from filteredProducts to filter
-  //                 (index) => Padding(
-  //                   padding: context.paddingOnly(
-  //                     right: index == viewModel.filter.length - 1 ? 0 : 12,
-  //                   ),
-  //                   child: buildCategoryChip(
-  //                     viewModel.filter[index].name,
-  //                     isSelected: viewModel.filter[index].isSelected,
-  //                     onTap: () => viewModel.selectFilter(index),
-  //                     context: context,
-  //                   ),
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //           // CustomText("Products"),
-  //         ],
-  //       );
-  //     },
-  //   );
-  // }
 
   Widget _buildImageSlider() {
     return Consumer<BuyerHomeViewProvider>(

@@ -11,9 +11,10 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart' as path_provider;
 import 'package:provider/provider.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/views/Buyer/buyer_main/buyer_main.dart';
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
+import 'package:wood_service/views/Buyer/Buyer_main/buyer_main.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 import 'package:wood_service/views/Seller/data/services/auth_service.dart';
 import 'package:wood_service/views/Seller/main_seller_screen.dart';
 
@@ -402,68 +403,27 @@ class RegisterViewModel extends ChangeNotifier {
     return true;
   }
 
-  // Helper method to create UserModel
-  // view_models/register_viewmodel.dart - Update _createUserModel method
-
-  // UserModel _createUserModel(String role) {
-  //   // Parse phone: country code (digits only) + local digits, store as int for API
-  // final phoneDigits = phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
-  // final codeDigits = _countryCode.replaceAll(RegExp(r'[^0-9]'), '');
-  // final phoneNumber = int.tryParse('$codeDigits$phoneDigits') ?? 0;
-
-  //   final addressValue = addressController.text.trim();
-  //   final businessAddressValue = businessAddressController.text.trim();
-  //   // Signup "Business Address *" uses addressController; backend often expects businessAddress for seller
-  //   final effectiveAddress = addressValue.isNotEmpty ? addressValue : businessAddressValue;
-  //   final effectiveBusinessAddress = businessAddressValue.isNotEmpty ? businessAddressValue : addressValue;
-
-  //   return UserModel(
-  //     name: nameController.text.trim(),
-  //     email: emailController.text.trim(),
-  //     password: passwordController.text,
-  //     phone: phoneNumber,
-  //     countryCode: _countryCode.trim().isNotEmpty ? _countryCode : null,
-  //     role: role,
-  //     address: effectiveAddress.isNotEmpty ? effectiveAddress : null,
-  //     businessName: businessNameController.text.trim().isNotEmpty
-  //         ? businessNameController.text.trim()
-  //         : null,
-  //     shopName: shopNameController.text.trim().isNotEmpty
-  //         ? shopNameController.text.trim()
-  //         : null,
-  //     businessDescription: businessDescriptionController.text.trim().isNotEmpty
-  //         ? businessDescriptionController.text.trim()
-  //         : null,
-  //     businessAddress: effectiveBusinessAddress.isNotEmpty ? effectiveBusinessAddress : null,
-  //     iban: ibanController.text.trim().isNotEmpty
-  //         ? ibanController.text.trim()
-  //         : null,
-  //   );
-  // }
   UserModel _createUserModel(String role) {
-    // Parse phone...
-
     log('🔄 _createUserModel  ${businessAddressController.text.trim()}');
 
     final addressValue = addressController.text.trim();
     log('🔄 _createUserModel  ${addressValue}');
     final businessAddressValue = businessAddressController.text.trim();
+
+    // Convert phone to String (not int)
     final phoneDigits = phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
     final codeDigits = _countryCode.replaceAll(RegExp(r'[^0-9]'), '');
-    final phoneNumber =
-        int.tryParse('$codeDigits$phoneDigits') ??
-        0; // For seller: send both address and businessAddress separately
+    final phoneNumber = '$codeDigits$phoneDigits'; // ← String, not int
+
     if (role == 'seller') {
       return UserModel(
         name: nameController.text.trim(),
         email: emailController.text.trim(),
-        password: passwordController.text,
-        phone: phoneNumber,
+        password: passwordController.text, // ← ADD THIS
+        phone: phoneNumber.isNotEmpty ? phoneNumber : null, // ← String
         countryCode: _countryCode.trim().isNotEmpty ? _countryCode : null,
         role: role,
-        // This goes to 'address' field in API
         address: addressValue.isNotEmpty ? addressValue : null,
-        // This goes to 'businessAddress' field in API
         businessAddress: businessAddressValue.isNotEmpty
             ? businessAddressValue
             : null,
@@ -485,15 +445,15 @@ class RegisterViewModel extends ChangeNotifier {
       log(
         'address ------------------ Calling User Model seller side $businessAddressValue asifffffffff    $addressValue  ----------------------------------------------------------🔄 _createUserModel  ${addressValue}',
       );
-      // For non-seller: only send address
+
       return UserModel(
         name: nameController.text.trim(),
         email: emailController.text.trim(),
-        password: passwordController.text,
-        phone: phoneNumber,
+        password: passwordController.text, // ← ADD THIS
+        phone: phoneNumber.isNotEmpty ? phoneNumber : null, // ← String
         countryCode: _countryCode.trim().isNotEmpty ? _countryCode : null,
         role: role,
-        address: businessAddressValue,
+        address: businessAddressValue.isNotEmpty ? businessAddressValue : null,
         businessName: businessNameController.text.trim().isNotEmpty
             ? businessNameController.text.trim()
             : null,
@@ -504,7 +464,6 @@ class RegisterViewModel extends ChangeNotifier {
             businessDescriptionController.text.trim().isNotEmpty
             ? businessDescriptionController.text.trim()
             : null,
-        // Don't set businessAddress for non-sellers
       );
     }
   }
@@ -622,7 +581,7 @@ class RegisterViewModel extends ChangeNotifier {
         }
       }
 
-      final storage = locator<UnifiedLocalStorageServiceImpl>();
+      final storage = locator<localStorageServiceImpl>();
 
       Map<String, dynamic> userData = Map<String, dynamic>.from(
         response['data']['user'] as Map<String, dynamic>,
@@ -881,6 +840,8 @@ class RegisterViewModel extends ChangeNotifier {
       }
     }
   }
+
+  // !********* --------------------- */
 
   // Login state
   bool _isLoginLoading = false;
@@ -1213,7 +1174,7 @@ class RegisterViewModel extends ChangeNotifier {
   // Logout
   Future<void> logout() async {
     try {
-      final storage = locator<UnifiedLocalStorageServiceImpl>();
+      final storage = locator<localStorageServiceImpl>();
       await storage.logout();
 
       clearForm();
@@ -1262,23 +1223,5 @@ class RegisterViewModel extends ChangeNotifier {
     _documents['identityProof'] = null;
 
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    nameController.dispose();
-    emailController.dispose();
-    passwordController.dispose();
-    confirmPasswordController.dispose();
-    phoneController.dispose();
-    addressController.dispose();
-    businessNameController.dispose();
-    shopNameController.dispose();
-    businessDescriptionController.dispose();
-    businessAddressController.dispose();
-    ibanController.dispose();
-    accountNumberController.dispose();
-    bankNameController.dispose();
-    super.dispose();
   }
 }

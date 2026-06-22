@@ -5,7 +5,7 @@ import 'dart:io' as io;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 
 class ReviewProvider with ChangeNotifier {
   bool _isLoading = false;
@@ -19,8 +19,7 @@ class ReviewProvider with ChangeNotifier {
   List<dynamic> get myReviews => _myReviews;
 
   String? _cachedToken;
-  final UnifiedLocalStorageServiceImpl _storage =
-      UnifiedLocalStorageServiceImpl();
+  final localStorageServiceImpl _storage = localStorageServiceImpl();
   ReviewProvider() {
     _initStorage();
   }

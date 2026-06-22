@@ -1,5 +1,6 @@
 // features/seller_settings/data/repositories/seller_settings_repository_impl.dart
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 import 'package:wood_service/views/Seller/data/services/seller_settings_service.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/setting_data/seller_settings_repository.dart';
 

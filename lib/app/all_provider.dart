@@ -6,8 +6,8 @@ List<SingleChildWidget> appProviders = [
     create: (context) => locator<AppThemeProvider>(),
   ),
   // Services
-  Provider<UnifiedLocalStorageServiceImpl>(
-    create: (context) => locator<UnifiedLocalStorageServiceImpl>(),
+  Provider<localStorageServiceImpl>(
+    create: (context) => locator<localStorageServiceImpl>(),
   ),
 
   Provider<AuthService>(create: (context) => locator<AuthService>()),

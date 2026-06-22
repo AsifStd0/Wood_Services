@@ -2,12 +2,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 
 class ReviewService {
   // final BuyerLocalStorageService _storage = locator<BuyerLocalStorageService>();
-  final UnifiedLocalStorageServiceImpl _storage =
-      UnifiedLocalStorageServiceImpl();
+  final localStorageServiceImpl _storage = localStorageServiceImpl();
   Future<String?> _getToken() async {
     return _storage.getToken();
   }

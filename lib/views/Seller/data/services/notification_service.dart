@@ -2,17 +2,18 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/models/seller_notificaion_model.dart';
 
 class NotificationService {
   final Dio _dio;
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
 
-  NotificationService({Dio? dio, UnifiedLocalStorageServiceImpl? storage})
+  NotificationService({Dio? dio, localStorageServiceImpl? storage})
     : _dio = dio ?? locator<Dio>(),
-      _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>();
+      _storage = storage ?? locator<localStorageServiceImpl>();
 
   String? _getToken() {
     try {
@@ -34,7 +35,7 @@ class NotificationService {
       }
 
       final response = await _dio.get(
-        '/notifications',
+        ApiEndpoints.notifications,
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -88,7 +89,7 @@ class NotificationService {
       }
 
       final response = await _dio.put(
-        '/notifications/$notificationId/read',
+        ApiEndpoints.notificationRead(notificationId),
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -136,7 +137,7 @@ class NotificationService {
       }
 
       final response = await _dio.put(
-        '/notifications/read-all',
+        ApiEndpoints.notificationsReadAll,
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
@@ -184,7 +185,7 @@ class NotificationService {
       }
 
       final response = await _dio.delete(
-        '/notifications/$notificationId',
+        ApiEndpoints.notificationById(notificationId),
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',

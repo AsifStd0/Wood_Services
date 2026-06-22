@@ -1,13 +1,14 @@
 // features/seller_settings/data/datasources/seller_settings_datasource.dart
 import 'dart:developer';
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 
 class SellerSettingsService {
-  final UnifiedLocalStorageServiceImpl _storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl _storage = locator<localStorageServiceImpl>();
   final Dio _dio = locator<Dio>();
 
   Future<UserModel?> getSellerProfile() async {
@@ -53,7 +54,7 @@ class SellerSettingsService {
       }
 
       final response = await _dio.put(
-        '/auth/profile',
+        ApiEndpoints.authProfile,
         data: formData,
         options: Options(
           headers: {
@@ -98,7 +99,7 @@ class SellerSettingsService {
       if (token == null) throw Exception('Not authenticated');
 
       final response = await _dio.get(
-        '/auth/me',
+        ApiEndpoints.authMe,
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',

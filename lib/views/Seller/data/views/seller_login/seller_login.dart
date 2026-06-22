@@ -5,8 +5,8 @@ import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
 import 'package:wood_service/views/Buyer/forgot_password/forgot_password.dart';
-import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
-import 'package:wood_service/views/Seller/data/views/seller_signup/seller_signup.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_provider.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/seller_signup_screen.dart';
 import 'package:wood_service/widgets/custom_text_style.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';
 

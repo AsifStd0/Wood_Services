@@ -5,7 +5,7 @@ import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 import 'package:wood_service/core/theme/app_text_style.dart';
-import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_viewmodel.dart';
+import 'package:wood_service/views/Seller/data/views/seller_signup/registration_data/register_provider.dart';
 import 'package:wood_service/widgets/custom_appbar.dart';
 import 'package:wood_service/widgets/custom_button.dart';
 import 'package:wood_service/widgets/custom_textfield.dart';

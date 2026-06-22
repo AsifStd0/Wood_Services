@@ -8,6 +8,7 @@ class ApiEndpoints {
   static const String authRegister = '/auth/register';
   static const String authLogin = '/auth/login';
   static const String authProfile = '/auth/profile';
+  static const String authMe = '/auth/me';
   static const String authLogout = '/auth/logout';
   static const String authRefresh = '/auth/refresh';
 
@@ -54,6 +55,7 @@ class ApiEndpoints {
       '${sellerVisitRequestById(id)}/accept';
   static String sellerVisitRequestReject(String id) =>
       '${sellerVisitRequestById(id)}/reject';
+  static const String sellerVisitRequestsList = '/visit-requests/seller';
 
   // Seller Ads
   static const String sellerAds = '/ads/seller';
@@ -73,6 +75,7 @@ class ApiEndpoints {
   static String buyerOrderReview(String id) => '${buyerOrderById(id)}/review';
   static String buyerOrderMarkReceived(String id) =>
       '${buyerOrderById(id)}/mark-received';
+  static String buyerOrderReceived(String id) => '${buyerOrderById(id)}/received';
 
   // Buyer Cart
   static const String buyerCart = '$buyerBase/cart';
@@ -90,6 +93,13 @@ class ApiEndpoints {
   static const String buyerVisitRequests = '$buyerBase/visit-requests';
   static String buyerVisitRequestById(String id) => '$buyerVisitRequests/$id';
   static const String buyerVisitRequestCreate = buyerVisitRequests;
+  static const String buyerVisitRequestsList = '/visit-requests/buyer';
+
+  // General Visit Requests
+  static const String visitRequests = '/visit-requests';
+  static String visitRequestCancel(String id) => '/visit-requests/$id/cancel';
+  static String visitRequestStatus(String id) => '/visit-requests/$id/status';
+  static String visitRequestById(String id) => '/visit-requests/$id';
 
   // Buyer Profile
   static const String buyerProfile = '$buyerBase/profile';
@@ -100,6 +110,8 @@ class ApiEndpoints {
   static String chatById(String id) => '$chats/$id';
   static String chatMessages(String id) => '${chatById(id)}/messages';
   static String chatSendMessage(String id) => '${chatById(id)}/send';
+  static String chatByOrderId(String orderId) => '$chats/order/$orderId';
+  static String chatSendMessageByOrderId(String orderId) => '$chats/order/$orderId/message';
 
   // ========== REVIEWS ENDPOINTS ==========
   static const String reviews = '/reviews';
@@ -113,7 +125,13 @@ class ApiEndpoints {
   static String notificationById(String id) => '$notifications/$id';
   static String notificationMarkRead(String id) =>
       '${notificationById(id)}/mark-read';
+  static String notificationRead(String id) => '${notificationById(id)}/read';
   static const String notificationsMarkAllRead = '$notifications/mark-all-read';
+  static const String notificationsReadAll = '$notifications/read-all';
+
+  // ========== ADS ENDPOINTS ==========
+  static const String adsActive = '/ads/active';
+  static String adById(String id) => '/ads/$id';
 
   // FCM device token (for push notifications)
   static const String fcmToken = '/fcm-token';

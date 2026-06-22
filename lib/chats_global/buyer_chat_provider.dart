@@ -4,15 +4,14 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_service.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/chats_global/buyer_chat_model.dart';
+import 'package:wood_service/chats_global/buyer_chat_service.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 
 class BuyerChatProvider extends ChangeNotifier {
   final BuyerChatService _chatService;
-  final UnifiedLocalStorageServiceImpl _storage =
-      locator<UnifiedLocalStorageServiceImpl>();
+  final localStorageServiceImpl _storage = locator<localStorageServiceImpl>();
 
   List<ChatRoom> _chats = [];
   List<ChatMessage> _currentMessages = [];

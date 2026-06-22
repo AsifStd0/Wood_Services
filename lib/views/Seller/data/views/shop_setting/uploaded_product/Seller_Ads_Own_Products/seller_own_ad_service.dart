@@ -4,15 +4,15 @@ import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/Seller_Ads_Own_Products/seller_own_ad_model.dart';
 
 /// Seller Own Ad Service
 /// Handles API calls for seller product ads
 class SellerOwnAdService {
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
 
-  SellerOwnAdService({required UnifiedLocalStorageServiceImpl storage})
+  SellerOwnAdService({required localStorageServiceImpl storage})
     : _storage = storage;
 
   /// Create advertisement request for a product/service

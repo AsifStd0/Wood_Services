@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_outer_messages_screen.dart';
+import 'package:wood_service/chats_global/buyer_outer_messages_screen.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/home_screen.dart';
 import 'package:wood_service/views/Buyer/Cart_buyer/cart_screen.dart';
 import 'package:wood_service/views/Buyer/Favorite_Screen/favorite_screen.dart';

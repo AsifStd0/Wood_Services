@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:wood_service/app/config.dart';
-import 'package:wood_service/views/Seller/data/models/register_model.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/register_model.dart';
+import 'package:wood_service/views/Seller/data/models/register_model/user_model.dart';
 
 class AuthService {
   final Dio _dio;
@@ -86,7 +88,7 @@ class AuthService {
       }
 
       final response = await _dio.post(
-        '/auth/register',
+        ApiEndpoints.authRegister,
         data: formData,
         options: Options(
           headers: {'Content-Type': 'multipart/form-data'},
@@ -173,7 +175,7 @@ class AuthService {
       print('   Role: $role');
 
       final response = await _dio.post(
-        '${Config.apiBaseUrl}/auth/login',
+        ApiEndpoints.authLogin,
         data: {'email': email, 'password': password, 'role': role},
       );
 
@@ -248,7 +250,7 @@ class AuthService {
   // ! Get user profile (after login)
   Future<UserModel> getProfile() async {
     try {
-      final response = await _dio.get('${Config.apiBaseUrl}/auth/me');
+      final response = await _dio.get(ApiEndpoints.authMe);
       return UserModel.fromJson(response.data['data']['user']);
     } on DioException catch (e) {
       throw e.response?.data['message'] ?? 'Failed to get profile';

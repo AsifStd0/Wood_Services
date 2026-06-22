@@ -6,8 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:wood_service/Responsive/responsive_context_extensions.dart';
 import 'package:wood_service/app/helper.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_model.dart';
-import 'package:wood_service/chats_global/Buyer/buyer_chat_provider.dart';
+import 'package:wood_service/chats_global/buyer_chat_model.dart';
+import 'package:wood_service/chats_global/buyer_chat_provider.dart';
 import 'package:wood_service/core/constants/app_strings.dart';
 import 'package:wood_service/core/theme/app_colors.dart';
 

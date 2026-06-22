@@ -6,90 +6,42 @@ import 'package:wood_service/app/app_theme_provider.dart';
 import 'package:wood_service/app/helper.dart';
 import 'package:wood_service/app/locator.dart';
 import 'package:wood_service/core/theme/app_theme.dart';
-import 'package:wood_service/views/Buyer/buyer_main/buyer_main.dart';
+import 'package:wood_service/views/Buyer/Buyer_main/buyer_main.dart';
 import 'package:wood_service/views/Seller/main_seller_screen.dart';
 import 'package:wood_service/views/splash/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  try {
-    // Setup
-    await setupLocator();
-    await checkAuthStatus();
-
-    // await Firebase.initializeApp(
-    //   options: DefaultFirebaseOptions.currentPlatform,
-    // );
-    // log('Firebase initialized');
-    // // Initialize push notifications (FCM)
-    // await initializePushNotifications();
-    // if (isUserLoggedIn) {
-    //   registerFcmTokenIfLoggedIn();
-    // }
-
-    // Set theme role so buyer/seller each use their own dark mode preference
-    locator<AppThemeProvider>().setCurrentRole(userRole);
-
-    // Run app
-    runApp(const AppWithProviders());
-  } catch (e) {
-    print('❌ App start error: $e');
-  }
+  await setupLocator();
+  await checkAuthStatus();
+  runApp(const App());
 }
 
-class AppWithProviders extends StatelessWidget {
-  const AppWithProviders({super.key});
+class App extends StatelessWidget {
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: appProviders,
-      child: ScreenUtils.initWidget(child: const MyApp()),
-    );
-  }
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<AppThemeProvider>(
-      builder: (context, themeProvider, _) {
-        return MaterialApp(
+      child: Consumer<AppThemeProvider>(
+        builder: (context, theme, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          themeMode: themeProvider.isDarkMode
-              ? ThemeMode.dark
-              : ThemeMode.light,
-          builder: (context, child) {
-            // Initialize responsive system
-            ScreenUtils.init(context);
-            return child ?? const SizedBox();
-          },
-          home: _getInitialScreen(),
-        );
-      },
+          themeMode: theme.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          home: _home(),
+        ),
+      ),
     );
   }
 
-  Widget _getInitialScreen() {
-    // Check auth and show correct screen
-    if (isUserLoggedIn) {
-      switch (userRole) {
-        case 'seller':
-          return const MainSellerScreen();
-        case 'buyer':
-          return const BuyerMainScreen();
-        // case 'admin':
-        //   return const AdminMainScreen();
-        default:
-          return const OnboardingScreen();
-      }
-    } else {
-      return const OnboardingScreen();
-    }
+  Widget _home() {
+    if (!isUserLoggedIn) return const OnboardingScreen();
+    return userRole == 'seller'
+        ? const MainSellerScreen()
+        : userRole == 'buyer'
+        ? const BuyerMainScreen()
+        : const OnboardingScreen();
   }
 }

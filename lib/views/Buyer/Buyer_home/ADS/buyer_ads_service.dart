@@ -3,17 +3,18 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Buyer/Buyer_home/ADS/buyer_ads_model.dart';
 
 class BuyerAdsService {
   final Dio _dio;
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
 
-  BuyerAdsService({Dio? dio, UnifiedLocalStorageServiceImpl? storage})
+  BuyerAdsService({Dio? dio, localStorageServiceImpl? storage})
     : _dio = dio ?? locator<Dio>(),
-      _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>();
+      _storage = storage ?? locator<localStorageServiceImpl>();
 
   /// Get active advertisements
   /// GET /api/ads/active?limit=10
@@ -22,7 +23,7 @@ class BuyerAdsService {
       log('🔄 Fetching active ads...');
 
       final response = await _dio.get(
-        '/ads/active',
+        ApiEndpoints.adsActive,
         queryParameters: {'limit': limit},
       );
 
@@ -74,7 +75,7 @@ class BuyerAdsService {
     try {
       log('🔄 Fetching ad by ID: $id');
 
-      final response = await _dio.get('/ads/$id');
+      final response = await _dio.get(ApiEndpoints.adById(id));
 
       if (response.statusCode == 200 && response.data['success'] == true) {
         final data = response.data['data'];

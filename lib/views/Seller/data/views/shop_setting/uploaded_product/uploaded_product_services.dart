@@ -2,17 +2,18 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
+import 'package:wood_service/app/ap_endpoint.dart';
 import 'package:wood_service/app/locator.dart';
-import 'package:wood_service/core/Storage/new_storage/unified_local_storage_service_impl.dart';
+import 'package:wood_service/core/Storage/new_storage/local_storage_service_impl.dart';
 import 'package:wood_service/views/Seller/data/views/shop_setting/uploaded_product/uploaded_product_model.dart';
 
 class UploadedProductService {
   final Dio _dio;
-  final UnifiedLocalStorageServiceImpl _storage;
+  final localStorageServiceImpl _storage;
 
-  UploadedProductService({Dio? dio, UnifiedLocalStorageServiceImpl? storage})
+  UploadedProductService({Dio? dio, localStorageServiceImpl? storage})
     : _dio = dio ?? locator<Dio>(),
-      _storage = storage ?? locator<UnifiedLocalStorageServiceImpl>();
+      _storage = storage ?? locator<localStorageServiceImpl>();
 
   /// GET /api/seller/services
   /// Query params: page, limit, status
@@ -37,7 +38,7 @@ class UploadedProductService {
       }
 
       final response = await _dio.get(
-        '/seller/services',
+        ApiEndpoints.sellerServices,
         queryParameters: queryParams,
         options: Options(
           headers: {
@@ -116,7 +117,7 @@ class UploadedProductService {
       }
 
       final response = await _dio.delete(
-        '/seller/services/$productId/images',
+        ApiEndpoints.sellerServiceImages(productId),
         data: {'imageUrl': imageUrl},
         options: Options(
           headers: {
@@ -164,7 +165,7 @@ class UploadedProductService {
       }
 
       final response = await _dio.delete(
-        '/seller/services/$productId',
+        ApiEndpoints.sellerServiceById(productId),
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
